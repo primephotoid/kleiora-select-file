@@ -397,6 +397,22 @@ func (h *Handler) CreateBooking(c *fiber.Ctx) error {
 	if err := h.db.Where("code = ? AND is_active = ?", req.PackageCode, true).First(&pkg).Error; err != nil {
 		return apiError(c, fiber.StatusBadRequest, "Paket yang dipilih tidak tersedia")
 	}
+
+	promoSettings := h.getPromoSettings()
+	socialPlatform := strings.ToLower(strings.TrimSpace(req.SocialPlatform))
+	socialUsername := normalizeSocialHandle(req.SocialUsername)
+	if promoSettings.RequireSocialFollow || socialUsername != "" || strings.TrimSpace(req.ReferralCode) != "" {
+		if socialPlatform != "instagram" && socialPlatform != "tiktok" {
+			return apiError(c, fiber.StatusBadRequest, "Pilih platform Instagram atau TikTok yang sudah Anda follow")
+		}
+		if len(strings.TrimPrefix(socialUsername, "@")) < 2 {
+			return apiError(c, fiber.StatusBadRequest, "Masukkan username Instagram atau TikTok Anda yang valid")
+		}
+		if !req.SocialFollowed {
+			return apiError(c, fiber.StatusBadRequest, "Konfirmasi bahwa Anda sudah mem-follow akun Instagram atau TikTok resmi kami")
+		}
+	}
+
 	accessToken, err := randomToken(32)
 	if err != nil {
 		return apiError(c, fiber.StatusInternalServerError, "Failed to secure booking access")
@@ -415,18 +431,29 @@ func (h *Handler) CreateBooking(c *fiber.Ctx) error {
 		mac.Write([]byte("booking-request:" + req.RequestID))
 		accessToken = hex.EncodeToString(mac.Sum(nil))
 	}
-	amount := pkg.Price
+	basePrice := pkg.Price
 	if req.IsOutOfTown && pkg.PriceOutOfTown > 0 {
-		amount = pkg.PriceOutOfTown
+		basePrice = pkg.PriceOutOfTown
 	}
+	promoOutcome, err := h.evaluateBookingPromo(pkg, basePrice, req.SessionDate, req.ReferralCode, req.WhatsApp, promoSettings)
+	if err != nil {
+		var httpErr *fiber.Error
+		if errors.As(err, &httpErr) {
+			return apiError(c, httpErr.Code, httpErr.Message)
+		}
+		return apiError(c, fiber.StatusBadRequest, err.Error())
+	}
+
+	netPackagePrice := basePrice - promoOutcome.DiscountAmount
+	amount := netPackagePrice
 	if req.PaymentType == "dp" {
 		amount /= 2
 	} else if req.PaymentType == "dp_custom" {
 		if req.CustomDPAmount < 50000 {
 			return apiError(c, fiber.StatusBadRequest, "Nominal DP custom minimal Rp50.000")
 		}
-		if req.CustomDPAmount > pkg.Price {
-			return apiError(c, fiber.StatusBadRequest, "Nominal DP custom tidak boleh melebihi harga paket")
+		if req.CustomDPAmount > netPackagePrice {
+			return apiError(c, fiber.StatusBadRequest, "Nominal DP custom tidak boleh melebihi harga paket setelah diskon")
 		}
 		amount = req.CustomDPAmount
 	}
@@ -449,7 +476,31 @@ func (h *Handler) CreateBooking(c *fiber.Ctx) error {
 		orderID := "KLR-" + bookingTokenHash("midtrans-order:" + accessToken)[:32]
 		paymentOrderID = &orderID
 	}
-	booking := models.Booking{PackageID: pkg.ID, FullName: req.FullName, CampusName: req.CampusName, WhatsApp: req.WhatsApp, SessionDate: req.SessionDate, SessionHour: req.SessionHour, SessionLocation: req.SessionLocation, PaymentType: req.PaymentType, AmountDue: amount, PaymentMethod: paymentMethod, PaymentOrderID: paymentOrderID, PaymentExpiresAt: &expiresAt, AccessTokenHash: bookingTokenHash(accessToken), PaymentStatus: "pending", Status: "pending_payment", Notes: strings.TrimSpace(req.Notes)}
+	booking := models.Booking{
+		PackageID:         pkg.ID,
+		FullName:          req.FullName,
+		CampusName:        req.CampusName,
+		WhatsApp:          req.WhatsApp,
+		SocialPlatform:    socialPlatform,
+		SocialUsername:    socialUsername,
+		SessionDate:       req.SessionDate,
+		SessionHour:       req.SessionHour,
+		SessionLocation:   req.SessionLocation,
+		PaymentType:       req.PaymentType,
+		BasePackagePrice:  basePrice,
+		DiscountAmount:    promoOutcome.DiscountAmount,
+		PromoType:         promoOutcome.PromoType,
+		ReferredByCode:    promoOutcome.ReferredByCode,
+		BonusEditedPhotos: promoOutcome.BonusEditedPhotos,
+		AmountDue:         amount,
+		PaymentMethod:     paymentMethod,
+		PaymentOrderID:    paymentOrderID,
+		PaymentExpiresAt:  &expiresAt,
+		AccessTokenHash:   bookingTokenHash(accessToken),
+		PaymentStatus:     "pending",
+		Status:            "pending_payment",
+		Notes:             strings.TrimSpace(req.Notes),
+	}
 	booking.RequestID = requestID
 	persistBooking := func(db *gorm.DB) error {
 		return db.Transaction(func(tx *gorm.DB) error {
@@ -460,7 +511,7 @@ func (h *Handler) CreateBooking(c *fiber.Ctx) error {
 					return result.Error
 				}
 				if result.RowsAffected == 1 {
-					if existing.AccessTokenHash != booking.AccessTokenHash || existing.PackageID != booking.PackageID || existing.FullName != booking.FullName || existing.CampusName != booking.CampusName || existing.WhatsApp != booking.WhatsApp || existing.SessionDate != booking.SessionDate || existing.SessionHour != booking.SessionHour || existing.SessionLocation != booking.SessionLocation || existing.PaymentType != booking.PaymentType || existing.AmountDue != booking.AmountDue || existing.Notes != booking.Notes || existing.PaymentMethod != booking.PaymentMethod {
+					if existing.AccessTokenHash != booking.AccessTokenHash || existing.PackageID != booking.PackageID || existing.FullName != booking.FullName || existing.CampusName != booking.CampusName || existing.WhatsApp != booking.WhatsApp || existing.SessionDate != booking.SessionDate || existing.SessionHour != booking.SessionHour || existing.SessionLocation != booking.SessionLocation || existing.PaymentType != booking.PaymentType || existing.AmountDue != booking.AmountDue || existing.Notes != booking.Notes || existing.PaymentMethod != booking.PaymentMethod || existing.ReferredByCode != booking.ReferredByCode || existing.SocialUsername != booking.SocialUsername {
 						return fiber.NewError(409, "Permintaan booking sudah dipakai dengan data lain")
 					}
 					booking = existing
@@ -636,7 +687,10 @@ func (h *Handler) UploadPaymentProof(c *fiber.Ctx) error {
 			if result.RowsAffected != 1 {
 				return fiber.NewError(fiber.StatusConflict, "Status booking berubah atau reservasi berakhir. Periksa booking sebelum mengirim ulang")
 			}
-			totalPrice := booking.Package.Price
+			totalPrice := booking.BasePackagePrice - booking.DiscountAmount
+			if booking.BasePackagePrice <= 0 {
+				totalPrice = booking.Package.Price
+			}
 			if totalPrice < booking.AmountDue {
 				totalPrice = booking.AmountDue
 			}
@@ -977,7 +1031,7 @@ func (h *Handler) RotateBookingAccessToken(c *fiber.Ctx) error {
 
 func (h *Handler) VerifyBookingPayment(c *fiber.Ctx) error {
 	var booking models.Booking
-	if err := h.db.Where("code = ?", strings.ToUpper(c.Params("code"))).First(&booking).Error; err != nil {
+	if err := h.db.Preload("Package").Where("code = ?", strings.ToUpper(c.Params("code"))).First(&booking).Error; err != nil {
 		return apiError(c, fiber.StatusNotFound, "Booking not found")
 	}
 	if booking.PaymentOrderID != nil {
@@ -988,13 +1042,24 @@ func (h *Handler) VerifyBookingPayment(c *fiber.Ctx) error {
 		return apiError(c, fiber.StatusConflict, "Open the current payment proof before verifying it")
 	}
 	now := time.Now()
-	result := h.db.Model(&models.Booking{}).
-		Where("id = ? AND payment_order_id IS NULL AND status = ? AND payment_status = ? AND payment_proof_version = ?", booking.ID, "pending_payment", "submitted", proofVersion).
-		Updates(map[string]any{"payment_status": "verified", "status": "confirmed", "paid_amount": booking.AmountDue, "verified_at": &now})
-	if result.Error != nil {
+	var rowsAffected int64
+	err := h.db.Transaction(func(tx *gorm.DB) error {
+		result := tx.Model(&models.Booking{}).
+			Where("id = ? AND payment_order_id IS NULL AND status = ? AND payment_status = ? AND payment_proof_version = ?", booking.ID, "pending_payment", "submitted", proofVersion).
+			Updates(map[string]any{"payment_status": "verified", "status": "confirmed", "paid_amount": booking.AmountDue, "verified_at": &now})
+		if result.Error != nil {
+			return result.Error
+		}
+		rowsAffected = result.RowsAffected
+		if rowsAffected != 1 {
+			return nil
+		}
+		return h.creditReferrerOnVerification(tx, &booking)
+	})
+	if err != nil {
 		return apiError(c, fiber.StatusInternalServerError, "Failed to verify payment")
 	}
-	if result.RowsAffected != 1 {
+	if rowsAffected != 1 {
 		return apiError(c, fiber.StatusConflict, "Payment proof changed; open the latest proof and verify again")
 	}
 	h.events.Broadcast("booking_updated")
@@ -1073,6 +1138,9 @@ func (h *Handler) CreateGallery(c *fiber.Ctx) error {
 		}
 		if req.MaxSelection == 0 {
 			req.MaxSelection = booking.Package.EditedPhotos
+			if req.MaxSelection > 0 {
+				req.MaxSelection += booking.BonusEditedPhotos
+			}
 		}
 	}
 	slug, err := randomToken(12)
@@ -1312,6 +1380,10 @@ func (h *Handler) UpdatePackage(c *fiber.Ctx) error {
 	pkg.Description = input.Description
 	pkg.Price = input.Price
 	pkg.PriceOutOfTown = input.PriceOutOfTown
+	pkg.PromoEnabled = input.PromoEnabled
+	pkg.PromoDiscount = input.PromoDiscount
+	pkg.ReferralCashback = input.ReferralCashback
+	pkg.ReferralExtraPhotos = input.ReferralExtraPhotos
 	pkg.DurationHours = input.DurationHours
 	pkg.DurationLabel = input.DurationLabel
 	pkg.LocationCount = input.LocationCount

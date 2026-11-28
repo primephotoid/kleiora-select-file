@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Check, CheckCircle2, Clock, Loader2, Upload, MapPin, Calendar, Landmark, QrCode, Wallet, ImageIcon, Copy, Download, AlertCircle, X } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Clock, Loader2, Upload, MapPin, Calendar, Landmark, QrCode, Wallet, ImageIcon, Copy, Download, AlertCircle, X, Gift, Sparkles, Share2, ExternalLink } from 'lucide-react';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
-import { apiRequest, BookingItem, formatRupiah, PackageItem, getImageUrl, API_BASE_URL } from '@/lib/api';
+import { apiRequest, BookingItem, formatRupiah, PackageItem, PromoSettings, ReferralValidationResult, getImageUrl, API_BASE_URL } from '@/lib/api';
 import { LocationAutocomplete } from '@/components/LocationAutocomplete';
 import { CampusAutocomplete } from '@/components/CampusAutocomplete';
 import { PricelistGallery } from '@/components/PricelistGallery';
@@ -39,11 +39,30 @@ function cleanWhatsAppNumber(input: string): { cleaned: string; hadSymbols: bool
 
 const MAX_DRAFT_AGE_MS = 24 * 60 * 60 * 1000; // Batas draft 24 jam
 
+const DEFAULT_PROMO_SETTINGS: PromoSettings = {
+  early_bird_enabled: true,
+  early_bird_min_days: 14,
+  referral_enabled: true,
+  max_referrals_per_booking: 3,
+  require_social_follow: true,
+  instagram_username: 'kleiora.grads',
+  tiktok_username: 'kleiora.grads',
+};
+
+function daysBetweenDates(fromYMD: string, toYMD: string): number {
+  if (!fromYMD || !toYMD) return 0;
+  const from = Date.parse(`${fromYMD}T00:00:00Z`);
+  const to = Date.parse(`${toYMD}T00:00:00Z`);
+  if (Number.isNaN(from) || Number.isNaN(to)) return 0;
+  return Math.floor((to - from) / (24 * 60 * 60 * 1000));
+}
+
 function BookingFlow() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { region, setRegion, detecting } = useRegion();
   const [packages, setPackages] = useState<PackageItem[]>([]);
+  const [promoSettings, setPromoSettings] = useState<PromoSettings>(DEFAULT_PROMO_SETTINGS);
   const [selectedCode, setSelectedCode] = useState(searchParams.get('package') ?? '');
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -74,8 +93,23 @@ function BookingFlow() {
   const [showNewBooking, setShowNewBooking] = useState(false);
 
   const [form, setForm] = useState({
-    full_name: '', campus_name: '', whatsapp: '', session_date: '', session_hour: '', session_location: '', payment_type: 'full', notes: '', custom_dp_amount: 0
+    full_name: '',
+    campus_name: '',
+    whatsapp: '',
+    social_platform: 'instagram' as 'instagram' | 'tiktok',
+    social_username: '',
+    social_followed: false,
+    referral_code: searchParams.get('ref')?.toUpperCase() ?? '',
+    session_date: '',
+    session_hour: '',
+    session_location: '',
+    payment_type: 'full',
+    notes: '',
+    custom_dp_amount: 0,
   });
+  const [referralChecking, setReferralChecking] = useState(false);
+  const [referralInfo, setReferralInfo] = useState<ReferralValidationResult | null>(null);
+  const [referralError, setReferralError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [mounted, setMounted] = useState(false);
   const bookingCode = booking?.code;
@@ -144,11 +178,19 @@ function BookingFlow() {
           setStep(3);
           if (saved.requestID) setRequestID(saved.requestID);
         } else if (saved?.form) {
-          setForm(saved.form);
+          const urlRef = searchParams.get('ref')?.toUpperCase() ?? '';
+          setForm(prev => ({
+            ...prev,
+            ...saved.form,
+            social_platform: saved.form.social_platform || 'instagram',
+            social_username: saved.form.social_username || '',
+            social_followed: Boolean(saved.form.social_followed),
+            referral_code: urlRef || saved.form.referral_code || '',
+          }));
           if (saved.form.custom_dp_amount) {
             setDpRawInput(saved.form.custom_dp_amount.toLocaleString('id-ID'));
           }
-          setSelectedCode(saved.selectedCode || '');
+          setSelectedCode(searchParams.get('package') || saved.selectedCode || '');
           if (saved.paymentMethod) setPaymentMethod(saved.paymentMethod);
           if (saved.requestID) setRequestID(saved.requestID);
         }
@@ -275,14 +317,41 @@ function BookingFlow() {
   const displayMinutes = Math.floor(timeLeft / 60).toString().padStart(2, '0');
   const displaySeconds = (timeLeft % 60).toString().padStart(2, '0');
 
-  function updateField(field: keyof typeof form, value: string) {
+  function updateField<K extends keyof typeof form>(field: K, value: (typeof form)[K]) {
     setForm(current => ({ ...current, [field]: value }));
     setFieldErrors(current => {
-      if (!current[field]) return current;
+      if (!current[field as string]) return current;
       const next = { ...current };
-      delete next[field];
+      delete next[field as string];
       return next;
     });
+  }
+
+  async function verifyReferralCode(codeInput?: string, silentIfEmpty = true) {
+    const code = (codeInput ?? form.referral_code).trim().toUpperCase();
+    if (!code) {
+      setReferralInfo(null);
+      if (!silentIfEmpty) setReferralError('Masukkan kode referral teman terlebih dahulu.');
+      else setReferralError('');
+      return null;
+    }
+    setReferralChecking(true);
+    setReferralError('');
+    try {
+      const qs = new URLSearchParams({ code });
+      if (form.whatsapp.trim()) qs.set('whatsapp', form.whatsapp.trim());
+      const res = await apiRequest<ReferralValidationResult>(`/referrals/validate?${qs.toString()}`);
+      setReferralInfo(res);
+      setForm(curr => ({ ...curr, referral_code: res.code }));
+      return res;
+    } catch (err) {
+      setReferralInfo(null);
+      const msg = err instanceof Error ? err.message : 'Kode referral tidak valid.';
+      setReferralError(msg);
+      return null;
+    } finally {
+      setReferralChecking(false);
+    }
   }
 
   function validateForm() {
@@ -290,6 +359,14 @@ function BookingFlow() {
     if (form.full_name.trim().length < 3) errors.full_name = 'Masukkan nama lengkap minimal 3 karakter.';
     if (form.campus_name.trim().length < 2) errors.campus_name = 'Masukkan nama kampus.';
     if (!/^[0-9+][0-9 -]{7,19}$/.test(form.whatsapp.trim())) errors.whatsapp = 'Gunakan nomor WhatsApp yang valid, misalnya 081234567890.';
+    if (promoSettings.require_social_follow || form.social_username.trim() !== '' || form.referral_code.trim() !== '') {
+      const cleanedHandle = form.social_username.trim().replace(/^@+/, '').trim();
+      if (cleanedHandle.length < 2) {
+        errors.social_username = 'Masukkan username Instagram atau TikTok Anda (minimal 2 karakter).';
+      } else if (!form.social_followed) {
+        errors.social_username = 'Centang konfirmasi bahwa Anda sudah mem-follow akun resmi kami.';
+      }
+    }
     if (!form.session_date) errors.session_date = 'Pilih tanggal sesi.';
     if (!form.session_hour) errors.session_hour = 'Pilih jam sesi yang tersedia.';
     if (form.session_location.trim().length < 3) errors.session_location = 'Masukkan lokasi sesi.';
@@ -297,15 +374,26 @@ function BookingFlow() {
   }
 
   useEffect(() => {
-    apiRequest<{ packages: PackageItem[] }>('/packages')
-      .then(data => {
+    Promise.all([
+      apiRequest<{ packages: PackageItem[] }>('/packages'),
+      apiRequest<PromoSettings>('/promo-settings').catch(() => DEFAULT_PROMO_SETTINGS),
+    ])
+      .then(([data, settings]) => {
         const pkgs = [...data.packages];
         setPackages(pkgs);
+        setPromoSettings(settings);
         if (!selectedCode && pkgs[0]) setSelectedCode(pkgs[0].code);
       })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-validate referral code when prefilled from URL (?ref=...)
+  useEffect(() => {
+    if (mounted && form.referral_code.trim() && !referralInfo && !referralChecking && !booking) {
+      verifyReferralCode(form.referral_code, true);
+    }
+  }, [mounted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!form.session_date) { setSlots([]); return; }
@@ -319,13 +407,50 @@ function BookingFlow() {
 
   const selectedPackage = useMemo(() => packages.find(pkg => pkg.code === selectedCode), [packages, selectedCode]);
   const isOutOfTown = region === 'out_of_town';
-  // Effective amount due based on region
-  const displayAmount = useMemo(() => {
+  // Effective base package price based on region (before promo discount)
+  const basePackageAmount = useMemo(() => {
     if (!selectedPackage) return 0;
     return effectivePrice(selectedPackage, region);
   }, [selectedPackage, region]);
 
-  function proceedToPayment(event: FormEvent) {
+  const daysUntilSession = useMemo(() => {
+    if (!form.session_date) return 0;
+    return daysBetweenDates(todayInMakassar(), form.session_date);
+  }, [form.session_date]);
+
+  const isEarlyBirdEligible = useMemo(() => {
+    if (!selectedPackage || !selectedPackage.promo_enabled || !promoSettings.early_bird_enabled) return false;
+    return (selectedPackage.promo_discount || 0) > 0 && daysUntilSession >= promoSettings.early_bird_min_days;
+  }, [selectedPackage, promoSettings.early_bird_enabled, promoSettings.early_bird_min_days, daysUntilSession]);
+
+  const isReferralValid = Boolean(referralInfo?.valid && referralInfo.code === form.referral_code.trim().toUpperCase());
+
+  const activePromoDiscount = useMemo(() => {
+    if (booking) return booking.discount_amount || 0;
+    if (!selectedPackage || !selectedPackage.promo_enabled) return 0;
+    const pkgDiscount = selectedPackage.promo_discount || 0;
+    if (pkgDiscount <= 0 || pkgDiscount >= basePackageAmount) return 0;
+    if (isEarlyBirdEligible || isReferralValid) return pkgDiscount;
+    return 0;
+  }, [booking, selectedPackage, basePackageAmount, isEarlyBirdEligible, isReferralValid]);
+
+  const activeBonusPhotos = useMemo(() => {
+    if (booking) return booking.bonus_edited_photos || 0;
+    if (!selectedPackage || !selectedPackage.promo_enabled) return 0;
+    if (isReferralValid && (selectedPackage.promo_discount || 0) <= 0 && (selectedPackage.referral_extra_photos || 0) > 0) {
+      return selectedPackage.referral_extra_photos || 0;
+    }
+    return 0;
+  }, [booking, selectedPackage, isReferralValid]);
+
+  const displayAmount = useMemo(() => {
+    if (booking && booking.base_package_price) {
+      return Math.max(0, booking.base_package_price - (booking.discount_amount || 0));
+    }
+    return Math.max(0, basePackageAmount - activePromoDiscount);
+  }, [booking, basePackageAmount, activePromoDiscount]);
+
+  async function proceedToPayment(event: FormEvent) {
     event.preventDefault();
     setError('');
     const validationErrors = validateForm();
@@ -339,6 +464,15 @@ function BookingFlow() {
         (targetElement as HTMLElement)?.focus?.();
       }
       return;
+    }
+    if (form.referral_code.trim() !== '' && !isReferralValid) {
+      const checked = await verifyReferralCode(form.referral_code, false);
+      if (!checked) {
+        setError('Kode referral tidak valid. Hapus kode atau gunakan kode yang aktif.');
+        const el = document.querySelector('[data-field="referral_code"]');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
     }
     if (form.payment_type === 'dp_custom' && (!form.custom_dp_amount || form.custom_dp_amount < 50000 || form.custom_dp_amount > displayAmount)) {
       const msg = 'Masukkan nominal DP Custom minimal Rp50.000 dan tidak lebih dari harga paket.';
@@ -553,11 +687,29 @@ function BookingFlow() {
                   )}
                 </div>
                 <h2 className="mt-5 font-serif text-2xl font-semibold">{selectedPackage.name}</h2>
-                <p className="mt-1 font-bold text-[var(--gold-dark)]">{formatRupiah(displayAmount)}</p>
-                {isOutOfTown && selectedPackage.price_out_of_town > 0 && (
+                <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                  <p className="font-bold text-[var(--gold-dark)]">{formatRupiah(displayAmount)}</p>
+                  {activePromoDiscount > 0 && (
+                    <span className="text-xs text-[var(--muted)] line-through">{formatRupiah(basePackageAmount)}</span>
+                  )}
+                </div>
+                {isOutOfTown && selectedPackage.price_out_of_town > 0 && activePromoDiscount === 0 && (
                   <p className="text-xs text-[var(--muted)] line-through">{formatRupiah(selectedPackage.price)}</p>
                 )}
-                <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Kuota pilihan setelah sesi: {selectedPackage.edited_photos} foto.</p>
+                {activePromoDiscount > 0 && (
+                  <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200">
+                    <Sparkles className="h-3 w-3" /> Hemat {formatRupiah(activePromoDiscount)}
+                  </p>
+                )}
+                {activeBonusPhotos > 0 && (
+                  <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200">
+                    <Gift className="h-3 w-3" /> Bonus +{activeBonusPhotos} Foto Edit
+                  </p>
+                )}
+                <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
+                  Kuota pilihan setelah sesi: {selectedPackage.edited_photos + activeBonusPhotos} foto
+                  {activeBonusPhotos > 0 ? ` (${selectedPackage.edited_photos} + ${activeBonusPhotos} bonus)` : ''}.
+                </p>
                 <button onClick={() => setStep(1)} className="btn-secondary mt-5 w-full px-4 py-2.5 text-sm"><ArrowLeft className="h-4 w-4" /> Ubah Paket</button>
               </div>
             </aside>
@@ -643,6 +795,77 @@ function BookingFlow() {
                     )}
                   </Field>
                 </div>
+
+                {/* Wajib Follow Instagram / TikTok */}
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface2)]/60 p-4 sm:p-5" data-field="social_username">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                      <p className="text-sm font-bold text-[var(--text)]">
+                        Akun Sosial Media & Follow Resmi {promoSettings.require_social_follow && <span className="text-red-500">*</span>}
+                      </p>
+                      <p className="text-[11px] text-[var(--muted)]">
+                        Wajib follow salah satu akun resmi Kleiora.grads (untuk syarat promo & penandaan hasil foto).
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={`https://instagram.com/${promoSettings.instagram_username.replace(/^@/, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--gold)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-bold text-[var(--gold-dark)] hover:bg-[var(--gold-dark)] hover:text-white transition"
+                      >
+                        Follow IG @{promoSettings.instagram_username.replace(/^@/, '')} <ExternalLink className="h-3 w-3" />
+                      </a>
+                      <a
+                        href={`https://www.tiktok.com/@${promoSettings.tiktok_username.replace(/^@/, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--gold)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-bold text-[var(--gold-dark)] hover:bg-[var(--gold-dark)] hover:text-white transition"
+                      >
+                        Follow TikTok @{promoSettings.tiktok_username.replace(/^@/, '')} <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-[150px_1fr]">
+                    <select
+                      value={form.social_platform}
+                      onChange={e => updateField('social_platform', e.target.value as 'instagram' | 'tiktok')}
+                      className="field"
+                    >
+                      <option value="instagram">Instagram</option>
+                      <option value="tiktok">TikTok</option>
+                    </select>
+                    <input
+                      type="text"
+                      aria-invalid={Boolean(fieldErrors.social_username)}
+                      value={form.social_username}
+                      onChange={e => updateField('social_username', e.target.value)}
+                      className="field"
+                      placeholder={form.social_platform === 'instagram' ? 'Username IG kamu (cth: @nama.wisuda)' : 'Username TikTok kamu (cth: @nama.wisuda)'}
+                    />
+                  </div>
+
+                  <label className="mt-3 flex items-start gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={form.social_followed}
+                      onChange={e => updateField('social_followed', e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[var(--gold)] focus:ring-[var(--gold)]"
+                    />
+                    <span className="text-xs leading-relaxed text-[var(--text)]">
+                      Saya sudah mem-follow akun resmi <strong>{form.social_platform === 'instagram' ? `Instagram @${promoSettings.instagram_username.replace(/^@/, '')}` : `TikTok @${promoSettings.tiktok_username.replace(/^@/, '')}`}</strong> dan tidak akan unfollow hingga sesi foto selesai.
+                    </span>
+                  </label>
+
+                  {fieldErrors.social_username && (
+                    <div role="alert" className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-600 animate-in fade-in slide-in-from-top-1">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-500" />
+                      <span>{fieldErrors.social_username}</span>
+                    </div>
+                  )}
+                </div>
+
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <Field
@@ -687,6 +910,108 @@ function BookingFlow() {
                     </Field>
                   </div>
                 </div>
+
+                {/* Info Early Bird & Input Kode Referral Teman */}
+                {(promoSettings.early_bird_enabled || promoSettings.referral_enabled) && (
+                  <div className="rounded-2xl border border-[var(--gold)]/60 bg-[var(--gold-glow)] p-4 sm:p-5 space-y-3.5" data-field="referral_code">
+                    <div className="flex items-center gap-2">
+                      <Gift className="h-4 w-4 text-[var(--gold-dark)] shrink-0" />
+                      <h3 className="text-sm font-bold text-[var(--text)]">Promo Early Bird & Kode Referral Teman</h3>
+                    </div>
+
+                    {/* Status Early Bird */}
+                    {promoSettings.early_bird_enabled && (
+                      selectedPackage.promo_enabled && (selectedPackage.promo_discount || 0) > 0 ? (
+                        isEarlyBirdEligible ? (
+                          <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                            <div>
+                              <strong>Promo Early Bird Aktif!</strong> Kamu otomatis hemat <strong>{formatRupiah(selectedPackage.promo_discount)}</strong> karena jadwal sesi dipilih minimal H-{promoSettings.early_bird_min_days}.
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-xs text-[var(--muted)] leading-relaxed">
+                            💡 Pilih tanggal sesi minimal <strong>H-{promoSettings.early_bird_min_days}</strong> dari hari ini untuk otomatis mendapat <strong>Diskon Early Bird {formatRupiah(selectedPackage.promo_discount)}</strong> pada paket {selectedPackage.name}.
+                          </p>
+                        )
+                      ) : (
+                        <p className="text-xs text-[var(--muted)] leading-relaxed">
+                          💡 Potongan harga <strong>Early Bird</strong> berlaku pada paket berpromo (seperti Platinum / Exclusive).{selectedPackage.promo_enabled && (selectedPackage.referral_extra_photos || 0) > 0 ? ` Untuk ${selectedPackage.name}, gunakan Kode Referral teman di bawah agar kalian berdua mendapat bonus +${selectedPackage.referral_extra_photos} extra foto edit!` : ''}
+                        </p>
+                      )
+                    )}
+
+                    {/* Input Kode Referral */}
+                    {promoSettings.referral_enabled && (
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-[var(--text)]">
+                          Punya Kode Referral Teman? <span className="font-normal text-[var(--muted)]">(Opsional)</span>
+                        </label>
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={form.referral_code}
+                            onChange={e => {
+                              const upper = e.target.value.toUpperCase();
+                              updateField('referral_code', upper);
+                              if (referralInfo && referralInfo.code !== upper.trim()) {
+                                setReferralInfo(null);
+                              }
+                              if (referralError) setReferralError('');
+                            }}
+                            className="field font-mono uppercase"
+                            placeholder="Contoh: KLR-PKG-081226-081"
+                          />
+                          {isReferralValid ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                updateField('referral_code', '');
+                                setReferralInfo(null);
+                                setReferralError('');
+                              }}
+                              className="btn-secondary shrink-0 px-4 py-2 text-xs"
+                            >
+                              Hapus
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={referralChecking || !form.referral_code.trim()}
+                              onClick={() => verifyReferralCode(form.referral_code, false)}
+                              className="btn-primary shrink-0 px-4 py-2 text-xs disabled:opacity-50"
+                            >
+                              {referralChecking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Pakai Kode'}
+                            </button>
+                          )}
+                        </div>
+
+                        {referralError && (
+                          <div role="alert" className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-red-600">
+                            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                            <span>{referralError}</span>
+                          </div>
+                        )}
+
+                        {isReferralValid && referralInfo && (
+                          <div className="mt-2 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                            <div>
+                              <strong>Kode Referral milik {referralInfo.referrer_name} berhasil dipasang!</strong>{' '}
+                              {selectedPackage.promo_enabled && (selectedPackage.promo_discount || 0) > 0
+                                ? isEarlyBirdEligible
+                                  ? `Potongan paketmu tetap ${formatRupiah(selectedPackage.promo_discount)} (tidak digabung), dan ${referralInfo.referrer_name} akan mendapat bonus cashback referral setelah pembayaranmu terverifikasi.`
+                                  : `Kamu mendapat potongan langsung ${formatRupiah(selectedPackage.promo_discount)}!`
+                                : selectedPackage.promo_enabled && (selectedPackage.referral_extra_photos || 0) > 0
+                                ? `Kamu dan ${referralInfo.referrer_name} masing-masing mendapat bonus +${selectedPackage.referral_extra_photos} extra foto edit!`
+                                : `Paket ini sedang tidak termasuk dalam program bonus promo; pilih paket berpromo untuk menikmati keuntungan kode referral.`}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
                 <div>
                   <Field
                     label={<span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-[var(--gold)]" /> Lokasi Sesi Foto</span>}
@@ -758,20 +1083,43 @@ function BookingFlow() {
                   </div>
                   <div>
                     <p className="font-bold">{selectedPackage.name}</p>
-                    <p className="text-sm text-[var(--gold-dark)]">{formatRupiah(displayAmount)}</p>
-                    {isOutOfTown && selectedPackage.price_out_of_town > 0 && (
+                    <div className="flex flex-wrap items-baseline gap-1.5">
+                      <p className="text-sm font-bold text-[var(--gold-dark)]">{formatRupiah(displayAmount)}</p>
+                      {activePromoDiscount > 0 && (
+                        <span className="text-[11px] text-[var(--muted)] line-through">{formatRupiah(basePackageAmount)}</span>
+                      )}
+                    </div>
+                    {isOutOfTown && selectedPackage.price_out_of_town > 0 && activePromoDiscount === 0 && (
                       <p className="text-[11px] text-[var(--muted)] line-through">{formatRupiah(selectedPackage.price)}</p>
                     )}
                   </div>
                 </div>
                 <hr className="my-4 border-[var(--line)]" />
-                <div className="grid grid-cols-[80px_1fr] gap-y-2 text-xs">
+                <div className="grid grid-cols-[85px_1fr] gap-y-2 text-xs">
                   <span className="text-[var(--muted)]">Nama</span><span className="text-right font-medium">{bookingDetails.full_name}</span>
                   <span className="text-[var(--muted)]">Kampus</span><span className="text-right font-medium">{bookingDetails.campus_name}</span>
                   <span className="text-[var(--muted)]">No. WA</span><span className="text-right font-medium">{bookingDetails.whatsapp}</span>
+                  {(booking?.social_username || form.social_username) && (
+                    <>
+                      <span className="text-[var(--muted)]">{(booking?.social_platform || form.social_platform) === 'tiktok' ? 'TikTok' : 'Instagram'}</span>
+                      <span className="text-right font-medium">@{(booking?.social_username || form.social_username).replace(/^@+/, '')}</span>
+                    </>
+                  )}
                   <span className="text-[var(--muted)]">Tanggal</span><span className="text-right font-medium">{bookingDetails.session_date ? new Date(bookingDetails.session_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</span>
                   <span className="text-[var(--muted)]">Jam</span><span className="text-right font-medium">{bookingDetails.session_hour}.00 WITA</span>
                   <span className="text-[var(--muted)]">Lokasi</span><span className="text-right font-medium">{bookingDetails.session_location}</span>
+                  {activePromoDiscount > 0 && (
+                    <>
+                      <span className="text-emerald-700 font-semibold">Diskon Promo</span>
+                      <span className="text-right font-bold text-emerald-700">-{formatRupiah(activePromoDiscount)}</span>
+                    </>
+                  )}
+                  {activeBonusPhotos > 0 && (
+                    <>
+                      <span className="text-amber-800 font-semibold">Bonus Foto</span>
+                      <span className="text-right font-bold text-amber-800">+{activeBonusPhotos} file edit</span>
+                    </>
+                  )}
                   <span className="text-[var(--muted)]">Opsi Bayar</span><span className="text-right font-medium">{bookingDetails.payment_type === 'dp' ? 'Down Payment (Setengah Harga)' : bookingDetails.payment_type === 'dp_custom' ? 'DP Custom' : 'Pembayaran Penuh'}</span>
                 </div>
                 <div className="mt-4 flex items-center justify-between rounded-lg bg-[var(--surface2)] p-3 text-sm font-bold">
@@ -806,7 +1154,7 @@ function BookingFlow() {
                     <label className={`cursor-pointer rounded-xl border p-5 transition-colors ${form.payment_type === 'dp' ? 'border-[var(--gold)] bg-[var(--gold-glow)]' : 'border-[var(--line)] hover:border-[var(--gold)]'}`}>
                       <input type="radio" className="hidden" checked={form.payment_type === 'dp'} onChange={() => setForm({...form, payment_type:'dp'})} />
                       <p className="text-sm font-medium text-[var(--muted)]">DP 50%</p>
-                      <p className="mt-1 text-xl font-bold">{formatRupiah(displayAmount / 2)}</p>
+                      <p className="mt-1 text-xl font-bold">{formatRupiah(Math.floor(displayAmount / 2))}</p>
                     </label>
                     <label className={`cursor-pointer rounded-xl border p-5 transition-colors ${form.payment_type === 'dp_custom' ? 'border-[var(--gold)] bg-[var(--gold-glow)]' : 'border-[var(--line)] hover:border-[var(--gold)]'}`}>
                       <input type="radio" className="hidden" checked={form.payment_type === 'dp_custom'} onChange={() => setForm({...form, payment_type:'dp_custom'})} />
@@ -1141,8 +1489,53 @@ function BookingFlow() {
                 <Detail label={booking.payment_status === 'submitted' ? 'Nominal diajukan' : 'Nominal terverifikasi'} value={formatRupiah(booking.payment_status === 'submitted' ? booking.amount_due : (booking.paid_amount || 0))}/>
                 <Detail label="Tanggal" value={booking.session_date}/>
                 <Detail label="Jam" value={`${booking.session_hour}.00 WITA`}/>
+                {(booking.discount_amount || 0) > 0 && (
+                  <Detail label="Potongan Promo" value={`-${formatRupiah(booking.discount_amount)}`} />
+                )}
+                {(booking.bonus_edited_photos || 0) > 0 && (
+                  <Detail label="Bonus Kuota Edit" value={`+${booking.bonus_edited_photos} foto`} />
+                )}
               </div>
             </div>
+
+            {promoSettings.referral_enabled && (
+              <div className="my-5 rounded-2xl border border-[var(--gold)] bg-[var(--gold-glow)] p-5 text-left">
+                <div className="flex items-center gap-2">
+                  <Gift className="h-5 w-5 text-[var(--gold-dark)] shrink-0" />
+                  <h3 className="font-bold text-sm sm:text-base text-[var(--text)]">
+                    Ajak Teman Wisudamu & Dapatkan Bonus!
+                  </h3>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+                  Bagikan kode booking-mu di bawah ke teman satu kampus/angkatan (maksimal {promoSettings.max_referrals_per_booking} teman). Jika temanmu ambil paket berpromo, kamu dapat <strong>cashback potongan pelunasan</strong>; jika temanmu ambil paket tanpa diskon seperti Gold, kalian berdua sama-sama dapat <strong>bonus extra foto edit</strong>!
+                  {booking.payment_status !== 'verified' && (
+                    <span className="mt-1 block font-semibold text-amber-800">
+                      *Kode referral otomatis aktif segera setelah pembayaranmu terverifikasi.
+                    </span>
+                  )}
+                </p>
+                <div className="mt-3 flex flex-col sm:flex-row gap-2">
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(booking.code)}
+                    className="btn-secondary flex-1 px-4 py-2.5 text-xs"
+                  >
+                    {copiedText === booking.code ? <><Check className="h-3.5 w-3.5 text-emerald-600" /> Kode Tersalin!</> : <><Copy className="h-3.5 w-3.5" /> Salin Kode: {booking.code}</>}
+                  </button>
+                  <a
+                    target="_blank"
+                    rel="noreferrer"
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `Eh aku udah booking foto wisuda di Kleiora.grads! Pakai kode referral-ku *${booking.code}* pas isi form booking ya biar kita sama-sama dapat diskon / bonus extra foto edit 😍🎓\n\nKlik langsung di sini: ${typeof window !== 'undefined' ? window.location.origin : 'https://kleioragrads.com'}/booking?ref=${booking.code}`
+                    )}`}
+                    className="btn-primary flex-1 px-4 py-2.5 text-xs"
+                  >
+                    <Share2 className="h-3.5 w-3.5" /> Bagikan ke WhatsApp Teman
+                  </a>
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap justify-center gap-2">
               <a className="btn-secondary px-4 py-2 text-sm" target="_blank" rel="noreferrer" href={`https://wa.me/6285752528300?text=${encodeURIComponent(`Halo Admin Kleiora.grads, saya ingin mengonfirmasi booking ${booking.code}.`)}`}>Hubungi Admin</a>
               <Link className="btn-secondary px-4 py-2 text-sm" href="/">Kembali ke Beranda</Link>

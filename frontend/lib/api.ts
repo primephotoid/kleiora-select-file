@@ -27,6 +27,10 @@ export interface PackageItem {
   description: string;
   price: number;
   price_out_of_town: number;
+  promo_enabled?: boolean;
+  promo_discount?: number;
+  referral_cashback?: number;
+  referral_extra_photos?: number;
   duration_hours: number;
   duration_label?: string;
   location_count: number;
@@ -38,6 +42,24 @@ export interface PackageItem {
   sort_order: number;
 }
 
+export interface PromoSettings {
+  id?: number;
+  early_bird_enabled: boolean;
+  early_bird_min_days: number;
+  referral_enabled: boolean;
+  max_referrals_per_booking: number;
+  require_social_follow: boolean;
+  instagram_username: string;
+  tiktok_username: string;
+}
+
+export interface ReferralValidationResult {
+  valid: boolean;
+  code: string;
+  referrer_name: string;
+  remaining_uses: number;
+}
+
 export interface BookingItem {
   id: number;
   code: string;
@@ -46,10 +68,19 @@ export interface BookingItem {
   full_name: string;
   campus_name: string;
   whatsapp: string;
+  social_platform?: string;
+  social_username?: string;
   session_date: string;
   session_hour: string;
   session_location: string;
   payment_type: 'full' | 'dp' | 'dp_custom';
+  base_package_price?: number;
+  discount_amount?: number;
+  promo_type?: string;
+  referred_by_code?: string;
+  bonus_edited_photos?: number;
+  earned_referral_cashback?: number;
+  referral_count?: number;
   amount_due: number;
 	paid_amount?: number;
 	payment_order_id?: string;

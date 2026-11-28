@@ -124,6 +124,9 @@ func migrateLegacyPaymentProofs(db *gorm.DB, cfg *config.Config) error {
 				return err
 			}
 		}
+		if !moved && booking.PaymentProofVersion != "" && target == source {
+			continue
+		}
 		updates := map[string]any{"payment_proof_path": target, "payment_proof_version": proofVersion}
 		if err := db.Model(&models.Booking{}).Where("id = ?", booking.ID).Updates(updates).Error; err != nil {
 			if moved {
@@ -174,6 +177,62 @@ func seedPackages(db *gorm.DB) error {
 	return nil
 }
 
+func seedPromoDefaults(db *gorm.DB) error {
+	var existing models.PromoSetting
+	err := db.First(&existing, 1).Error
+	if err == nil {
+		return nil
+	}
+	if err != gorm.ErrRecordNotFound {
+		return err
+	}
+
+	setting := models.PromoSetting{
+		ID:                     1,
+		EarlyBirdEnabled:       true,
+		EarlyBirdMinDays:       14,
+		ReferralEnabled:        true,
+		MaxReferralsPerBooking: 3,
+		RequireSocialFollow:    true,
+		InstagramUsername:      "kleiora.grads",
+		TikTokUsername:         "kleiora.grads",
+	}
+	if err := db.Create(&setting).Error; err != nil {
+		return err
+	}
+
+	// Set sensible initial promo values on first-time migration so Gold/Platinum/Exclusive
+	// immediately follow the studio's default tiering; admin can edit freely afterward.
+	var pkgs []models.Package
+	if err := db.Find(&pkgs).Error; err == nil {
+		for _, p := range pkgs {
+			lower := strings.ToLower(p.Code + " " + p.Name)
+			isGroupOrCouple := strings.Contains(lower, "couple") || strings.Contains(lower, "group")
+			updates := map[string]any{}
+			if strings.Contains(lower, "exclusive") {
+				updates["promo_enabled"] = !isGroupOrCouple
+				updates["promo_discount"] = int64(40000)
+				updates["referral_cashback"] = int64(15000)
+				updates["referral_extra_photos"] = 0
+			} else if strings.Contains(lower, "platinum") {
+				updates["promo_enabled"] = !isGroupOrCouple
+				updates["promo_discount"] = int64(25000)
+				updates["referral_cashback"] = int64(15000)
+				updates["referral_extra_photos"] = 0
+			} else if strings.Contains(lower, "gold") {
+				updates["promo_enabled"] = !isGroupOrCouple
+				updates["promo_discount"] = int64(0)
+				updates["referral_cashback"] = int64(0)
+				updates["referral_extra_photos"] = 5
+			}
+			if len(updates) > 0 {
+				_ = db.Model(&models.Package{}).Where("id = ?", p.ID).Updates(updates).Error
+			}
+		}
+	}
+	return nil
+}
+
 func main() {
 	cfg := config.LoadConfig()
 	if err := cfg.ValidateMidtrans(); err != nil {
@@ -200,14 +259,39 @@ func main() {
 	if err := sqlDB.Ping(); err != nil {
 		log.Fatalf("Failed to ping MySQL: %v", err)
 	}
-	if err := db.AutoMigrate(&models.User{}, &models.Package{}, &models.BookingSequence{}, &models.Booking{}, &models.PaymentNotice{}, &models.Gallery{}, &models.Photo{}, &models.Selection{}, &models.Portfolio{}, &models.Review{}, &models.VisitorLog{}); err != nil {
-		log.Fatalf("Failed to run database migration: %v", err)
+	hadPromoEnabledCol := db.Migrator().HasColumn(&models.Package{}, "promo_enabled")
+	needsMigrate := cfg.Environment != "development" ||
+		os.Getenv("FORCE_MIGRATE") == "true" ||
+		!db.Migrator().HasTable(&models.PromoSetting{}) ||
+		!db.Migrator().HasColumn(&models.Booking{}, "earned_referral_cashback") ||
+		!hadPromoEnabledCol
+	if needsMigrate {
+		if err := db.AutoMigrate(&models.User{}, &models.Package{}, &models.PromoSetting{}, &models.BookingSequence{}, &models.Booking{}, &models.PaymentNotice{}, &models.Gallery{}, &models.Photo{}, &models.Selection{}, &models.Portfolio{}, &models.Review{}, &models.VisitorLog{}); err != nil {
+			log.Fatalf("Failed to run database migration: %v", err)
+		}
+		if !hadPromoEnabledCol {
+			// Initialize promo_enabled=true only for personal Gold, Platinum, Exclusive on column creation.
+			var pkgs []models.Package
+			if err := db.Find(&pkgs).Error; err == nil {
+				for _, p := range pkgs {
+					lower := strings.ToLower(p.Code + " " + p.Name)
+					isPersonalTier := (strings.Contains(lower, "gold") || strings.Contains(lower, "platinum") || strings.Contains(lower, "exclusive")) &&
+						!strings.Contains(lower, "couple") && !strings.Contains(lower, "group")
+					if isPersonalTier {
+						_ = db.Model(&models.Package{}).Where("id = ?", p.ID).Update("promo_enabled", true).Error
+					}
+				}
+			}
+		}
 	}
 	if err := migrateLegacyPaymentProofs(db, cfg); err != nil {
 		log.Fatalf("Failed to move payment proofs to private storage: %v", err)
 	}
 	if err := seedPackages(db); err != nil {
 		log.Fatalf("Failed to seed packages: %v", err)
+	}
+	if err := seedPromoDefaults(db); err != nil {
+		log.Fatalf("Failed to seed promo defaults: %v", err)
 	}
 
 	driveService := services.NewDriveService(cfg.GoogleDriveAPIKey)
@@ -279,6 +363,8 @@ func main() {
 	api.Post("/auth/login", h.Login)
 	api.Post("/auth/logout", h.Logout)
 	api.Get("/packages", h.ListPackages)
+	api.Get("/promo-settings", h.GetPromoSettings)
+	api.Get("/referrals/validate", h.ValidateReferralCode)
 	api.Get("/portfolios", h.ListActivePortfolios)
 	api.Get("/reviews", h.ListApprovedReviews)
 	api.Post("/reviews", h.CreateReview)
@@ -312,6 +398,8 @@ func main() {
 	studio.Patch("/galleries/:slug/mark-sent", h.MarkGallerySent)
 	studio.Get("/galleries/:slug/export", h.ExportSelection)
 	studio.Get("/analytics", h.GetAnalyticsSummary)
+	studio.Get("/promo-settings", h.GetPromoSettings)
+	studio.Put("/promo-settings", h.UpdatePromoSettings)
 
 	studio.Get("/packages", h.ListAllPackages)
 	studio.Post("/packages", h.CreatePackage)

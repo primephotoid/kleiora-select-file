@@ -255,6 +255,11 @@ func (h *Handler) applyPayment(tx *gorm.DB, b *models.Booking, p services.Midtra
 		if err := tx.Model(b).Updates(updates).Error; err != nil {
 			return err
 		}
+		if paymentStatus == "verified" {
+			if err := h.creditReferrerOnVerification(tx, b); err != nil {
+				return err
+			}
+		}
 		kind := "Pembayaran penuh diterima"
 		if b.PaymentType != "full" {
 			kind = "DP diterima (bukan pelunasan)"

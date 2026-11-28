@@ -7,9 +7,9 @@ import { useRouter } from 'next/navigation';
 import {
   CalendarDays, Check, CheckCircle2, Clock3, Copy, ExternalLink, ImageIcon,
   Images, Loader2, LogOut, MapPin, MessageCircle, Plus, ReceiptText, RotateCcw, Search,
-  ShieldCheck, Trash, UserRound, WalletCards, X, PackageIcon, Edit2, UploadCloud, ChevronLeft, ChevronRight
+  ShieldCheck, Trash, UserRound, WalletCards, X, PackageIcon, Edit2, UploadCloud, ChevronLeft, ChevronRight, Gift, Sparkles
 } from 'lucide-react';
-import { API_BASE_URL, apiRequest, BookingItem, formatRupiah, getImageUrl, PackageItem, PortfolioItem, ReviewItem, uploadPackageImage, uploadPortfolioImage, getAnalyticsSummary, AnalyticsSummary, reorderPackages } from '@/lib/api';
+import { API_BASE_URL, apiRequest, BookingItem, formatRupiah, getImageUrl, PackageItem, PromoSettings, PortfolioItem, ReviewItem, uploadPackageImage, uploadPortfolioImage, getAnalyticsSummary, AnalyticsSummary, reorderPackages } from '@/lib/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ToastContainer, ToastMessage } from '@/components/Toast';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
@@ -25,7 +25,7 @@ interface GalleryItem {
   selection?: { total_selected: number; selected_files?: string; client_notes?: string };
 }
 
-type DashboardTab = 'bookings' | 'galleries' | 'packages' | 'portfolios' | 'reviews' | 'analytics';
+type DashboardTab = 'bookings' | 'galleries' | 'packages' | 'promos' | 'portfolios' | 'reviews' | 'analytics';
 type BookingFilter = 'all' | 'needs_action' | 'confirmed' | 'completed';
 type BookingSort = 'created_at' | 'session_date' | 'full_name' | 'code' | 'amount_due';
 interface BookingMeta { page: number; per_page: number; total: number; total_pages: number }
@@ -33,7 +33,8 @@ interface BookingSummary { total: number; needs_action: number; confirmed: numbe
 interface ConfirmationRequest { title: string; description: string; confirmLabel?: string; resolve: (confirmed: boolean) => void }
 
 const emptyGalleryForm = { title: '', drive_url: '', client_name: '', client_email: '', booking_id: '', max_selection: 0 };
-const emptyPackageForm: PackageItem = { id: 0, code: '', name: '', description: '', price: 0, price_out_of_town: 0, duration_hours: 1, duration_label: '', location_count: 1, edited_photos: 20, includes_print: '', includes_teaser: false, image_path: '', is_active: true, sort_order: 0 };
+const emptyPackageForm: PackageItem = { id: 0, code: '', name: '', description: '', price: 0, price_out_of_town: 0, promo_enabled: false, promo_discount: 0, referral_cashback: 0, referral_extra_photos: 0, duration_hours: 1, duration_label: '', location_count: 1, edited_photos: 20, includes_print: '', includes_teaser: false, image_path: '', is_active: true, sort_order: 0 };
+const defaultPromoForm: PromoSettings = { early_bird_enabled: true, early_bird_min_days: 14, referral_enabled: true, max_referrals_per_booking: 3, require_social_follow: true, instagram_username: 'kleiora.grads', tiktok_username: 'kleiora.grads' };
 const emptyPortfolioForm = { id: 0, title: '', image_path: '', is_active: true, sort_order: 0 };
 
 export default function DashboardPage() {
@@ -74,6 +75,8 @@ export default function DashboardPage() {
   const [adminName, setAdminName] = useState('Admin');
   const [form, setForm] = useState(emptyGalleryForm);
   const [pkgForm, setPkgForm] = useState<PackageItem>(emptyPackageForm as PackageItem);
+  const [promoForm, setPromoForm] = useState<PromoSettings>(defaultPromoForm);
+  const [savingPromo, setSavingPromo] = useState(false);
   const [portfolioForm, setPortfolioForm] = useState<PortfolioItem>(emptyPortfolioForm as PortfolioItem);
   const [showCreatePortfolio, setShowCreatePortfolio] = useState(false);
   const [rescheduleTarget, setRescheduleTarget] = useState<BookingItem | null>(null);
@@ -158,13 +161,14 @@ export default function DashboardPage() {
     background ? setRefreshing(true) : setLoading(true);
     setError('');
     try {
-      const [bookingData, galleryData, packageData, portfolioData, reviewData, analyticsData] = await Promise.all([
+      const [bookingData, galleryData, packageData, portfolioData, reviewData, analyticsData, promoData] = await Promise.all([
         apiRequest<{ bookings: BookingItem[]; meta: BookingMeta; summary: BookingSummary }>(`/studio/bookings?${bookingQuery()}`, { headers: authHeaders() }),
         apiRequest<{ galleries: GalleryItem[] }>('/studio/galleries', { headers: authHeaders() }),
         apiRequest<{ packages: PackageItem[] }>('/studio/packages', { headers: authHeaders() }),
         apiRequest<{ portfolios: PortfolioItem[] }>('/studio/portfolios', { headers: authHeaders() }),
         apiRequest<{ reviews: ReviewItem[] }>('/studio/reviews', { headers: authHeaders() }),
         getAnalyticsSummary(localStorage.getItem('kleiora_token') || ''),
+        apiRequest<PromoSettings>('/studio/promo-settings', { headers: authHeaders() }).catch(() => defaultPromoForm),
       ]);
       applyBookingData(bookingData);
       setGalleries(galleryData.galleries);
@@ -172,6 +176,7 @@ export default function DashboardPage() {
       setPortfolios(portfolioData.portfolios);
       setReviews(reviewData.reviews);
       setAnalytics(analyticsData);
+      setPromoForm(promoData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Data studio gagal dimuat.');
     } finally {
@@ -361,6 +366,47 @@ export default function DashboardPage() {
       addToast('info', 'Akses galeri dibuka kembali.');
     } catch (err) {
       console.error('Failed to reopen gallery access:', err);
+    }
+  }
+
+  async function togglePackagePromo(pkg: PackageItem) {
+    const nextEnabled = !Boolean(pkg.promo_enabled);
+    const updatedPkg: PackageItem = { ...pkg, promo_enabled: nextEnabled };
+    setPackages(prev => prev.map(p => (p.id === pkg.id ? updatedPkg : p)));
+    setProcessing(`promo-${pkg.id}`);
+    try {
+      await apiRequest(`/studio/packages/${pkg.id}`, {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify(updatedPkg),
+      });
+      addToast('success', `Promo ${pkg.name} ${nextEnabled ? 'diaktifkan (ON)' : 'dinonaktifkan (OFF)'}.`);
+    } catch (err) {
+      setPackages(prev => prev.map(p => (p.id === pkg.id ? pkg : p)));
+      addToast('error', err instanceof Error ? err.message : 'Gagal mengubah status promo paket.');
+    } finally {
+      setProcessing('');
+    }
+  }
+
+  async function savePromoSettings(event: FormEvent) {
+    event.preventDefault();
+    setSavingPromo(true);
+    setError('');
+    try {
+      const updated = await apiRequest<PromoSettings>('/studio/promo-settings', {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify(promoForm),
+      });
+      setPromoForm(updated);
+      addToast('success', 'Pengaturan promo & sosial media berhasil disimpan.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan pengaturan promo.';
+      setError(msg);
+      addToast('error', msg);
+    } finally {
+      setSavingPromo(false);
     }
   }
 
@@ -613,6 +659,7 @@ export default function DashboardPage() {
           </Link>
           <TabButton active={tab === 'galleries'} onClick={() => setTab('galleries')} icon={<Images />} label={`Galeri (${galleries.filter(isGalleryVisible).length})`} />
           <TabButton active={tab === 'packages'} onClick={() => setTab('packages')} icon={<PackageIcon />} label={`Paket (${packages.length})`} />
+          <TabButton active={tab === 'promos'} onClick={() => setTab('promos')} icon={<Gift />} label="Promo & Sosmed" />
           <TabButton active={tab === 'portfolios'} onClick={() => setTab('portfolios')} icon={<Images />} label={`Portofolio (${portfolios.length})`} />
           <TabButton active={tab === 'reviews'} onClick={() => setTab('reviews')} icon={<MessageCircle />} label={`Ulasan (${reviews.length})`} />
           <TabButton active={tab === 'analytics'} onClick={() => setTab('analytics')} icon={<Check />} label="Analitik" />
@@ -707,6 +754,162 @@ export default function DashboardPage() {
               />
             ))}
             {!packages.length && <div className="sm:col-span-2 lg:col-span-3"><Empty icon={<PackageIcon />} title="Belum ada paket" text="Buat paket baru untuk ditampilkan di halaman pemesanan." /></div>}
+          </section>
+        ) : tab === 'promos' ? (
+          <section className="mt-5 grid gap-6 lg:grid-cols-[1fr_1.15fr]">
+            <form onSubmit={savePromoSettings} className="rounded-2xl border border-[var(--line)] bg-white p-6 space-y-5 h-fit">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--gold-dark)]">Pengaturan Umum Promo</p>
+                <h2 className="mt-1 font-serif text-3xl font-medium">Early Bird, Referral & Sosial Media</h2>
+                <p className="mt-1 text-xs text-[var(--muted)]">Nyalakan/matikan promo, atur batas klaim, dan sesuaikan akun resmi IG & TikTok yang wajib di-follow klien.</p>
+              </div>
+
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--surface2)]/50 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold">Promo Early Bird</p>
+                    <p className="text-xs text-[var(--muted)]">Otomatis memberi potongan harga jika tanggal sesi dipilih jauh hari.</p>
+                  </div>
+                  <ToggleSwitch
+                    checked={promoForm.early_bird_enabled}
+                    onChange={val => setPromoForm({ ...promoForm, early_bird_enabled: val })}
+                  />
+                </div>
+                <Field label="Minimal Hari Sebelum Sesi (H-berapa)">
+                  <NumberInput
+                    value={promoForm.early_bird_min_days}
+                    onChange={val => setPromoForm({ ...promoForm, early_bird_min_days: val || 1 })}
+                    placeholder="14"
+                  />
+                </Field>
+              </div>
+
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--surface2)]/50 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold">Promo Referral Teman</p>
+                    <p className="text-xs text-[var(--muted)]">Klien terverifikasi bisa membagikan kode booking-nya ke teman.</p>
+                  </div>
+                  <ToggleSwitch
+                    checked={promoForm.referral_enabled}
+                    onChange={val => setPromoForm({ ...promoForm, referral_enabled: val })}
+                  />
+                </div>
+                <Field label="Maksimal Teman per 1 Kode Booking">
+                  <NumberInput
+                    value={promoForm.max_referrals_per_booking}
+                    onChange={val => setPromoForm({ ...promoForm, max_referrals_per_booking: val || 1 })}
+                    placeholder="3"
+                  />
+                </Field>
+              </div>
+
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--surface2)]/50 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold">Wajib Follow Instagram / TikTok</p>
+                    <p className="text-xs text-[var(--muted)]">Semua klien yang booking wajib mengisi username IG/TikTok & centang sudah follow.</p>
+                  </div>
+                  <ToggleSwitch
+                    checked={promoForm.require_social_follow}
+                    onChange={val => setPromoForm({ ...promoForm, require_social_follow: val })}
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Username Instagram Resmi">
+                    <input
+                      value={promoForm.instagram_username}
+                      onChange={e => setPromoForm({ ...promoForm, instagram_username: e.target.value })}
+                      className="admin-field"
+                      placeholder="kleiora.grads"
+                    />
+                  </Field>
+                  <Field label="Username TikTok Resmi">
+                    <input
+                      value={promoForm.tiktok_username}
+                      onChange={e => setPromoForm({ ...promoForm, tiktok_username: e.target.value })}
+                      className="admin-field"
+                      placeholder="kleiora.grads"
+                    />
+                  </Field>
+                </div>
+              </div>
+
+              <button disabled={savingPromo} className="btn-primary w-full py-3.5 text-sm disabled:opacity-50">
+                {savingPromo ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {savingPromo ? 'Menyimpan...' : 'Simpan Pengaturan Promo'}
+              </button>
+            </form>
+
+            <div className="rounded-2xl border border-[var(--line)] bg-white p-6 h-fit">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--gold-dark)]">Skema Diskon & Bonus per Paket</p>
+                  <h2 className="mt-1 font-serif text-3xl font-medium">Ringkasan Angka Promo Paket</h2>
+                  <p className="mt-1 text-xs text-[var(--muted)]">
+                    Gunakan saklar <strong>ON / OFF</strong> di tiap paket untuk mengaktifkan atau mematikan promo per paket dengan 1 klik, atau klik <strong>Atur Angka</strong> untuk mengubah nominalnya.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 divide-y divide-[var(--line)]">
+                {packages.map(pkg => {
+                  const isPromoOn = Boolean(pkg.promo_enabled);
+                  return (
+                    <div key={pkg.id} className={`py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${isPromoOn ? '' : 'opacity-70'}`}>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-sm">{pkg.name}</span>
+                          <span className="text-xs font-semibold text-[var(--gold-dark)]">{formatRupiah(pkg.price)}</span>
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${isPromoOn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+                            {isPromoOn ? 'Promo ON' : 'Promo OFF'}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+                          {!isPromoOn ? (
+                            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-500">
+                              Tidak ikut promo{((pkg.promo_discount || 0) > 0 || (pkg.referral_extra_photos || 0) > 0) ? ` (Tersimpan: ${(pkg.promo_discount || 0) > 0 ? `Diskon ${formatRupiah(pkg.promo_discount)}` : `+${pkg.referral_extra_photos} Foto`})` : ''}
+                            </span>
+                          ) : (pkg.promo_discount || 0) > 0 ? (
+                            <>
+                              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-semibold text-emerald-700">
+                                Diskon Pembeli: {formatRupiah(pkg.promo_discount)}
+                              </span>
+                              <span className="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 font-semibold text-blue-700">
+                                Cashback Pengajak: {formatRupiah(pkg.referral_cashback || 0)}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600">
+                              Tanpa Diskon Rupiah
+                            </span>
+                          )}
+                          {isPromoOn && (pkg.referral_extra_photos || 0) > 0 && (
+                            <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 font-semibold text-amber-800">
+                              Referral Bonus: +{pkg.referral_extra_photos} Foto Edit (Pengajak & Teman)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <ToggleSwitch
+                          checked={isPromoOn}
+                          disabled={processing === `promo-${pkg.id}`}
+                          onChange={() => togglePackagePromo(pkg)}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => { setPkgForm(pkg); setShowCreatePackage(true); }}
+                          className="btn-secondary shrink-0 px-3.5 py-2 text-xs"
+                        >
+                          <Edit2 className="h-3.5 w-3.5" /> Atur Angka
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </section>
         ) : tab === 'portfolios' ? (
           <section className="mt-5 grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -1080,13 +1283,34 @@ function BookingTableRow({ item, processing, onVerify, onViewProof, onCreateGall
   const canReschedule = !['completed', 'cancelled', 'expired'].includes(item.status);
   const sendReceipt = () => {
     const dateStr = new Date(`${item.session_date}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    const message = `Halo kak *${item.full_name}*, terima kasih ya!\n\nPembayaran untuk sesi foto wisuda dengan Kleiora.grads (*Kode: ${item.code}*) sudah kami terima dan verifikasi.\n\n*Detail Sesi:*\n● Tanggal: ${dateStr}\n● Waktu: ${item.session_hour}.00 WITA\n● Lokasi: ${item.session_location}\n● Paket: ${item.package.name}\n\nKami tunggu kehadirannya ya kak!`;
+    const bonusLine = (item.bonus_edited_photos || 0) > 0 ? `\n● Bonus Kuota Edit: +${item.bonus_edited_photos} foto` : '';
+    const cashbackLine = (item.earned_referral_cashback || 0) > 0 ? `\n● Cashback Referral Terkumpul: ${formatRupiah(item.earned_referral_cashback)} (dipotong saat pelunasan)` : '';
+    const referralInvite = `\n\n🎁 *Ajak Teman Wisuda:* Bagikan kode referral *${item.code}* ke teman satu kampusmu saat mereka booking di Kleiora.grads untuk dapat cashback / bonus extra foto edit!`;
+    const message = `Halo kak *${item.full_name}*, terima kasih ya!\n\nPembayaran untuk sesi foto wisuda dengan Kleiora.grads (*Kode: ${item.code}*) sudah kami terima dan verifikasi.\n\n*Detail Sesi:*\n● Tanggal: ${dateStr}\n● Waktu: ${item.session_hour}.00 WITA\n● Lokasi: ${item.session_location}\n● Paket: ${item.package.name}${bonusLine}${cashbackLine}${referralInvite}\n\nKami tunggu kehadirannya ya kak!`;
     window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`, '_blank');
   };
   const smallButton = 'inline-flex items-center justify-center gap-1 rounded-full border border-[var(--line)] px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-40';
+  const socialHandleClean = (item.social_username || '').replace(/^@+/, '');
+  const socialUrl = socialHandleClean
+    ? item.social_platform === 'tiktok'
+      ? `https://www.tiktok.com/@${encodeURIComponent(socialHandleClean)}`
+      : `https://instagram.com/${encodeURIComponent(socialHandleClean)}`
+    : '';
 
   return <tr className="align-top hover:bg-[var(--surface2)]/50">
-    <td className="px-4 py-4"><div className="font-bold">{item.full_name}</div><div className="mt-1 text-xs text-[var(--muted)]">{item.campus_name}</div><div className="mt-1 font-mono text-[11px] text-[var(--muted)]">{item.code}</div><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-emerald-700"><MessageCircle className="h-3 w-3" />{item.whatsapp}</a></td>
+    <td className="px-4 py-4">
+      <div className="font-bold">{item.full_name}</div>
+      <div className="mt-1 text-xs text-[var(--muted)]">{item.campus_name}</div>
+      <div className="mt-1 font-mono text-[11px] text-[var(--muted)]">{item.code}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700"><MessageCircle className="h-3 w-3" />{item.whatsapp}</a>
+        {socialHandleClean && (
+          <a href={socialUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-[var(--surface2)] px-2 py-0.5 text-[11px] font-semibold text-[var(--gold-dark)] hover:underline" title="Klik untuk cek profil & status follow klien">
+            {item.social_platform === 'tiktok' ? 'TikTok' : 'IG'}: @{socialHandleClean} <ExternalLink className="h-2.5 w-2.5" />
+          </a>
+        )}
+      </div>
+    </td>
     <td className="px-4 py-4">
       <div className="flex items-center gap-1.5">
         <span className="font-semibold">{formatDate(item.session_date)} · {item.session_hour}.00</span>
@@ -1104,8 +1328,31 @@ function BookingTableRow({ item, processing, onVerify, onViewProof, onCreateGall
       </div>
       <div className="mt-2 flex items-center gap-1 text-xs text-[var(--muted)]"><MapPin className="h-3 w-3" />{item.session_location}</div>
     </td>
-    <td className="px-4 py-4"><div className="font-semibold">{item.package.name}</div></td>
-    <td className="px-4 py-4"><div className="font-semibold">{formatRupiah(item.amount_due)}</div><div className="mt-1 text-xs text-[var(--muted)]">{item.payment_type === 'dp' ? 'DP 50%' : item.payment_type === 'dp_custom' ? 'DP Custom' : 'Pembayaran penuh'}</div></td>
+    <td className="px-4 py-4">
+      <div className="font-semibold">{item.package.name}</div>
+      {(item.bonus_edited_photos || 0) > 0 && (
+        <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+          <Gift className="h-2.5 w-2.5" /> +{item.bonus_edited_photos} foto edit
+        </span>
+      )}
+      {item.referred_by_code && (
+        <div className="mt-1 text-[10px] text-[var(--muted)]">Ref: <span className="font-mono font-semibold">{item.referred_by_code}</span></div>
+      )}
+    </td>
+    <td className="px-4 py-4">
+      <div className="font-semibold">{formatRupiah(item.amount_due)}</div>
+      <div className="mt-1 text-xs text-[var(--muted)]">{item.payment_type === 'dp' ? 'DP 50%' : item.payment_type === 'dp_custom' ? 'DP Custom' : 'Pembayaran penuh'}</div>
+      {(item.discount_amount || 0) > 0 && (
+        <div className="mt-1 text-[11px] font-semibold text-emerald-700">
+          Diskon -{formatRupiah(item.discount_amount)} ({item.promo_type === 'early_bird+referral' ? 'Early Bird + Ref' : item.promo_type === 'referral' ? 'Referral' : 'Early Bird'})
+        </div>
+      )}
+      {(item.earned_referral_cashback || 0) > 0 && (
+        <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+          Cashback: {formatRupiah(item.earned_referral_cashback)} ({item.referral_count || 1} teman)
+        </div>
+      )}
+    </td>
     <td className="px-4 py-4"><Status value={bookingDisplayStatus(item)} /></td>
     <td className="px-4 py-4"><div className="ml-auto flex flex-nowrap justify-end gap-1.5">
       {item.payment_status === 'submitted' && !item.payment_order_id && !isCompleted && <><button onClick={() => onViewProof(item.code)} disabled={processing !== ''} className={smallButton}><ExternalLink className="h-3 w-3" />Lihat bukti</button><button onClick={() => onVerify(item.code)} disabled={processing !== ''} className={`${smallButton} border-emerald-700 bg-emerald-700 text-white`}><CheckCircle2 className="h-3 w-3" />Verifikasi</button></>}
@@ -1135,11 +1382,20 @@ function BookingCard({ item, processing, onVerify, onViewProof, onCreateGallery,
 
   const handleSendReceipt = () => {
     const dateStr = new Date(`${item.session_date}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    const message = `Halo kak *${item.full_name}*, terima kasih ya!\n\nPembayaran untuk sesi foto wisuda dengan Kleiora.grads (*Kode: ${item.code}*) sudah kami terima dan verifikasi.\n\n*Detail Sesi:*\n● Tanggal: ${dateStr}\n● Waktu: ${item.session_hour}.00 WITA\n● Lokasi: ${item.session_location}\n● Paket: ${item.package.name}\n\nKami tunggu kehadirannya ya kak! Jika ada pertanyaan lebih lanjut, silakan balas pesan ini.`;
+    const bonusLine = (item.bonus_edited_photos || 0) > 0 ? `\n● Bonus Kuota Edit: +${item.bonus_edited_photos} foto` : '';
+    const cashbackLine = (item.earned_referral_cashback || 0) > 0 ? `\n● Cashback Referral Terkumpul: ${formatRupiah(item.earned_referral_cashback)} (dipotong saat pelunasan)` : '';
+    const referralInvite = `\n\n🎁 *Ajak Teman Wisuda:* Bagikan kode referral *${item.code}* ke teman satu kampusmu saat mereka booking di Kleiora.grads untuk dapat cashback / bonus extra foto edit!`;
+    const message = `Halo kak *${item.full_name}*, terima kasih ya!\n\nPembayaran untuk sesi foto wisuda dengan Kleiora.grads (*Kode: ${item.code}*) sudah kami terima dan verifikasi.\n\n*Detail Sesi:*\n● Tanggal: ${dateStr}\n● Waktu: ${item.session_hour}.00 WITA\n● Lokasi: ${item.session_location}\n● Paket: ${item.package.name}${bonusLine}${cashbackLine}${referralInvite}\n\nKami tunggu kehadirannya ya kak! Jika ada pertanyaan lebih lanjut, silakan balas pesan ini.`;
     window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`, '_blank');
   };
+  const socialHandleClean = (item.social_username || '').replace(/^@+/, '');
+  const socialUrl = socialHandleClean
+    ? item.social_platform === 'tiktok'
+      ? `https://www.tiktok.com/@${encodeURIComponent(socialHandleClean)}`
+      : `https://instagram.com/${encodeURIComponent(socialHandleClean)}`
+    : '';
 
-  return <article className="rounded-2xl border border-[var(--line)] bg-white p-5 transition hover:border-[#d4c4ac] hover:shadow-sm"><div className="grid gap-5"><div><div className="flex flex-wrap items-center gap-2"><h2 className="font-bold">{item.full_name}</h2><Status value={bookingDisplayStatus(item)} /></div><p className="mt-1 text-xs text-[var(--muted)]">{item.campus_name} · <span className="font-mono">{item.code}</span></p><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700"><MessageCircle className="h-3.5 w-3.5" />{item.whatsapp}</a></div><div className="space-y-2 text-sm"><p className="flex items-center gap-2 font-semibold"><CalendarDays className="h-4 w-4 text-[var(--gold-dark)]" />{formatDate(item.session_date)} · {item.session_hour}.00</p><p className="flex items-center gap-2 text-xs text-[var(--muted)]"><MapPin className="h-3.5 w-3.5" />{item.session_location}</p></div><div><p className="text-sm font-semibold">{item.package.name}</p><p className="mt-1 text-xs text-[var(--muted)]">{item.payment_type === 'dp' ? 'DP 50%' : item.payment_type === 'dp_custom' ? 'DP Custom' : 'Pembayaran penuh'} · {formatRupiah(item.amount_due)}</p></div><div className="flex flex-nowrap gap-2 overflow-x-auto pb-2">
+  return <article className="rounded-2xl border border-[var(--line)] bg-white p-5 transition hover:border-[#d4c4ac] hover:shadow-sm"><div className="grid gap-5"><div><div className="flex flex-wrap items-center gap-2"><h2 className="font-bold">{item.full_name}</h2><Status value={bookingDisplayStatus(item)} /></div><p className="mt-1 text-xs text-[var(--muted)]">{item.campus_name} · <span className="font-mono">{item.code}</span></p><div className="mt-3 flex flex-wrap items-center gap-2"><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700"><MessageCircle className="h-3.5 w-3.5" />{item.whatsapp}</a>{socialHandleClean && <a href={socialUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-[var(--surface2)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--gold-dark)] hover:underline">{item.social_platform === 'tiktok' ? 'TikTok' : 'IG'}: @{socialHandleClean} <ExternalLink className="h-3 w-3" /></a>}</div></div><div className="space-y-2 text-sm"><p className="flex items-center gap-2 font-semibold"><CalendarDays className="h-4 w-4 text-[var(--gold-dark)]" />{formatDate(item.session_date)} · {item.session_hour}.00</p><p className="flex items-center gap-2 text-xs text-[var(--muted)]"><MapPin className="h-3.5 w-3.5" />{item.session_location}</p></div><div><p className="text-sm font-semibold">{item.package.name}</p><p className="mt-1 text-xs text-[var(--muted)]">{item.payment_type === 'dp' ? 'DP 50%' : item.payment_type === 'dp_custom' ? 'DP Custom' : 'Pembayaran penuh'} · {formatRupiah(item.amount_due)}</p><div className="mt-1.5 flex flex-wrap gap-1.5">{(item.discount_amount || 0) > 0 && <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Diskon -{formatRupiah(item.discount_amount)}</span>}{(item.bonus_edited_photos || 0) > 0 && <span className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">+{item.bonus_edited_photos} foto edit</span>}{(item.earned_referral_cashback || 0) > 0 && <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-800">Cashback Referral: {formatRupiah(item.earned_referral_cashback)} ({item.referral_count || 1} teman)</span>}{item.referred_by_code && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-mono text-gray-700">Ref: {item.referred_by_code}</span>}</div></div><div className="flex flex-nowrap gap-2 overflow-x-auto pb-2">
               {item.payment_status === 'submitted' && !item.payment_order_id && !isCompleted && <><button onClick={() => onViewProof(item.code)} disabled={processing !== ''} className="btn-secondary flex-shrink-0 whitespace-nowrap px-3 py-2 text-xs">{processing === `proof-${item.code}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5" />}Lihat bukti</button><button onClick={() => onVerify(item.code)} disabled={processing !== ''} className="flex flex-shrink-0 whitespace-nowrap items-center justify-center gap-2 rounded-full bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{processing === item.code ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}Verifikasi</button></>}
               {isCompleted ? (
                 <>
@@ -1259,6 +1515,18 @@ function PackageCard({ pkg, onEdit, onDelete, canMoveLeft, canMoveRight, onMoveL
           <strong className="text-sm text-[var(--gold-dark)] whitespace-nowrap">{formatRupiah(pkg.price)}</strong>
         </div>
         <p className="mt-3 text-xs text-[var(--muted)] line-clamp-2">{pkg.description}</p>
+        <div className="mt-3 flex flex-wrap gap-1.5 text-[10px]">
+          {pkg.promo_enabled && (pkg.promo_discount || 0) > 0 && (
+            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-bold text-emerald-700">
+              Diskon {formatRupiah(pkg.promo_discount)} · Cashback {formatRupiah(pkg.referral_cashback || 0)}
+            </span>
+          )}
+          {pkg.promo_enabled && (pkg.referral_extra_photos || 0) > 0 && (
+            <span className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 font-bold text-amber-800">
+              Referral +{pkg.referral_extra_photos} Foto Edit
+            </span>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -1389,6 +1657,44 @@ function CreatePackageModal({ form, setForm, creating, onClose, onSubmit }: { fo
             
             <Field label="Jumlah Lokasi"><NumberInput required value={form.location_count} onChange={val => setForm({ ...form, location_count: val })} placeholder="1" /></Field>
             <Field label="Jumlah Foto Edit"><NumberInput required value={form.edited_photos} onChange={val => setForm({ ...form, edited_photos: val })} placeholder="0" /></Field>
+
+            <div className="sm:col-span-2 rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Pengaturan Promo Early Bird & Referral Paket Ini</p>
+                  <p className="mt-0.5 text-[11px] text-amber-800">
+                    Nyalakan saklar <strong>ON</strong> jika paket ini ikut program promo/referral. Isi <strong>0</strong> pada Diskon Pembeli jika paket ini hanya memberi bonus extra foto edit.
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={Boolean(form.promo_enabled)}
+                  onChange={val => setForm({ ...form, promo_enabled: val })}
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Field label="Diskon Pembeli (Rp)">
+                  <NumberInput
+                    value={form.promo_discount || 0}
+                    onChange={val => setForm({ ...form, promo_discount: val })}
+                    placeholder="0"
+                  />
+                </Field>
+                <Field label="Cashback Pengajak (Rp)">
+                  <NumberInput
+                    value={form.referral_cashback || 0}
+                    onChange={val => setForm({ ...form, referral_cashback: val })}
+                    placeholder="0"
+                  />
+                </Field>
+                <Field label="Bonus Extra Edit Referral (File)">
+                  <NumberInput
+                    value={form.referral_extra_photos || 0}
+                    onChange={val => setForm({ ...form, referral_extra_photos: val })}
+                    placeholder="0"
+                  />
+                </Field>
+              </div>
+            </div>
             
             <div className="sm:col-span-2 p-4 border border-[var(--line)] rounded-xl bg-[var(--surface2)]">
               <Field label="Foto Paket (Rasio 3:2, Landscape)">
@@ -1649,5 +1955,43 @@ function CreatePortfolioModal({ form, setForm, creating, onClose, onSubmit }: { 
         </form>
       </div>
     </>
+  );
+}
+
+function ToggleSwitch({
+  checked,
+  onChange,
+  disabled = false,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-7 w-14 shrink-0 items-center rounded-full border transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
+        checked
+          ? 'border-emerald-600 bg-emerald-600'
+          : 'border-slate-300 bg-slate-200'
+      }`}
+    >
+      <span
+        className={`pointer-events-none absolute text-[9px] font-extrabold uppercase tracking-wider ${
+          checked ? 'left-2 text-white' : 'right-1.5 text-slate-600'
+        }`}
+      >
+        {checked ? 'ON' : 'OFF'}
+      </span>
+      <span
+        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+          checked ? 'translate-x-7' : 'translate-x-1'
+        }`}
+      />
+    </button>
   );
 }

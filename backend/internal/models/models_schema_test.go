@@ -14,6 +14,7 @@ func TestPersistedStringsHaveExplicitDatabaseType(t *testing.T) {
 		User{},
 		Gallery{},
 		Package{},
+		PromoSetting{},
 		Portfolio{},
 		Review{},
 		BookingSequence{},

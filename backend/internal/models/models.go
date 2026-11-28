@@ -34,23 +34,39 @@ type Gallery struct {
 }
 
 type Package struct {
-	ID               uint      `gorm:"primaryKey" json:"id"`
-	Code             string    `gorm:"size:191;uniqueIndex;not null" json:"code"`
-	Name             string    `gorm:"size:191;not null" json:"name"`
-	Description      string    `gorm:"type:text" json:"description"`
-	Price            int64     `gorm:"not null" json:"price"`
-	PriceOutOfTown   int64     `gorm:"not null;default:0" json:"price_out_of_town"`
-	DurationHours    int       `gorm:"not null;default:1" json:"duration_hours"`
-	DurationLabel    string    `gorm:"size:64" json:"duration_label,omitempty"`
-	LocationCount    int       `gorm:"not null;default:1" json:"location_count"`
-	EditedPhotos     int       `gorm:"not null;default:20" json:"edited_photos"`
-	IncludesPrint    string    `gorm:"size:255" json:"includes_print,omitempty"`
-	IncludesTeaser   bool      `json:"includes_teaser"`
-	ImagePath        string    `gorm:"size:512" json:"image_path"`
-	IsActive         bool      `gorm:"not null;default:true" json:"is_active"`
-	SortOrder        int       `gorm:"not null;default:0" json:"sort_order"`
-	CreatedAt        time.Time `json:"created_at"`
-	UpdatedAt        time.Time `json:"updated_at"`
+	ID                  uint      `gorm:"primaryKey" json:"id"`
+	Code                string    `gorm:"size:191;uniqueIndex;not null" json:"code"`
+	Name                string    `gorm:"size:191;not null" json:"name"`
+	Description         string    `gorm:"type:text" json:"description"`
+	Price               int64     `gorm:"not null" json:"price"`
+	PriceOutOfTown      int64     `gorm:"not null;default:0" json:"price_out_of_town"`
+	PromoEnabled        bool      `gorm:"not null;default:false" json:"promo_enabled"`
+	PromoDiscount       int64     `gorm:"not null;default:0" json:"promo_discount"`
+	ReferralCashback    int64     `gorm:"not null;default:0" json:"referral_cashback"`
+	ReferralExtraPhotos int       `gorm:"not null;default:0" json:"referral_extra_photos"`
+	DurationHours       int       `gorm:"not null;default:1" json:"duration_hours"`
+	DurationLabel       string    `gorm:"size:64" json:"duration_label,omitempty"`
+	LocationCount       int       `gorm:"not null;default:1" json:"location_count"`
+	EditedPhotos        int       `gorm:"not null;default:20" json:"edited_photos"`
+	IncludesPrint       string    `gorm:"size:255" json:"includes_print,omitempty"`
+	IncludesTeaser      bool      `json:"includes_teaser"`
+	ImagePath           string    `gorm:"size:512" json:"image_path"`
+	IsActive            bool      `gorm:"not null;default:true" json:"is_active"`
+	SortOrder           int       `gorm:"not null;default:0" json:"sort_order"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
+}
+
+type PromoSetting struct {
+	ID                     uint      `gorm:"primaryKey" json:"id"`
+	EarlyBirdEnabled       bool      `gorm:"not null;default:true" json:"early_bird_enabled"`
+	EarlyBirdMinDays       int       `gorm:"not null;default:14" json:"early_bird_min_days"`
+	ReferralEnabled        bool      `gorm:"not null;default:true" json:"referral_enabled"`
+	MaxReferralsPerBooking int       `gorm:"not null;default:3" json:"max_referrals_per_booking"`
+	RequireSocialFollow    bool      `gorm:"not null;default:true" json:"require_social_follow"`
+	InstagramUsername      string    `gorm:"size:128;not null;default:'kleiora.grads'" json:"instagram_username"`
+	TikTokUsername         string    `gorm:"size:128;not null;default:'kleiora.grads'" json:"tiktok_username"`
+	UpdatedAt              time.Time `json:"updated_at"`
 }
 
 type Portfolio struct {
@@ -81,37 +97,47 @@ type BookingSequence struct {
 }
 
 type Booking struct {
-	ID                   uint       `gorm:"primaryKey" json:"id"`
-	Code                 string     `gorm:"size:191;uniqueIndex;not null" json:"code"`
-	PackageID            uint       `gorm:"not null;index" json:"package_id"`
-	Package              Package    `json:"package"`
-	FullName             string     `gorm:"size:191;not null" json:"full_name"`
-	CampusName           string     `gorm:"size:191;not null" json:"campus_name"`
-	WhatsApp             string     `gorm:"size:32;not null" json:"whatsapp"`
-	SessionDate          string     `gorm:"size:10;not null;index:idx_booking_slot" json:"session_date"`
-	SessionHour          string     `gorm:"size:5;not null;index:idx_booking_slot" json:"session_hour"`
-	SessionLocation      string     `gorm:"size:255;not null" json:"session_location"`
-	PaymentType          string     `gorm:"size:32;not null;default:'full'" json:"payment_type"`
-	AmountDue            int64      `gorm:"not null" json:"amount_due"`
-	PaidAmount           int64      `gorm:"not null;default:0" json:"paid_amount"`
-	PaymentOrderID       *string    `gorm:"size:191;uniqueIndex" json:"payment_order_id,omitempty"`
-	RequestID            *string    `gorm:"size:64;uniqueIndex" json:"-"`
-	PaymentTransactionID string     `gorm:"size:191" json:"-"`
-	PaymentQRURL         string     `gorm:"type:text" json:"-"`
-	PaymentExpiresAt     *time.Time `gorm:"index" json:"payment_expires_at,omitempty"`
-	PaymentCheckedAt     *time.Time `json:"-"`
-	PaymentMethod        string     `gorm:"size:64" json:"payment_method,omitempty"`
-	PaymentProofPath     string     `gorm:"size:512" json:"-"`
-	PaymentProofVersion  string     `gorm:"size:64" json:"-"`
-	AccessTokenHash      string     `gorm:"size:64" json:"-"`
-	PaymentStatus        string     `gorm:"size:32;not null;default:'pending'" json:"payment_status"`
-	Status               string     `gorm:"size:32;not null;default:'pending_payment';index" json:"status"`
-	Notes                string     `gorm:"type:text" json:"notes,omitempty"`
-	CreatedAt            time.Time  `json:"created_at"`
-	UpdatedAt            time.Time  `json:"updated_at"`
-	VerifiedAt           *time.Time `json:"verified_at,omitempty"`
-	ReminderSentAt       *time.Time `json:"reminder_sent_at,omitempty"`
-	Gallery              *Gallery   `gorm:"foreignKey:BookingID" json:"gallery,omitempty"`
+	ID                     uint       `gorm:"primaryKey" json:"id"`
+	Code                   string     `gorm:"size:191;uniqueIndex;not null" json:"code"`
+	PackageID              uint       `gorm:"not null;index" json:"package_id"`
+	Package                Package    `json:"package"`
+	FullName               string     `gorm:"size:191;not null" json:"full_name"`
+	CampusName             string     `gorm:"size:191;not null" json:"campus_name"`
+	WhatsApp               string     `gorm:"size:32;not null" json:"whatsapp"`
+	SocialPlatform         string     `gorm:"size:32" json:"social_platform,omitempty"`
+	SocialUsername         string     `gorm:"size:128" json:"social_username,omitempty"`
+	SessionDate            string     `gorm:"size:10;not null;index:idx_booking_slot" json:"session_date"`
+	SessionHour            string     `gorm:"size:5;not null;index:idx_booking_slot" json:"session_hour"`
+	SessionLocation        string     `gorm:"size:255;not null" json:"session_location"`
+	PaymentType            string     `gorm:"size:32;not null;default:'full'" json:"payment_type"`
+	BasePackagePrice       int64      `gorm:"not null;default:0" json:"base_package_price"`
+	DiscountAmount         int64      `gorm:"not null;default:0" json:"discount_amount"`
+	PromoType              string     `gorm:"size:32" json:"promo_type,omitempty"`
+	ReferredByCode         string     `gorm:"size:191;index" json:"referred_by_code,omitempty"`
+	BonusEditedPhotos      int        `gorm:"not null;default:0" json:"bonus_edited_photos"`
+	EarnedReferralCashback int64      `gorm:"not null;default:0" json:"earned_referral_cashback"`
+	ReferralCount          int        `gorm:"not null;default:0" json:"referral_count"`
+	ReferrerRewardApplied  bool       `gorm:"not null;default:false" json:"-"`
+	AmountDue              int64      `gorm:"not null" json:"amount_due"`
+	PaidAmount             int64      `gorm:"not null;default:0" json:"paid_amount"`
+	PaymentOrderID         *string    `gorm:"size:191;uniqueIndex" json:"payment_order_id,omitempty"`
+	RequestID              *string    `gorm:"size:64;uniqueIndex" json:"-"`
+	PaymentTransactionID   string     `gorm:"size:191" json:"-"`
+	PaymentQRURL           string     `gorm:"type:text" json:"-"`
+	PaymentExpiresAt       *time.Time `gorm:"index" json:"payment_expires_at,omitempty"`
+	PaymentCheckedAt       *time.Time `json:"-"`
+	PaymentMethod          string     `gorm:"size:64" json:"payment_method,omitempty"`
+	PaymentProofPath       string     `gorm:"size:512" json:"-"`
+	PaymentProofVersion    string     `gorm:"size:64" json:"-"`
+	AccessTokenHash        string     `gorm:"size:64" json:"-"`
+	PaymentStatus          string     `gorm:"size:32;not null;default:'pending'" json:"payment_status"`
+	Status                 string     `gorm:"size:32;not null;default:'pending_payment';index" json:"status"`
+	Notes                  string     `gorm:"type:text" json:"notes,omitempty"`
+	CreatedAt              time.Time  `json:"created_at"`
+	UpdatedAt              time.Time  `json:"updated_at"`
+	VerifiedAt             *time.Time `json:"verified_at,omitempty"`
+	ReminderSentAt         *time.Time `json:"reminder_sent_at,omitempty"`
+	Gallery                *Gallery   `gorm:"foreignKey:BookingID" json:"gallery,omitempty"`
 }
 
 // PaymentNotice is written in the same transaction as verified payment.
@@ -169,6 +195,10 @@ type CreateBookingRequest struct {
 	FullName        string `json:"full_name"`
 	CampusName      string `json:"campus_name"`
 	WhatsApp        string `json:"whatsapp"`
+	SocialPlatform  string `json:"social_platform"`
+	SocialUsername  string `json:"social_username"`
+	SocialFollowed  bool   `json:"social_followed"`
+	ReferralCode    string `json:"referral_code"`
 	SessionDate     string `json:"session_date"`
 	SessionHour     string `json:"session_hour"`
 	SessionLocation string `json:"session_location"`
