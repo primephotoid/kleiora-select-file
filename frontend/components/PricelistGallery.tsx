@@ -1,10 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { PackageItem, formatRupiah, getImageUrl } from '@/lib/api';
 import { Region, effectivePrice } from '@/lib/useRegion';
-import { ArrowRight, ChevronDown, Clock, Images, MapPin } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Eye,
+  Film,
+  Images,
+  MapPin,
+  Printer,
+  X,
+} from 'lucide-react';
 
 interface Props {
   packages: PackageItem[];
@@ -13,6 +25,86 @@ interface Props {
   title?: string;
   subtitle?: string;
   region?: Region;
+}
+
+function parsePackageDescription(raw?: string): {
+  intro?: string;
+  bullets: string[];
+  paragraphs: string[];
+} {
+  if (!raw || !raw.trim()) {
+    return { bullets: [], paragraphs: [] };
+  }
+
+  const trimmed = raw.trim();
+
+  if (trimmed.includes('•')) {
+    const parts = trimmed
+      .split('•')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const startsWithBullet = trimmed.startsWith('•');
+    if (!startsWithBullet && parts.length > 1) {
+      return {
+        intro: parts[0],
+        bullets: parts.slice(1),
+        paragraphs: [],
+      };
+    }
+    return {
+      bullets: parts,
+      paragraphs: [],
+    };
+  }
+
+  const lines = trimmed
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const hasDashBullets = lines.some((line) => /^[-*]\s+/.test(line));
+
+  if (hasDashBullets) {
+    let intro: string | undefined;
+    const bullets: string[] = [];
+    const paragraphs: string[] = [];
+
+    lines.forEach((line, index) => {
+      if (/^[-*]\s+/.test(line)) {
+        bullets.push(line.replace(/^[-*]\s+/, '').trim());
+      } else if (index === 0 && bullets.length === 0) {
+        intro = line;
+      } else {
+        paragraphs.push(line);
+      }
+    });
+
+    return { intro, bullets, paragraphs };
+  }
+
+  return {
+    bullets: [],
+    paragraphs: lines,
+  };
+}
+
+function getPackageHighlights(pkg: PackageItem) {
+  const durationText =
+    pkg.duration_label ||
+    (pkg.code === 'cinematic'
+      ? '1 jam take'
+      : `${pkg.duration_hours || 1} jam sesi foto`);
+
+  const locationText =
+    pkg.code === 'cinematic' ? 'Include edit' : `${pkg.location_count} lokasi`;
+
+  const outputText =
+    pkg.code === 'cinematic'
+      ? '1x free revisi edit'
+      : pkg.edited_photos > 0
+      ? `${pkg.edited_photos} foto edited`
+      : '1x free revisi edit';
+
+  return { durationText, locationText, outputText };
 }
 
 export function PricelistGallery({
@@ -24,10 +116,277 @@ export function PricelistGallery({
   region = 'makassar',
 }: Props) {
   const [showAll, setShowAll] = useState(false);
+  const [detailPackage, setDetailPackage] = useState<PackageItem | null>(null);
+
+  useEffect(() => {
+    if (!detailPackage) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDetailPackage(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [detailPackage]);
 
   if (!packages || packages.length === 0) return null;
 
   const visiblePackages = showAll ? packages : packages.slice(0, 4);
+  const isOutOfTown = region === 'out_of_town';
+
+  const renderDetailModal = () => {
+    if (!detailPackage || typeof document === 'undefined') return null;
+
+    const modalPrice = effectivePrice(detailPackage, region);
+    const modalHasOutOfTownPrice = detailPackage.price_out_of_town > 0;
+    const { durationText, locationText, outputText } =
+      getPackageHighlights(detailPackage);
+    const parsedDesc = parsePackageDescription(detailPackage.description);
+    const isVideo = Boolean(detailPackage.image_path?.match(/\.(mp4|webm)$/i));
+    const mediaUrl =
+      getImageUrl(detailPackage.image_path) || '/kleiora.grads-282.webp';
+
+    return createPortal(
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) {
+            setDetailPackage(null);
+          }
+        }}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pricelist-detail-title"
+          className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] shadow-[0_30px_90px_rgba(0,0,0,.3)] sm:grid sm:max-h-[85vh] sm:max-w-2xl sm:grid-cols-[240px_1fr]"
+        >
+          {/* Desktop portrait media column */}
+          <div className="relative hidden min-h-[360px] bg-[var(--surface2)] sm:block">
+            {isVideo ? (
+              <video
+                src={mediaUrl}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <img
+                src={mediaUrl}
+                alt={detailPackage.name}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            )}
+            {isOutOfTown && modalHasOutOfTownPrice && (
+              <div className="absolute left-3 top-3 z-10">
+                <span className="rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
+                  Luar Kota
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Content column */}
+          <div className="flex max-h-[88vh] min-h-0 flex-col sm:max-h-[85vh]">
+            {/* Modal header */}
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] p-5 sm:p-6">
+              <div className="flex min-w-0 items-start gap-3.5">
+                {/* Mobile media thumbnail */}
+                <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-[var(--surface2)] sm:hidden">
+                  {isVideo ? (
+                    <video
+                      src={mediaUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={mediaUrl}
+                      alt={detailPackage.name}
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                </div>
+
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-[.18em] text-[var(--gold-dark)]">
+                      Detail Keterangan Paket
+                    </span>
+                    {isOutOfTown && modalHasOutOfTownPrice && (
+                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white sm:hidden">
+                        Luar Kota
+                      </span>
+                    )}
+                  </div>
+
+                  <h3
+                    id="pricelist-detail-title"
+                    className="mt-1 font-serif text-2xl font-semibold leading-tight text-[var(--text)] sm:text-3xl"
+                  >
+                    {detailPackage.name}
+                  </h3>
+
+                  <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                    <p className="text-base font-bold text-[var(--gold-dark)] sm:text-lg">
+                      {formatRupiah(modalPrice)}
+                    </p>
+                    {isOutOfTown && modalHasOutOfTownPrice && (
+                      <p className="text-xs text-[var(--muted)] line-through">
+                        Makassar: {formatRupiah(detailPackage.price)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setDetailPackage(null)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] transition hover:bg-[var(--surface2)] hover:text-[var(--text)]"
+                aria-label="Tutup detail paket"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Scrollable details */}
+            <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+              {/* Highlights summary */}
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface2)] p-2.5 text-center">
+                  <Clock className="mx-auto h-4 w-4 text-[var(--gold-dark)]" />
+                  <p className="mt-1 text-[11px] font-semibold leading-tight text-[var(--text)]">
+                    {durationText}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface2)] p-2.5 text-center">
+                  <MapPin className="mx-auto h-4 w-4 text-[var(--gold-dark)]" />
+                  <p className="mt-1 text-[11px] font-semibold leading-tight text-[var(--text)]">
+                    {locationText}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface2)] p-2.5 text-center">
+                  <Images className="mx-auto h-4 w-4 text-[var(--gold-dark)]" />
+                  <p className="mt-1 text-[11px] font-semibold leading-tight text-[var(--text)]">
+                    {outputText}
+                  </p>
+                </div>
+              </div>
+
+              {(detailPackage.includes_print || detailPackage.includes_teaser) && (
+                <div className="flex flex-wrap gap-2">
+                  {detailPackage.includes_print && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface2)] px-3 py-1 text-xs font-medium text-[var(--text)]">
+                      <Printer className="h-3.5 w-3.5 text-[var(--gold-dark)]" />
+                      {detailPackage.includes_print}
+                    </span>
+                  )}
+                  {detailPackage.includes_teaser && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface2)] px-3 py-1 text-xs font-medium text-[var(--text)]">
+                      <Film className="h-3.5 w-3.5 text-[var(--gold-dark)]" />
+                      Termasuk Video Teaser
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Full package description */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[.15em] text-[var(--muted)]">
+                  Keterangan Lengkap
+                </p>
+
+                <div className="mt-2.5 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
+                  {parsedDesc.intro && (
+                    <p className="mb-2.5 text-sm font-semibold text-[var(--text)]">
+                      {parsedDesc.intro}
+                    </p>
+                  )}
+
+                  {parsedDesc.bullets.length > 0 && (
+                    <ul className="space-y-2.5">
+                      {parsedDesc.bullets.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-dark)]" />
+                          <span className="whitespace-pre-line text-sm leading-relaxed text-[var(--text)]">
+                            {item}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {parsedDesc.paragraphs.length > 0 && (
+                    <div
+                      className={`${
+                        parsedDesc.bullets.length > 0 ? 'mt-3 ' : ''
+                      }space-y-2`}
+                    >
+                      {parsedDesc.paragraphs.map((paragraph, idx) => (
+                        <p
+                          key={idx}
+                          className="whitespace-pre-line text-sm leading-relaxed text-[var(--text)]"
+                        >
+                          {paragraph}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+
+                  {!parsedDesc.intro &&
+                    parsedDesc.bullets.length === 0 &&
+                    parsedDesc.paragraphs.length === 0 && (
+                      <p className="text-sm text-[var(--muted)]">
+                        Hubungi admin untuk informasi tambahan mengenai paket ini.
+                      </p>
+                    )}
+                </div>
+              </div>
+            </div>
+
+            {/* Footer actions */}
+            <div className="border-t border-[var(--line)] bg-[var(--surface)] p-4 sm:px-6 sm:py-4">
+              {onSelectPackage ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const code = detailPackage.code;
+                    setDetailPackage(null);
+                    onSelectPackage(code);
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text)] px-5 py-2.5 text-xs font-bold text-[var(--surface)] transition hover:bg-[#34312d] active:scale-[0.98]"
+                >
+                  Pilih Paket <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <Link
+                  href={`/booking?package=${encodeURIComponent(detailPackage.code)}`}
+                  onClick={() => setDetailPackage(null)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text)] px-5 py-2.5 text-xs font-bold text-[var(--surface)] transition hover:bg-[#34312d] active:scale-[0.98]"
+                >
+                  Pilih Paket <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>,
+      document.body
+    );
+  };
 
   return (
     <div className="w-full">
@@ -52,7 +411,9 @@ export function PricelistGallery({
           const isSelected = selectedCode === pkg.code;
           const displayPrice = effectivePrice(pkg, region);
           const hasOutOfTownPrice = pkg.price_out_of_town > 0;
-          const isOutOfTown = region === 'out_of_town';
+          const { durationText, locationText, outputText } =
+            getPackageHighlights(pkg);
+
           return (
             <div
               key={pkg.code || pkg.id}
@@ -72,7 +433,10 @@ export function PricelistGallery({
               )}
 
               {/* Media preview with 3:4 aspect ratio matching reference */}
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[18px] bg-[var(--surface2)] shadow-inner">
+              <div
+                onClick={() => setDetailPackage(pkg)}
+                className="relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[18px] bg-[var(--surface2)] shadow-inner"
+              >
                 {pkg.image_path?.match(/\.(mp4|webm)$/i) ? (
                   <video
                     src={getImageUrl(pkg.image_path)}
@@ -89,7 +453,6 @@ export function PricelistGallery({
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 )}
-                {/* Gradient overlay */}
               </div>
 
               {/* Card content */}
@@ -111,57 +474,51 @@ export function PricelistGallery({
                     )}
                   </div>
 
-                  {pkg.description && (
-                    <p className="mt-1.5 text-xs leading-5 text-[var(--muted)] line-clamp-2">
-                      {pkg.description}
-                    </p>
-                  )}
-
                   {/* Highlights list */}
                   <div className="mt-3 grid gap-1 text-[11px] text-[var(--muted)]">
                     <div className="flex items-center gap-1.5">
                       <Clock className="h-3 w-3 shrink-0 text-[var(--gold)]" />
-                      <span className="truncate">
-                        {pkg.code === 'cinematic'
-                          ? '1 jam take'
-                          : pkg.duration_label || `${pkg.duration_hours} jam sesi foto`}
-                      </span>
+                      <span className="truncate">{durationText}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <MapPin className="h-3 w-3 shrink-0 text-[var(--gold)]" />
-                      <span className="truncate">
-                        {pkg.code === 'cinematic' ? 'Include edit' : `${pkg.location_count} lokasi`}
-                      </span>
+                      <span className="truncate">{locationText}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Images className="h-3 w-3 shrink-0 text-[var(--gold)]" />
-                      <span className="truncate">
-                        {pkg.code === 'cinematic'
-                          ? '1x free revisi edit'
-                          : pkg.edited_photos > 0
-                          ? `${pkg.edited_photos} foto edited`
-                          : '1x free revisi edit'}
-                      </span>
+                      <span className="truncate">{outputText}</span>
                     </div>
                   </div>
                 </div>
 
-                {onSelectPackage ? (
+                <div className="mt-4 flex flex-col gap-2">
                   <button
                     type="button"
-                    onClick={() => onSelectPackage(pkg.code)}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text)] text-[var(--surface)] hover:bg-[#34312d] py-2.5 px-4 text-xs font-bold transition active:scale-[0.98]"
+                    onClick={() => setDetailPackage(pkg)}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--gold)] bg-[var(--gold-glow)] px-3 py-2 text-[11px] sm:text-xs font-bold text-[var(--gold-dark)] transition hover:border-[var(--gold-dark)] hover:bg-[var(--gold-dark)] hover:text-white active:scale-[0.98]"
                   >
-                    Pilih Paket <ArrowRight className="h-3.5 w-3.5" />
+                    <Eye className="h-3.5 w-3.5 shrink-0" />
+                    <span className="sm:hidden">Lihat Detail</span>
+                    <span className="hidden sm:inline">Lihat Detail Keterangan</span>
                   </button>
-                ) : (
-                  <Link
-                    href={`/booking?package=${encodeURIComponent(pkg.code)}`}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text)] text-[var(--surface)] hover:bg-[#34312d] py-2.5 px-4 text-xs font-bold transition active:scale-[0.98]"
-                  >
-                    Pilih Paket <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                )}
+
+                  {onSelectPackage ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelectPackage(pkg.code)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text)] text-[var(--surface)] hover:bg-[#34312d] py-2.5 px-4 text-xs font-bold transition active:scale-[0.98]"
+                    >
+                      Pilih Paket <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/booking?package=${encodeURIComponent(pkg.code)}`}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text)] text-[var(--surface)] hover:bg-[#34312d] py-2.5 px-4 text-xs font-bold transition active:scale-[0.98]"
+                    >
+                      Pilih Paket <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
           );
@@ -187,6 +544,8 @@ export function PricelistGallery({
           </button>
         </div>
       )}
+
+      {renderDetailModal()}
     </div>
   );
 }

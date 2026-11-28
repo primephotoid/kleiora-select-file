@@ -697,7 +697,7 @@ function BookingFlow() {
                       <LocationAutocomplete
                         value={form.session_location}
                         onChange={val => updateField('session_location', val)}
-                        placeholder="Contoh: Taman Ismail Marzuki, Jakarta"
+                        placeholder="Contoh: Pantai Losari, Makassar"
                         className="field"
                         ariaInvalid={Boolean(fieldErrors.session_location)}
                       />

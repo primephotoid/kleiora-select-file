@@ -1383,8 +1383,9 @@ function CreatePackageModal({ form, setForm, creating, onClose, onSubmit }: { fo
               <Field label="Deskripsi Singkat"><textarea required value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="admin-field min-h-[80px]" placeholder="Penjelasan paket..." /></Field>
             </div>
 
-            <Field label="Durasi (Jam)"><NumberInput required value={form.duration_hours} onChange={val => setForm({ ...form, duration_hours: val })} placeholder="1" /></Field>
-            <Field label="Label Durasi (Opsional)"><input value={form.duration_label || ''} onChange={e => setForm({ ...form, duration_label: e.target.value })} className="admin-field" placeholder="Contoh: 1 jam 30 menit" /></Field>
+            <div className="sm:col-span-2">
+              <Field label="Label Durasi"><input required value={form.duration_label || ''} onChange={e => setForm({ ...form, duration_label: e.target.value })} className="admin-field" placeholder="Contoh: 30 menit, 1 jam, atau 1 jam 30 menit" /></Field>
+            </div>
             
             <Field label="Jumlah Lokasi"><NumberInput required value={form.location_count} onChange={val => setForm({ ...form, location_count: val })} placeholder="1" /></Field>
             <Field label="Jumlah Foto Edit"><NumberInput required value={form.edited_photos} onChange={val => setForm({ ...form, edited_photos: val })} placeholder="0" /></Field>
