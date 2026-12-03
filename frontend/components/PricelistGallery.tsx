@@ -179,9 +179,10 @@ export function PricelistGallery({
   const maxCashback = discountPackages.length
     ? Math.max(...discountPackages.map((p) => p.referral_cashback || 0))
     : 0;
-  const maxExtraPhotos = extraPhotoPackages.length
-    ? Math.max(...extraPhotoPackages.map((p) => p.referral_extra_photos || 0))
-    : 0;
+  const maxExtraPhotos =
+    referralOn && extraPhotoPackages.length
+      ? Math.max(...extraPhotoPackages.map((p) => p.referral_extra_photos || 0))
+      : 0;
 
   const igHandle = (promoSettings?.instagram_username || 'kleiora.grads').replace(/^@+/, '');
   const ttHandle = (promoSettings?.tiktok_username || 'kleiora.grads').replace(/^@+/, '');
