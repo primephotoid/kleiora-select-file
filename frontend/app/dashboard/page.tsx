@@ -772,14 +772,22 @@ export default function DashboardPage() {
                   </div>
                   <ToggleSwitch
                     checked={promoForm.early_bird_enabled}
-                    onChange={val => setPromoForm({ ...promoForm, early_bird_enabled: val })}
+                    onChange={val => setPromoForm(prev => ({
+                      ...prev,
+                      early_bird_enabled: val,
+                      early_bird_min_days: val && prev.early_bird_min_days <= 0 ? 14 : prev.early_bird_min_days,
+                    }))}
                   />
                 </div>
                 <Field label="Minimal Hari Sebelum Sesi (H-berapa)">
                   <NumberInput
                     value={promoForm.early_bird_min_days}
-                    onChange={val => setPromoForm({ ...promoForm, early_bird_min_days: val || 1 })}
-                    placeholder="14"
+                    onChange={val => setPromoForm(prev => ({
+                      ...prev,
+                      early_bird_min_days: val,
+                      early_bird_enabled: val > 0 ? prev.early_bird_enabled : false,
+                    }))}
+                    placeholder="Kosongkan untuk mematikan promo (cth: 14)"
                   />
                 </Field>
               </div>
@@ -792,14 +800,22 @@ export default function DashboardPage() {
                   </div>
                   <ToggleSwitch
                     checked={promoForm.referral_enabled}
-                    onChange={val => setPromoForm({ ...promoForm, referral_enabled: val })}
+                    onChange={val => setPromoForm(prev => ({
+                      ...prev,
+                      referral_enabled: val,
+                      max_referrals_per_booking: val && prev.max_referrals_per_booking <= 0 ? 3 : prev.max_referrals_per_booking,
+                    }))}
                   />
                 </div>
                 <Field label="Maksimal Teman per 1 Kode Booking">
                   <NumberInput
                     value={promoForm.max_referrals_per_booking}
-                    onChange={val => setPromoForm({ ...promoForm, max_referrals_per_booking: val || 1 })}
-                    placeholder="3"
+                    onChange={val => setPromoForm(prev => ({
+                      ...prev,
+                      max_referrals_per_booking: val,
+                      referral_enabled: val > 0 ? prev.referral_enabled : false,
+                    }))}
+                    placeholder="Kosongkan untuk mematikan promo (cth: 3)"
                   />
                 </Field>
               </div>

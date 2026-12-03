@@ -32,11 +32,13 @@ func (h *Handler) getPromoSettings() models.PromoSetting {
 	if err := h.db.First(&setting, 1).Error; err != nil {
 		return defaultPromoSetting()
 	}
-	if setting.EarlyBirdMinDays < 1 {
-		setting.EarlyBirdMinDays = 14
+	if setting.EarlyBirdMinDays <= 0 {
+		setting.EarlyBirdMinDays = 0
+		setting.EarlyBirdEnabled = false
 	}
-	if setting.MaxReferralsPerBooking < 1 {
-		setting.MaxReferralsPerBooking = 3
+	if setting.MaxReferralsPerBooking <= 0 {
+		setting.MaxReferralsPerBooking = 0
+		setting.ReferralEnabled = false
 	}
 	return setting
 }
@@ -269,11 +271,17 @@ func (h *Handler) UpdatePromoSettings(c *fiber.Ctx) error {
 	if err := c.BodyParser(&input); err != nil {
 		return apiError(c, fiber.StatusBadRequest, "Data pengaturan promo tidak valid")
 	}
-	if input.EarlyBirdMinDays < 1 || input.EarlyBirdMinDays > 365 {
-		return apiError(c, fiber.StatusBadRequest, "Minimal hari Early Bird harus antara 1 sampai 365 hari")
+	if input.EarlyBirdMinDays < 0 || input.EarlyBirdMinDays > 365 {
+		return apiError(c, fiber.StatusBadRequest, "Minimal hari Early Bird harus antara 0 sampai 365 hari")
 	}
-	if input.MaxReferralsPerBooking < 1 || input.MaxReferralsPerBooking > 50 {
-		return apiError(c, fiber.StatusBadRequest, "Maksimal teman referral harus antara 1 sampai 50 orang")
+	if input.MaxReferralsPerBooking < 0 || input.MaxReferralsPerBooking > 50 {
+		return apiError(c, fiber.StatusBadRequest, "Maksimal teman referral harus antara 0 sampai 50 orang")
+	}
+	if input.EarlyBirdMinDays == 0 {
+		input.EarlyBirdEnabled = false
+	}
+	if input.MaxReferralsPerBooking == 0 {
+		input.ReferralEnabled = false
 	}
 
 	ig := strings.TrimPrefix(strings.TrimSpace(input.InstagramUsername), "@")

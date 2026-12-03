@@ -1149,12 +1149,28 @@ function BookingFlow() {
                     <label className={`cursor-pointer rounded-xl border p-5 transition-colors ${form.payment_type === 'full' ? 'border-[var(--gold)] bg-[var(--gold-glow)]' : 'border-[var(--line)] hover:border-[var(--gold)]'}`}>
                       <input type="radio" className="hidden" checked={form.payment_type === 'full'} onChange={() => setForm({...form, payment_type:'full'})} />
                       <p className="text-sm font-medium text-[var(--muted)]">Lunas</p>
-                      <p className="mt-1 text-xl font-bold">{formatRupiah(displayAmount)}</p>
+                      <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                        <p className="text-xl font-bold">{formatRupiah(displayAmount)}</p>
+                        {activePromoDiscount > 0 && (
+                          <span className="text-xs text-[var(--muted)] line-through">{formatRupiah(basePackageAmount)}</span>
+                        )}
+                      </div>
+                      {activePromoDiscount > 0 && (
+                        <p className="mt-1 text-[11px] font-semibold text-emerald-700">Hemat {formatRupiah(activePromoDiscount)}</p>
+                      )}
                     </label>
                     <label className={`cursor-pointer rounded-xl border p-5 transition-colors ${form.payment_type === 'dp' ? 'border-[var(--gold)] bg-[var(--gold-glow)]' : 'border-[var(--line)] hover:border-[var(--gold)]'}`}>
                       <input type="radio" className="hidden" checked={form.payment_type === 'dp'} onChange={() => setForm({...form, payment_type:'dp'})} />
                       <p className="text-sm font-medium text-[var(--muted)]">DP 50%</p>
-                      <p className="mt-1 text-xl font-bold">{formatRupiah(Math.floor(displayAmount / 2))}</p>
+                      <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                        <p className="text-xl font-bold">{formatRupiah(Math.floor(displayAmount / 2))}</p>
+                        {activePromoDiscount > 0 && (
+                          <span className="text-xs text-[var(--muted)] line-through">{formatRupiah(Math.floor(basePackageAmount / 2))}</span>
+                        )}
+                      </div>
+                      {activePromoDiscount > 0 && (
+                        <p className="mt-1 text-[11px] font-semibold text-emerald-700">Setelah diskon promo</p>
+                      )}
                     </label>
                     <label className={`cursor-pointer rounded-xl border p-5 transition-colors ${form.payment_type === 'dp_custom' ? 'border-[var(--gold)] bg-[var(--gold-glow)]' : 'border-[var(--line)] hover:border-[var(--gold)]'}`}>
                       <input type="radio" className="hidden" checked={form.payment_type === 'dp_custom'} onChange={() => setForm({...form, payment_type:'dp_custom'})} />
