@@ -3,18 +3,22 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { PackageItem, formatRupiah, getImageUrl } from '@/lib/api';
+import { PackageItem, PromoSettings, formatRupiah, getImageUrl } from '@/lib/api';
 import { Region, effectivePrice } from '@/lib/useRegion';
 import {
   ArrowRight,
+  CalendarClock,
   CheckCircle2,
   ChevronDown,
   Clock,
   Eye,
   Film,
+  Gift,
   Images,
   MapPin,
   Printer,
+  Sparkles,
+  Users,
   X,
 } from 'lucide-react';
 
@@ -25,6 +29,8 @@ interface Props {
   title?: string;
   subtitle?: string;
   region?: Region;
+  promoSettings?: PromoSettings | null;
+  showPromoBanner?: boolean;
 }
 
 function parsePackageDescription(raw?: string): {
@@ -114,8 +120,11 @@ export function PricelistGallery({
   title,
   subtitle,
   region = 'makassar',
+  promoSettings,
+  showPromoBanner = true,
 }: Props) {
   const [showAll, setShowAll] = useState(false);
+  const [promoOpen, setPromoOpen] = useState(true);
   const [detailPackage, setDetailPackage] = useState<PackageItem | null>(null);
 
   useEffect(() => {
@@ -140,6 +149,53 @@ export function PricelistGallery({
 
   const visiblePackages = showAll ? packages : packages.slice(0, 4);
   const isOutOfTown = region === 'out_of_town';
+
+  const earlyBirdOn = Boolean(promoSettings?.early_bird_enabled);
+  const referralOn = Boolean(promoSettings?.referral_enabled);
+  const anyGlobalPromoOn = earlyBirdOn || referralOn;
+
+  const discountPackages = packages.filter(
+    (p) => Boolean(p.promo_enabled) && (p.promo_discount || 0) > 0
+  );
+  const extraPhotoPackages = packages.filter(
+    (p) =>
+      Boolean(p.promo_enabled) &&
+      (p.promo_discount || 0) <= 0 &&
+      (p.referral_extra_photos || 0) > 0
+  );
+
+  const hasVisibleEarlyBird = earlyBirdOn && discountPackages.length > 0;
+  const hasVisibleReferral =
+    referralOn && (discountPackages.length > 0 || extraPhotoPackages.length > 0);
+  const shouldRenderPromoBanner =
+    showPromoBanner && Boolean(promoSettings) && (hasVisibleEarlyBird || hasVisibleReferral);
+
+  const minDiscount = discountPackages.length
+    ? Math.min(...discountPackages.map((p) => p.promo_discount || 0))
+    : 0;
+  const maxDiscount = discountPackages.length
+    ? Math.max(...discountPackages.map((p) => p.promo_discount || 0))
+    : 0;
+  const maxCashback = discountPackages.length
+    ? Math.max(...discountPackages.map((p) => p.referral_cashback || 0))
+    : 0;
+  const maxExtraPhotos = extraPhotoPackages.length
+    ? Math.max(...extraPhotoPackages.map((p) => p.referral_extra_photos || 0))
+    : 0;
+
+  const igHandle = (promoSettings?.instagram_username || 'kleiora.grads').replace(/^@+/, '');
+  const ttHandle = (promoSettings?.tiktok_username || 'kleiora.grads').replace(/^@+/, '');
+
+  const getPackagePromoState = (pkg: PackageItem) => {
+    const hasDiscount =
+      Boolean(pkg.promo_enabled) && (pkg.promo_discount || 0) > 0 && anyGlobalPromoOn;
+    const hasExtraPhotos =
+      Boolean(pkg.promo_enabled) &&
+      (pkg.promo_discount || 0) <= 0 &&
+      (pkg.referral_extra_photos || 0) > 0 &&
+      referralOn;
+    return { hasDiscount, hasExtraPhotos };
+  };
 
   const renderDetailModal = () => {
     if (!detailPackage || typeof document === 'undefined') return null;
@@ -355,6 +411,65 @@ export function PricelistGallery({
                     )}
                 </div>
               </div>
+
+              {/* Package-specific promo explanation inside detail popup */}
+              {(() => {
+                const { hasDiscount, hasExtraPhotos } =
+                  getPackagePromoState(detailPackage);
+                if (!hasDiscount && !hasExtraPhotos) return null;
+
+                if (hasDiscount) {
+                  const discountedPrice = Math.max(
+                    0,
+                    modalPrice - (detailPackage.promo_discount || 0)
+                  );
+                  return (
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900">
+                      <div className="flex items-center gap-1.5 font-bold text-emerald-800">
+                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                        <span>Promo Tersedia untuk Paket Ini</span>
+                      </div>
+                      <p className="mt-1">
+                        Hemat{' '}
+                        <strong>{formatRupiah(detailPackage.promo_discount)}</strong>{' '}
+                        (jadi{' '}
+                        <strong>{formatRupiah(discountedPrice)}</strong>){' '}
+                        {earlyBirdOn && referralOn
+                          ? `jika booking minimal H-${promoSettings?.early_bird_min_days || 14} (Early Bird) atau memakai Kode Referral teman.`
+                          : earlyBirdOn
+                          ? `jika booking minimal H-${promoSettings?.early_bird_min_days || 14} sebelum sesi (Early Bird).`
+                          : 'dengan memasukkan Kode Referral teman saat mengisi form.'}
+                      </p>
+                      {referralOn && (detailPackage.referral_cashback || 0) > 0 && (
+                        <p className="mt-1 text-[11px] text-emerald-800">
+                          Teman yang mengajakmu juga dapat{' '}
+                          <strong>
+                            Cashback {formatRupiah(detailPackage.referral_cashback)}
+                          </strong>{' '}
+                          setelah pembayaranmu terverifikasi.
+                        </p>
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
+                    <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                      <Gift className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+                      <span>Bonus Referral untuk Paket Ini</span>
+                    </div>
+                    <p className="mt-1">
+                      Gunakan <strong>Kode Referral teman</strong> saat mengisi form agar
+                      kamu dan temanmu masing-masing otomatis mendapat bonus{' '}
+                      <strong>
+                        +{detailPackage.referral_extra_photos} extra foto edit
+                      </strong>
+                      !
+                    </p>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Footer actions */}
@@ -405,6 +520,134 @@ export function PricelistGallery({
         </div>
       )}
 
+      {/* Dynamic Promo Info Banner above pricelist cards */}
+      {shouldRenderPromoBanner && (
+        <div className="mb-6 overflow-hidden rounded-[22px] border border-[var(--gold)] bg-[var(--gold-glow)] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface)] text-[var(--gold-dark)] shadow-sm">
+                <Gift className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[var(--gold-dark)]">
+                  Promo Wisudawan Aktif
+                </p>
+                <h3 className="mt-0.5 font-serif text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text)] leading-snug">
+                  {maxDiscount > 0 ? (
+                    <>
+                      Hemat hingga {formatRupiah(maxDiscount)}
+                      {maxExtraPhotos > 0 && (
+                        <>
+                          {' '}
+                          <span className="italic font-normal">&amp;</span> Bonus +{maxExtraPhotos} Foto Edit
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    `Bonus Referral +${maxExtraPhotos} Extra Foto Edit`
+                  )}
+                </h3>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPromoOpen((v) => !v)}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--gold)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-bold text-[var(--gold-dark)] transition hover:bg-[var(--gold-dark)] hover:text-white"
+            >
+              <span>{promoOpen ? 'Sembunyikan' : 'Cara Klaim'}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  promoOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+          </div>
+
+          {promoOpen && (
+            <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+              {hasVisibleEarlyBird && (
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text)]">
+                    <CalendarClock className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <span>Early Bird (Min. H-{promoSettings?.early_bird_min_days || 14})</span>
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">
+                    Booking minimal <strong>H-{promoSettings?.early_bird_min_days || 14}</strong>{' '}
+                    sebelum tanggal sesi otomatis hemat{' '}
+                    <strong className="text-emerald-700">
+                      {minDiscount === maxDiscount
+                        ? formatRupiah(maxDiscount)
+                        : `${formatRupiah(minDiscount)} – ${formatRupiah(maxDiscount)}`}
+                    </strong>{' '}
+                    pada paket berlabel promo.
+                  </p>
+                </div>
+              )}
+
+              {hasVisibleReferral && (
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text)]">
+                    <Users className="h-3.5 w-3.5 shrink-0 text-[var(--gold-dark)]" />
+                    <span>Bonus Referral Teman</span>
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">
+                    Pakai atau bagikan kode booking (maks.{' '}
+                    <strong>{promoSettings?.max_referrals_per_booking || 3} teman</strong>):
+                    {maxCashback > 0 && (
+                      <>
+                        {' '}
+                        teman ambil paket berdiskon → pengajak dapat{' '}
+                        <strong className="text-emerald-700">
+                          Cashback s.d. {formatRupiah(maxCashback)}
+                        </strong>
+                        {maxExtraPhotos > 0 ? ';' : '.'}
+                      </>
+                    )}
+                    {maxExtraPhotos > 0 && (
+                      <>
+                        {' '}
+                        ambil paket bonus edit → keduanya dapat{' '}
+                        <strong className="text-amber-800">
+                          +{maxExtraPhotos} foto edit
+                        </strong>
+                        .
+                      </>
+                    )}
+                  </p>
+                </div>
+              )}
+
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text)]">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--gold-dark)]" />
+                  <span>Cara Klaim Mudah</span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">
+                  {promoSettings?.require_social_follow ? (
+                    <>
+                      Cukup follow Instagram{' '}
+                      <strong className="text-[var(--text)]">@{igHandle}</strong>
+                      {ttHandle && ttHandle !== igHandle ? (
+                        <>
+                          {' '}
+                          atau TikTok{' '}
+                          <strong className="text-[var(--text)]">@{ttHandle}</strong>
+                        </>
+                      ) : (
+                        ' atau TikTok resmi kami'
+                      )}
+                      , lalu pilih tanggal sesi / masukkan kode teman di halaman Form Data.
+                    </>
+                  ) : (
+                    'Pilih paket berlabel promo, lalu tentukan tanggal sesi atau masukkan kode referral teman di halaman Form Data.'
+                  )}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Grid layout matching reference screenshot: 2 columns on mobile/tablet */}
       <div className="grid gap-4 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {visiblePackages.map((pkg) => {
@@ -413,6 +656,7 @@ export function PricelistGallery({
           const hasOutOfTownPrice = pkg.price_out_of_town > 0;
           const { durationText, locationText, outputText } =
             getPackageHighlights(pkg);
+          const { hasDiscount, hasExtraPhotos } = getPackagePromoState(pkg);
 
           return (
             <div
@@ -472,6 +716,33 @@ export function PricelistGallery({
                         Makassar: {formatRupiah(pkg.price)}
                       </p>
                     )}
+
+                    {/* Promo badge per package */}
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {hasDiscount && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          <Sparkles className="h-2.5 w-2.5 shrink-0" />
+                          <span>
+                            Hemat s.d.{' '}
+                            {formatRupiah(
+                              (pkg.promo_discount || 0) +
+                                (referralOn
+                                  ? (pkg.referral_cashback || 0) * (promoSettings?.max_referrals_per_booking || 3)
+                                  : 0)
+                            )}
+                          </span>
+                        </span>
+                      )}
+                      {!hasDiscount && hasExtraPhotos && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                          <Gift className="h-2.5 w-2.5 shrink-0" />
+                          <span>
+                            Referral s.d. +
+                            {(pkg.referral_extra_photos || 0) * (promoSettings?.max_referrals_per_booking || 3)} foto edit
+                          </span>
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Highlights list */}

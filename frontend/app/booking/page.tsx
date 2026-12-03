@@ -651,6 +651,7 @@ function BookingFlow() {
                 packages={packages}
                 selectedCode={selectedCode}
                 region={region}
+                promoSettings={promoSettings}
                 onSelectPackage={(code) => {
                   setSelectedCode(code);
                   setStep(2);

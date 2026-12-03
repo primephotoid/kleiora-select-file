@@ -1,8 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { PricelistGallery } from '@/components/PricelistGallery';
 import { RegionSwitcher } from '@/components/RegionSwitcher';
-import { PackageItem } from '@/lib/api';
+import { PackageItem, PromoSettings, apiRequest } from '@/lib/api';
 import { useRegion } from '@/lib/useRegion';
 
 interface Props {
@@ -13,6 +14,13 @@ interface Props {
 
 export function HomePricelist({ packages, subtitle, title }: Props) {
   const { region, setRegion, detecting } = useRegion();
+  const [promoSettings, setPromoSettings] = useState<PromoSettings | null>(null);
+
+  useEffect(() => {
+    apiRequest<PromoSettings>('/promo-settings')
+      .then(setPromoSettings)
+      .catch(() => setPromoSettings(null));
+  }, []);
 
   return (
     <div>
@@ -22,6 +30,7 @@ export function HomePricelist({ packages, subtitle, title }: Props) {
         subtitle={subtitle}
         title={title}
         region={region}
+        promoSettings={promoSettings}
       />
     </div>
   );
