@@ -35,7 +35,7 @@ func TestSanitizeFolderName(t *testing.T) {
 	if got := SanitizeFolderName(`../../EDIT: "Andi"`); got == "" || filepath.Base(got) != got {
 		t.Fatalf("unsafe folder name: %q", got)
 	}
-	if got := SanitizeFolderName("   "); got != "EDIT - Pilihan Klien" {
+	if got := SanitizeFolderName("   "); got != "EDIT - Selected" {
 		t.Fatalf("unexpected fallback: %q", got)
 	}
 }

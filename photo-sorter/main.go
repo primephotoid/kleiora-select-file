@@ -166,6 +166,44 @@ func main() {
 		writeJSON(w, http.StatusOK, resp)
 	})
 
+	mux.HandleFunc("/api/sort-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var req SortRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+		if len(req.RequestedFiles) == 0 {
+			writeError(w, http.StatusBadRequest, "file list is empty")
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendEvent := func(ev SortProgressEvent) {
+			b, err := json.Marshal(ev)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		_, err := ExecuteSortWithProgress(req, sendEvent)
+		if err != nil {
+			sendEvent(SortProgressEvent{Type: "error", Error: err.Error()})
+		}
+	})
+
 	mux.HandleFunc("/api/open-folder", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			writeError(w, http.StatusMethodNotAllowed, "method not allowed")

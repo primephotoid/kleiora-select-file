@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,175 +7,272 @@
   <link rel="icon" type="image/png" sizes="256x256" href="/icon.png" />
   <link rel="shortcut icon" type="image/png" href="/icon.png" />
   <style>
+    /* Default: Studio Editorial (Light) */
     :root {
-      --bg: #0f1117;
-      --card: #171b24;
-      --surface: #11151d;
-      --border: #2a3142;
-      --text: #edf2f7;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --secondary: #242b3a;
-      --secondary-hover: #2f384c;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
+      --bg: #f6f5f2;
+      --topbar-bg: #eeece7;
+      --panel-left: #ffffff;
+      --panel-right: #f9f8f5;
+      --input-bg: #f7f6f3;
+      --border: #e3e0d8;
+      --border-subtle: #eceae3;
+      --text: #18181b;
+      --muted: #71716c;
+      --accent: #18181b;
+      --accent-hover: #2d2d32;
+      --accent-text: #ffffff;
+      --gold: #a67828;
+      --seg-bg: #f0eee9;
+      --seg-active: #ffffff;
+      --seg-active-text: #18181b;
+      --btn-sec: #f0eee9;
+      --btn-sec-hover: #e5e2db;
+      --row-hover: #f1efe9;
+      --tag-raw-bg: rgba(166, 120, 40, 0.12);
+      --tag-raw-text: #8c621b;
+      --tag-img-bg: rgba(24, 24, 27, 0.07);
+      --tag-img-text: #52525b;
+      --status-bg: #eeece7;
+      --ok: #15803d;
+      --ok-bg: rgba(21, 128, 61, 0.08);
+      --warn: #b45309;
+      --warn-bg: rgba(180, 83, 9, 0.08);
+      --err: #b91c1c;
+      --err-bg: rgba(185, 28, 28, 0.08);
+      --progress-track: #e6e3dc;
+      --progress-fill: #18181b;
+      --splitter-hover: #a67828;
+      --radius: 6px;
+    }
+
+    /* Dark Mode: Pro Photo Workstation */
+    html[data-theme="dark"] {
+      --bg: #181818;
+      --topbar-bg: #141414;
+      --panel-left: #1c1c1c;
+      --panel-right: #161616;
+      --input-bg: #121212;
+      --border: #2a2a2a;
+      --border-subtle: #222222;
+      --text: #ececec;
+      --muted: #8a8a8a;
+      --accent: #d4a24c;
+      --accent-hover: #e0b25f;
+      --accent-text: #141414;
+      --gold: #d4a24c;
+      --seg-bg: #121212;
+      --seg-active: #2e2e2e;
+      --seg-active-text: #f5f5f5;
+      --btn-sec: #262626;
+      --btn-sec-hover: #303030;
+      --row-hover: #1f1f1f;
+      --tag-raw-bg: rgba(212, 162, 76, 0.14);
+      --tag-raw-text: #e2b86b;
+      --tag-img-bg: rgba(255, 255, 255, 0.08);
+      --tag-img-text: #b3b3b3;
+      --status-bg: #131313;
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.1);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.1);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.12);
+      --progress-track: #262626;
+      --progress-fill: #d4a24c;
+      --splitter-hover: #d4a24c;
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      padding: 20px;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-    }
-
-    .header {
+    .app {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
     }
 
-    .brand {
+    /* Split Pane Workspace */
+    .workspace {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
     }
 
-    .logo-img {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      object-fit: cover;
+    .pane-left {
+      width: 380px;
+      min-width: 300px;
+      max-width: 600px;
       flex-shrink: 0;
-      display: block;
+      background: var(--panel-left);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
     }
 
-    .title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 650;
+    /* Draggable Splitter */
+    .splitter {
+      width: 5px;
+      flex-shrink: 0;
+      cursor: col-resize;
+      position: relative;
+      background: transparent;
+      margin: 0 -2px;
+      z-index: 10;
     }
 
-    .subtitle {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted);
+    .splitter::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 2px;
+      width: 1px;
+      background: var(--border);
+      transition: background 0.15s, width 0.15s;
     }
 
-    .badge-offline {
-      font-size: 12px;
-      color: var(--success);
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 5px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+    .splitter:hover::before,
+    .splitter.dragging::before {
+      width: 2px;
+      left: 1.5px;
+      background: var(--splitter-hover);
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 18px;
-      align-items: start;
+    .pane-right {
+      flex: 1;
+      min-width: 280px;
+      background: var(--panel-right);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
     }
 
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .card + .card {
-      margin-top: 16px;
-    }
-
-    .section {
-      padding-bottom: 16px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section:last-child {
-      padding-bottom: 0;
-      margin-bottom: 0;
-      border-bottom: none;
-    }
-
-    .label-row {
+    .field-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    label.step-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 650;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--muted);
     }
 
-    label.field-label {
-      display: block;
-      font-size: 12px;
+    .link-btn {
+      background: none;
+      border: none;
       color: var(--muted);
-      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
     }
+    .link-btn:hover { color: var(--text); }
 
-    textarea, input[type="text"], select {
+    textarea, input[type="text"] {
       width: 100%;
-      background: var(--surface);
+      background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 13px;
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: Consolas, "Cascadia Mono", monospace;
       outline: none;
       transition: border-color 0.15s;
     }
 
-    textarea:focus, input[type="text"]:focus, select:focus {
-      border-color: var(--primary);
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--gold);
     }
 
     textarea {
-      font-family: Consolas, "Cascadia Mono", monospace;
       resize: vertical;
-      min-height: 150px;
-      line-height: 1.5;
+      min-height: 132px;
+      max-height: 280px;
+      line-height: 1.55;
     }
 
-    .mono {
-      font-family: Consolas, "Cascadia Mono", monospace;
-    }
-
-    .row {
+    .input-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
+    }
+
+    .input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-sec {
+      background: var(--btn-sec);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .btn-sec:hover:not(:disabled) { background: var(--btn-sec-hover); }
+    .btn-sec:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .client-name {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      margin-top: 2px;
+    }
+    .check-row input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
     }
 
     .two-col {
@@ -184,383 +281,518 @@
       gap: 10px;
     }
 
-    @media (max-width: 520px) {
-      .two-col { grid-template-columns: 1fr; }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--seg-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2px;
+      gap: 2px;
     }
 
-    button {
+    .seg-btn {
       border: none;
-      border-radius: 9px;
-      padding: 10px 14px;
-      font-size: 13px;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 4px;
+      font-size: 11.5px;
       font-weight: 600;
+      border-radius: calc(var(--radius) - 2px);
       cursor: pointer;
-      transition: background 0.15s, opacity 0.15s;
       font-family: inherit;
+      transition: background 0.12s, color 0.12s;
+    }
+    .seg-btn.active {
+      background: var(--seg-active);
+      color: var(--seg-active-text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
 
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+    .error-banner {
+      background: var(--err-bg);
+      border: 1px solid var(--err);
+      color: var(--err);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .action-area {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .btn-primary {
-      background: var(--primary);
-      color: #fff;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, opacity 0.15s;
     }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
 
-    .btn-secondary {
-      background: var(--secondary);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover:not(:disabled) { background: var(--secondary-hover); }
-
-    .btn-sm {
-      padding: 6px 10px;
+    .btn-primary-sm {
+      width: auto;
+      padding: 6px 12px;
       font-size: 12px;
     }
 
-    .meta-row {
+    /* Live Progress Strip */
+    .progress-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .progress-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-top: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
+    }
+
+    .progress-label {
+      color: var(--text);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .progress-pct {
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--progress-track);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--progress-fill);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    .progress-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
       color: var(--muted);
+      font-family: Consolas, monospace;
     }
 
-    .client-pill {
-      color: #60a5fa;
-      font-weight: 600;
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
     }
 
-    .checkbox-row {
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Right Pane Toolbar & Table */
+    .right-toolbar {
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .metrics {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .metric strong {
+      font-weight: 700;
+      margin-right: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric span { color: var(--muted); }
+
+    .toolbar-actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
-      font-size: 12px;
+    }
+
+    .result-strip {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--ok-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .result-strip-text {
+      min-width: 0;
+    }
+
+    .result-strip-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ok);
+    }
+
+    .result-strip-path {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
       color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .checkbox-row input {
-      width: 15px;
-      height: 15px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .stat-val {
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .stat-val.green { color: var(--success); }
-    .stat-val.amber { color: var(--warning); }
-
-    .stat-lbl {
-      font-size: 11px;
-      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       margin-top: 2px;
     }
 
-    .file-list {
-      margin-top: 12px;
-      max-height: 280px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-right: 4px;
+    .missing-strip {
+      padding: 8px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-size: 11.5px;
+      flex-shrink: 0;
     }
 
-    .file-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
+    .table-head {
+      display: grid;
+      grid-template-columns: 1fr 68px 84px 86px;
+      padding: 8px 18px;
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .table-body {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .table-row {
+      display: grid;
+      grid-template-columns: 1fr 68px 84px 86px;
+      padding: 8px 18px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      align-items: center;
+    }
+
+    .table-row:hover { background: var(--row-hover); }
+
+    .fname {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-right: 10px;
+    }
+
+    .ftag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      width: fit-content;
+    }
+    .ftag-raw { background: var(--tag-raw-bg); color: var(--tag-raw-text); }
+    .ftag-img { background: var(--tag-img-bg); color: var(--tag-img-text); }
+
+    .fsize {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fstatus {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .fstatus.working { color: var(--gold); }
+    .fstatus.done { color: var(--ok); }
+    .fstatus.skipped { color: var(--muted); }
+    .fstatus.failed { color: var(--err); }
+
+    .empty-state {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      gap: 6px;
+    }
+
+    .empty-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .empty-sub {
+      font-size: 12px;
+      max-width: 320px;
+    }
+
+    /* Bottom Status Bar */
+    .statusbar {
+      height: 28px;
+      flex-shrink: 0;
+      background: var(--status-bg);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      user-select: none;
     }
 
-    .tag-raw {
-      background: rgba(59, 130, 246, 0.2);
-      color: #93c5fd;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 10px;
-      font-weight: 700;
-      margin-right: 6px;
+    .status-left {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: Consolas, monospace;
     }
 
-    .tag-jpg {
-      background: rgba(148, 163, 184, 0.18);
-      color: #cbd5e1;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 10px;
-      font-weight: 700;
-      margin-right: 6px;
+    .status-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: background 0.12s, color 0.12s;
     }
 
-    .alert {
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 12px;
-      margin-top: 12px;
-    }
-
-    .alert-warning {
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fde68a;
-    }
-
-    .alert-error {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fecaca;
-    }
-
-    .result-card {
-      border: 2px solid var(--success);
+    .status-theme-btn:hover {
+      background: var(--btn-sec);
+      color: var(--text);
     }
 
     .hidden { display: none !important; }
 
-    .path-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
-      color: #93c5fd;
-      word-break: break-all;
-      margin-top: 8px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid #475569;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-      z-index: 999;
-    }
+    /* Custom slim scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.35); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, 0.55); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="brand">
-        <img src="/icon.png" alt="Kleiora Select" class="logo-img" />
-        <div>
-          <h1 class="title">Kleiora Select</h1>
-          <p class="subtitle">Paste daftar foto dari Telegram, pilih folder sumber, otomatis buat folder baru untuk diedit.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid">
-      <!-- LEFT PANEL -->
-      <div class="card">
-        <!-- Step 1 -->
-        <div class="section">
-          <div class="label-row">
-            <label class="step-label" for="telegramInput">1. Paste Daftar File / Pesan Bot Telegram</label>
-            <button id="btnClear" type="button" class="btn-secondary btn-sm">Bersihkan</button>
+  <div class="app">
+    <!-- Main Split Workspace -->
+    <div class="workspace" id="workspace">
+      <!-- Left Pane -->
+      <div class="pane-left" id="paneLeft">
+        <div class="field-group">
+          <div class="field-head">
+            <span>File List</span>
+            <button id="btnClear" type="button" class="link-btn">Clear</button>
           </div>
-          <textarea id="telegramInput" placeholder="Paste langsung pesan dari bot Telegram di sini, contoh:
-Klien: Andi Pratama
-Daftar File:
-- DSC01002.JPG
-- DSC01005.JPG
-
-Atau cukup ketik/paste nama filenya per baris..."></textarea>
-          <div class="meta-row">
-            <span id="parsedCount">0 nama file terdeteksi</span>
-            <span id="parsedClient" class="client-pill"></span>
+          <textarea id="telegramInput" placeholder="Paste filenames or Telegram selection message..."></textarea>
+          <div class="meta-line">
+            <span id="parsedCount">0 files detected</span>
+            <span id="parsedClient" class="client-name"></span>
           </div>
         </div>
 
-        <!-- Step 2 -->
-        <div class="section">
-          <div class="label-row">
-            <label class="step-label" for="sourceDir">2. Folder Sumber (Penyimpanan Internal)</label>
+        <div class="field-group">
+          <div class="field-head"><span>Source Folder</span></div>
+          <div class="input-row">
+            <input id="sourceDir" type="text" placeholder="Select source directory..." />
+            <button id="btnBrowse" type="button" class="btn-sec">Browse...</button>
           </div>
-          <div class="row">
-            <input id="sourceDir" type="text" class="mono" placeholder="Contoh: D:\Foto Wisuda\Andi_Pratama" />
-            <button id="btnBrowse" type="button" class="btn-secondary" style="white-space:nowrap;">Pilih Folder...</button>
-          </div>
-          <label class="checkbox-row">
+          <label class="check-row">
             <input id="includeSubfolders" type="checkbox" checked />
-            <span>Cari juga di dalam subfolder (tetap hanya di dalam folder sumber ini)</span>
+            <span>Include subfolders</span>
           </label>
         </div>
 
-        <!-- Step 3 -->
-        <div class="section">
-          <div class="label-row">
-            <label class="step-label" for="outputBaseDir">3. Lokasi Penyimpanan &amp; Nama Folder Baru</label>
+        <div class="field-group">
+          <div class="field-head"><span>Destination</span></div>
+          <div class="input-row">
+            <input id="outputBaseDir" type="text" placeholder="Optional (defaults to source folder)" />
+            <button id="btnBrowseOutput" type="button" class="btn-sec">Browse...</button>
           </div>
+        </div>
 
-          <label class="field-label" for="outputBaseDir">Simpan Folder Baru Di (kosongkan = di dalam Folder Sumber)</label>
-          <div class="row">
-            <input id="outputBaseDir" type="text" class="mono" placeholder="Opsional: pilih lokasi folder tujuan..." />
-            <button id="btnBrowseOutput" type="button" class="btn-secondary" style="white-space:nowrap;">Pilih Folder...</button>
-          </div>
+        <div class="field-group">
+          <div class="field-head"><span>Output Folder</span></div>
+          <input id="targetFolder" type="text" value="EDIT - Selected" />
+        </div>
 
-          <label class="field-label" for="targetFolder" style="margin-top: 10px;">Nama Folder Baru</label>
-          <input id="targetFolder" type="text" class="mono" value="EDIT - Pilihan Klien" />
-
-          <div id="targetPathPreview" class="path-box mono hidden" style="margin-top: 8px; font-size: 11px;"></div>
-
-          <div class="two-col" style="margin-top: 12px;">
-            <div>
-              <label class="field-label" for="matchMode">Mode Pencocokan File</label>
-              <select id="matchMode">
-                <option value="base_all" selected>RAW + JPG</option>
-                <option value="base_raw">RAW Only</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label" for="actionMode">Aksi File</label>
-              <select id="actionMode">
-                <option value="copy" selected>Copy</option>
-                <option value="move">Cut</option>
-              </select>
+        <div class="two-col">
+          <div class="field-group">
+            <div class="field-head"><span>Format</span></div>
+            <div class="segmented" id="matchModeGroup">
+              <button type="button" class="seg-btn active" data-val="base_all">RAW + JPG</button>
+              <button type="button" class="seg-btn" data-val="base_raw">RAW Only</button>
             </div>
           </div>
-
-          <div id="errorBox" class="alert alert-error hidden"></div>
-
-          <div class="row" style="margin-top: 16px;">
-            <button id="btnRun" type="button" class="btn-primary" style="flex:1;">
-              Sortir &amp; Buat Folder Baru
-            </button>
+          <div class="field-group">
+            <div class="field-head"><span>Action</span></div>
+            <div class="segmented" id="actionModeGroup">
+              <button type="button" class="seg-btn active" data-val="copy">Copy</button>
+              <button type="button" class="seg-btn" data-val="move">Cut</button>
+            </div>
           </div>
+        </div>
+
+        <div id="errorBox" class="error-banner hidden"></div>
+
+        <div class="action-area">
+          <!-- Live Progress Box -->
+          <div id="progressBox" class="progress-box hidden">
+            <div class="progress-top">
+              <span class="progress-label">
+                <span class="spinner" id="progressSpinner"></span>
+                <span id="progressText">Preparing...</span>
+              </span>
+              <span class="progress-pct" id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-sub">
+              <span id="progressFiles">0 / 0 files</span>
+              <span id="progressBytes">0 B / 0 B</span>
+            </div>
+          </div>
+
+          <button id="btnRun" type="button" class="btn-primary">
+            <span id="btnRunText">Sort Files</span>
+          </button>
         </div>
       </div>
 
-      <!-- RIGHT PANEL -->
-      <div>
-        <!-- Result Card (appears after running) -->
-        <div id="resultCard" class="card result-card hidden">
-          <div class="label-row" style="margin-bottom:4px;">
-            <strong style="font-size:15px; color:var(--success);">Folder Baru Berhasil Dibuat!</strong>
-            <button id="btnOpenFolder" type="button" class="btn-primary btn-sm">Buka Folder di Explorer</button>
-          </div>
-          <div id="resultPath" class="path-box mono"></div>
+      <!-- Draggable Divider -->
+      <div class="splitter" id="splitter" title="Drag to resize · Double-click to reset"></div>
 
-          <div class="stats-grid">
-            <div class="stat-box">
-              <div id="resProcessed" class="stat-val green">0</div>
-              <div class="stat-lbl">Berhasil Masuk</div>
-            </div>
-            <div class="stat-box">
-              <div id="resSkipped" class="stat-val">0</div>
-              <div class="stat-lbl">Sudah Ada (Skip)</div>
-            </div>
-            <div class="stat-box">
-              <div id="resMissing" class="stat-val amber">0</div>
-              <div class="stat-lbl">Tidak Ketemu</div>
-            </div>
+      <!-- Right Pane -->
+      <div class="pane-right">
+        <div class="right-toolbar">
+          <div class="metrics">
+            <div class="metric"><strong id="prevMatched">0</strong><span>matched</span></div>
+            <div class="metric"><strong id="prevMissing">0</strong><span>missing</span></div>
+            <div class="metric"><strong id="prevSize">0 B</strong><span>total</span></div>
           </div>
-
-          <div id="resMissingBox" class="alert alert-warning hidden">
-            <strong>File tidak ditemukan di folder sumber:</strong>
-            <div id="resMissingList" class="mono" style="margin-top:4px;"></div>
-          </div>
-
-          <div id="resFailedBox" class="alert alert-error hidden">
-            <strong>Gagal diproses:</strong>
-            <div id="resFailedList" class="mono" style="margin-top:4px;"></div>
+          <div class="toolbar-actions">
+            <button id="btnOpenFolder" type="button" class="btn-primary btn-primary-sm hidden">Open Folder</button>
+            <button id="btnReset" type="button" class="btn-sec">Reset</button>
+            <button id="btnRefresh" type="button" class="btn-sec">Refresh</button>
           </div>
         </div>
 
-        <!-- Live Preview Card -->
-        <div class="card">
-          <div class="label-row">
-            <strong style="font-size:14px;">Pratinjau Pencocokan (Sebelum Disalin)</strong>
-            <button id="btnRefresh" type="button" class="btn-secondary btn-sm">Cek Ulang</button>
+        <!-- Completed Summary Strip -->
+        <div id="resultStrip" class="result-strip hidden">
+          <div class="result-strip-text">
+            <div id="resultTitle" class="result-strip-title">Completed</div>
+            <div id="resultPath" class="result-strip-path"></div>
           </div>
+        </div>
 
-          <div id="previewEmpty" class="empty-state">
-            Pilih <strong>Folder Sumber</strong> dan paste <strong>Daftar File</strong> di sebelah kiri untuk melihat file mana saja yang cocok sebelum disalin.
-          </div>
+        <!-- Missing Files Strip -->
+        <div id="missingStrip" class="missing-strip hidden">
+          <strong>Missing:</strong> <span id="missingList" style="font-family: Consolas, monospace;"></span>
+        </div>
 
-          <div id="previewContent" class="hidden">
-            <div class="stats-grid">
-              <div class="stat-box">
-                <div id="prevMatched" class="stat-val green">0</div>
-                <div class="stat-lbl">File Cocok</div>
-              </div>
-              <div class="stat-box">
-                <div id="prevMissing" class="stat-val amber">0</div>
-                <div class="stat-lbl">Tidak Ketemu</div>
-              </div>
-              <div class="stat-box">
-                <div id="prevSize" class="stat-val">0 MB</div>
-                <div class="stat-lbl">Total Ukuran</div>
-              </div>
-            </div>
+        <div class="table-head">
+          <span>Filename</span>
+          <span>Type</span>
+          <span>Size</span>
+          <span>Status</span>
+        </div>
 
-            <div class="meta-row" style="margin-top:10px;">
-              <span id="prevSourceInfo"></span>
-              <span id="prevTargetInfo" class="mono"></span>
-            </div>
-
-            <div id="prevFileList" class="file-list"></div>
-
-            <div id="prevMissingBox" class="alert alert-warning hidden">
-              <strong>Belum ketemu di folder sumber:</strong>
-              <div id="prevMissingList" class="mono" style="margin-top:4px;"></div>
-            </div>
+        <div class="table-body" id="tableBody">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-title">No files loaded</div>
+            <div class="empty-sub">Paste your file list on the left and choose a source folder to preview matched files.</div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div id="toast" class="toast hidden"></div>
+    <!-- Bottom Status Bar -->
+    <div class="statusbar">
+      <span id="statusLeft" class="status-left">Ready</span>
+      <button id="btnTheme" type="button" class="status-theme-btn" title="Switch Light / Dark theme">
+        <span id="themeIcon">☾</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </div>
 
   <script>
     const els = {
+      btnTheme: document.getElementById('btnTheme'),
+      themeIcon: document.getElementById('themeIcon'),
+      themeLabel: document.getElementById('themeLabel'),
+      paneLeft: document.getElementById('paneLeft'),
+      splitter: document.getElementById('splitter'),
       telegramInput: document.getElementById('telegramInput'),
       btnClear: document.getElementById('btnClear'),
       parsedCount: document.getElementById('parsedCount'),
@@ -571,47 +803,129 @@ Atau cukup ketik/paste nama filenya per baris..."></textarea>
       outputBaseDir: document.getElementById('outputBaseDir'),
       btnBrowseOutput: document.getElementById('btnBrowseOutput'),
       targetFolder: document.getElementById('targetFolder'),
-      targetPathPreview: document.getElementById('targetPathPreview'),
-      matchMode: document.getElementById('matchMode'),
-      actionMode: document.getElementById('actionMode'),
+      matchModeGroup: document.getElementById('matchModeGroup'),
+      actionModeGroup: document.getElementById('actionModeGroup'),
       errorBox: document.getElementById('errorBox'),
+      progressBox: document.getElementById('progressBox'),
+      progressSpinner: document.getElementById('progressSpinner'),
+      progressText: document.getElementById('progressText'),
+      progressPct: document.getElementById('progressPct'),
+      progressFill: document.getElementById('progressFill'),
+      progressFiles: document.getElementById('progressFiles'),
+      progressBytes: document.getElementById('progressBytes'),
       btnRun: document.getElementById('btnRun'),
-      btnRefresh: document.getElementById('btnRefresh'),
-      previewEmpty: document.getElementById('previewEmpty'),
-      previewContent: document.getElementById('previewContent'),
+      btnRunText: document.getElementById('btnRunText'),
       prevMatched: document.getElementById('prevMatched'),
       prevMissing: document.getElementById('prevMissing'),
       prevSize: document.getElementById('prevSize'),
-      prevSourceInfo: document.getElementById('prevSourceInfo'),
-      prevTargetInfo: document.getElementById('prevTargetInfo'),
-      prevFileList: document.getElementById('prevFileList'),
-      prevMissingBox: document.getElementById('prevMissingBox'),
-      prevMissingList: document.getElementById('prevMissingList'),
-      resultCard: document.getElementById('resultCard'),
-      resultPath: document.getElementById('resultPath'),
-      resProcessed: document.getElementById('resProcessed'),
-      resSkipped: document.getElementById('resSkipped'),
-      resMissing: document.getElementById('resMissing'),
-      resMissingBox: document.getElementById('resMissingBox'),
-      resMissingList: document.getElementById('resMissingList'),
-      resFailedBox: document.getElementById('resFailedBox'),
-      resFailedList: document.getElementById('resFailedList'),
       btnOpenFolder: document.getElementById('btnOpenFolder'),
-      toast: document.getElementById('toast'),
+      btnReset: document.getElementById('btnReset'),
+      btnRefresh: document.getElementById('btnRefresh'),
+      resultStrip: document.getElementById('resultStrip'),
+      resultTitle: document.getElementById('resultTitle'),
+      resultPath: document.getElementById('resultPath'),
+      missingStrip: document.getElementById('missingStrip'),
+      missingList: document.getElementById('missingList'),
+      tableBody: document.getElementById('tableBody'),
+      statusLeft: document.getElementById('statusLeft'),
     };
 
     let parsedFiles = [];
+    let matchedFiles = [];
+    let matchMode = 'base_all';
+    let actionMode = 'copy';
     let lastTargetPath = '';
     let userEditedTarget = false;
+    let isSorting = false;
     let previewTimer = null;
 
-    function showToast(msg) {
-      els.toast.textContent = msg;
-      els.toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2800);
+    // ==================== THEME (LIGHT DEFAULT + DARK TOGGLE) ====================
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        els.themeIcon.textContent = '☀';
+        els.themeLabel.textContent = 'Light';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        els.themeIcon.textContent = '☾';
+        els.themeLabel.textContent = 'Dark';
+      }
+      localStorage.setItem('kleiora_theme', theme);
     }
 
+    applyTheme(localStorage.getItem('kleiora_theme') || 'light');
+
+    els.btnTheme.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+
+    // ==================== DRAGGABLE SPLITTER ====================
+    const savedWidth = parseInt(localStorage.getItem('kleiora_split_w') || '', 10);
+    if (savedWidth >= 300 && savedWidth <= 600) {
+      els.paneLeft.style.width = savedWidth + 'px';
+    }
+
+    let dragging = false;
+    els.splitter.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      dragging = true;
+      els.splitter.classList.add('dragging');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const maxW = Math.min(600, window.innerWidth - 300);
+      const nextW = Math.max(300, Math.min(maxW, e.clientX));
+      els.paneLeft.style.width = nextW + 'px';
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      els.splitter.classList.remove('dragging');
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      localStorage.setItem('kleiora_split_w', parseInt(els.paneLeft.style.width, 10));
+    });
+
+    els.splitter.addEventListener('dblclick', () => {
+      els.paneLeft.style.width = '380px';
+      localStorage.setItem('kleiora_split_w', '380');
+    });
+
+    // ==================== SEGMENTED CONTROLS ====================
+    function setupSegmented(groupEl, onChange) {
+      groupEl.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (isSorting) return;
+          groupEl.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          onChange(btn.getAttribute('data-val'));
+        });
+      });
+    }
+
+    setupSegmented(els.matchModeGroup, (val) => {
+      matchMode = val;
+      clearCompletedState();
+      schedulePreview();
+    });
+
+    setupSegmented(els.actionModeGroup, (val) => {
+      actionMode = val;
+      clearCompletedState();
+      updateRunButtonLabel();
+    });
+
+    // ==================== HELPERS ====================
+    function clearCompletedState() {
+      els.resultStrip.classList.add('hidden');
+      els.progressBox.classList.add('hidden');
+      els.btnOpenFolder.classList.add('hidden');
+    }
     function showError(msg) {
       if (!msg) {
         els.errorBox.classList.add('hidden');
@@ -642,6 +956,62 @@ Atau cukup ketik/paste nama filenya per baris..."></textarea>
         .replace(/"/g, '&quot;');
     }
 
+    function updateRunButtonLabel() {
+      if (isSorting) return;
+      const verb = actionMode === 'move' ? 'Cut' : 'Sort';
+      if (matchedFiles.length > 0) {
+        els.btnRunText.textContent = `${verb} ${matchedFiles.length} Files`;
+      } else {
+        els.btnRunText.textContent = `${verb} Files`;
+      }
+    }
+
+    function renderFileTable(files) {
+      if (!files || files.length === 0) {
+        els.tableBody.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-title">No matched files</div>
+            <div class="empty-sub">Paste your file list on the left and choose a source folder to preview matched files.</div>
+          </div>
+        `;
+        return;
+      }
+
+      els.tableBody.innerHTML = files
+        .map((f) => {
+          const tag = f.is_raw
+            ? '<span class="ftag ftag-raw">RAW</span>'
+            : '<span class="ftag ftag-img">IMG</span>';
+          return `
+            <div class="table-row" data-file="${escapeHtml(f.name)}">
+              <span class="fname" title="${escapeHtml(f.rel_path)}">${escapeHtml(f.name)}</span>
+              <span>${tag}</span>
+              <span class="fsize">${formatBytes(f.size)}</span>
+              <span class="fstatus" data-status>Ready</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function setRowStatus(fileName, statusKey, label) {
+      const rows = els.tableBody.querySelectorAll('.table-row');
+      for (const row of rows) {
+        if (row.getAttribute('data-file') === fileName) {
+          const st = row.querySelector('[data-status]');
+          if (st) {
+            st.className = 'fstatus ' + statusKey;
+            st.textContent = label;
+          }
+          if (statusKey === 'working') {
+            row.scrollIntoView({ block: 'nearest' });
+          }
+          break;
+        }
+      }
+    }
+
+    // ==================== PARSE & PREVIEW ====================
     async function parseInput() {
       try {
         const res = await fetch('/api/parse', {
@@ -651,28 +1021,35 @@ Atau cukup ketik/paste nama filenya per baris..."></textarea>
         });
         const data = await res.json();
         parsedFiles = data.files || [];
-        els.parsedCount.textContent = `${parsedFiles.length} nama file terdeteksi`;
-        els.parsedClient.textContent = data.client_name ? `Klien: ${data.client_name}` : '';
+        els.parsedCount.textContent = `${parsedFiles.length} ${parsedFiles.length === 1 ? 'file' : 'files'} detected`;
+        els.parsedClient.textContent = data.client_name || '';
         if (data.client_name && !userEditedTarget) {
           els.targetFolder.value = `EDIT - ${data.client_name}`;
         }
         schedulePreview();
       } catch (e) {
-        showError('Gagal membaca daftar file.');
+        showError('Failed to parse file list.');
       }
     }
 
     function schedulePreview() {
       clearTimeout(previewTimer);
-      previewTimer = setTimeout(runPreview, 250);
+      previewTimer = setTimeout(runPreview, 220);
     }
 
     async function runPreview() {
+      if (isSorting) return;
       showError('');
       const src = els.sourceDir.value.trim();
       if (!src || parsedFiles.length === 0) {
-        els.previewEmpty.classList.remove('hidden');
-        els.previewContent.classList.add('hidden');
+        matchedFiles = [];
+        els.prevMatched.textContent = '0';
+        els.prevMissing.textContent = '0';
+        els.prevSize.textContent = '0 B';
+        els.missingStrip.classList.add('hidden');
+        els.statusLeft.textContent = 'Ready';
+        renderFileTable([]);
+        updateRunButtonLabel();
         return;
       }
 
@@ -684,204 +1061,274 @@ Atau cukup ketik/paste nama filenya per baris..."></textarea>
             source_dir: src,
             output_base_dir: els.outputBaseDir.value.trim(),
             target_folder_name: els.targetFolder.value.trim(),
-            match_mode: els.matchMode.value,
+            match_mode: matchMode,
             include_subfolders: els.includeSubfolders.checked,
             requested_files: parsedFiles,
           }),
         });
         const data = await res.json();
         if (!res.ok) {
-          showError(data.error || 'Gagal memindai folder sumber.');
-          els.previewEmpty.classList.remove('hidden');
-          els.previewContent.classList.add('hidden');
+          showError(data.error || 'Failed to scan source folder.');
+          matchedFiles = [];
+          renderFileTable([]);
+          updateRunButtonLabel();
           return;
         }
 
-        els.previewEmpty.classList.add('hidden');
-        els.previewContent.classList.remove('hidden');
-
-        const matched = data.matched || [];
+        matchedFiles = data.matched || [];
         const missing = data.missing || [];
 
-        els.prevMatched.textContent = matched.length;
+        els.prevMatched.textContent = matchedFiles.length;
         els.prevMissing.textContent = missing.length;
         els.prevSize.textContent = formatBytes(data.total_bytes);
-        els.prevSourceInfo.textContent = `Total ${data.total_in_source} file di folder sumber`;
-        els.prevTargetInfo.textContent = '';
-        if (data.target_path) {
-          els.targetPathPreview.textContent = `Hasil akan dibuat di: ${data.target_path}`;
-          els.targetPathPreview.classList.remove('hidden');
-        } else {
-          els.targetPathPreview.classList.add('hidden');
-        }
-
-        if (matched.length === 0) {
-          els.prevFileList.innerHTML = '<div class="empty-state" style="padding:14px;">Belum ada file yang cocok di folder sumber.</div>';
-        } else {
-          els.prevFileList.innerHTML = matched
-            .map((f) => {
-              const tag = f.is_raw ? '<span class="tag-raw">RAW</span>' : '<span class="tag-jpg">IMG</span>';
-              return `
-                <div class="file-item">
-                  <div class="mono" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(f.rel_path)}">
-                    ${tag}${escapeHtml(f.name)}
-                  </div>
-                  <span style="color:var(--muted); white-space:nowrap;">${formatBytes(f.size)}</span>
-                </div>
-              `;
-            })
-            .join('');
-        }
 
         if (missing.length > 0) {
-          els.prevMissingBox.classList.remove('hidden');
-          els.prevMissingList.textContent = missing.join(', ');
+          els.missingStrip.classList.remove('hidden');
+          els.missingList.textContent = missing.join(', ');
         } else {
-          els.prevMissingBox.classList.add('hidden');
+          els.missingStrip.classList.add('hidden');
         }
+
+        els.statusLeft.textContent = `${data.total_in_source} source files · Output: ${data.target_path}`;
+        renderFileTable(matchedFiles);
+        updateRunButtonLabel();
       } catch (e) {
-        showError('Gagal terhubung ke proses lokal.');
+        showError('Cannot reach local service.');
       }
     }
 
-    els.telegramInput.addEventListener('input', parseInput);
-    els.sourceDir.addEventListener('input', schedulePreview);
-    els.outputBaseDir.addEventListener('input', schedulePreview);
-    els.matchMode.addEventListener('change', schedulePreview);
-    els.includeSubfolders.addEventListener('change', schedulePreview);
+    // ==================== EVENTS ====================
+    els.telegramInput.addEventListener('input', () => {
+      clearCompletedState();
+      parseInput();
+    });
+    els.sourceDir.addEventListener('input', () => {
+      clearCompletedState();
+      schedulePreview();
+    });
+    els.outputBaseDir.addEventListener('input', () => {
+      clearCompletedState();
+      schedulePreview();
+    });
+    els.includeSubfolders.addEventListener('change', () => {
+      clearCompletedState();
+      schedulePreview();
+    });
     els.targetFolder.addEventListener('input', () => {
       userEditedTarget = true;
+      clearCompletedState();
       schedulePreview();
     });
 
     els.btnClear.addEventListener('click', () => {
+      if (isSorting) return;
       els.telegramInput.value = '';
       userEditedTarget = false;
-      els.targetFolder.value = 'EDIT - Pilihan Klien';
-      els.resultCard.classList.add('hidden');
+      els.targetFolder.value = 'EDIT - Selected';
+      clearCompletedState();
       parseInput();
+    });
+
+    els.btnReset.addEventListener('click', () => {
+      if (isSorting) return;
+      els.telegramInput.value = '';
+      els.sourceDir.value = '';
+      els.outputBaseDir.value = '';
+      els.targetFolder.value = 'EDIT - Selected';
+      userEditedTarget = false;
+      lastTargetPath = '';
+      parsedFiles = [];
+      matchedFiles = [];
+      els.parsedCount.textContent = '0 files detected';
+      els.parsedClient.textContent = '';
+      els.prevMatched.textContent = '0';
+      els.prevMissing.textContent = '0';
+      els.prevSize.textContent = '0 B';
+      els.missingStrip.classList.add('hidden');
+      els.statusLeft.textContent = 'Ready';
+      showError('');
+      clearCompletedState();
+      renderFileTable([]);
+      updateRunButtonLabel();
     });
 
     els.btnRefresh.addEventListener('click', runPreview);
 
     els.btnBrowse.addEventListener('click', async () => {
+      if (isSorting) return;
       els.btnBrowse.disabled = true;
-      els.btnBrowse.textContent = 'Membuka...';
       try {
         const res = await fetch('/api/browse-folder', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             initial_dir: els.sourceDir.value.trim(),
-            description: 'Pilih Folder Sumber Foto (Penyimpanan Internal)',
+            description: 'Select Source Folder',
           }),
         });
         const data = await res.json();
         if (res.ok && data.path) {
           els.sourceDir.value = data.path;
+          clearCompletedState();
           runPreview();
         }
-      } catch (e) {
-        showError('Gagal membuka jendela pilih folder.');
       } finally {
         els.btnBrowse.disabled = false;
-        els.btnBrowse.textContent = 'Pilih Folder...';
       }
     });
 
     els.btnBrowseOutput.addEventListener('click', async () => {
+      if (isSorting) return;
       els.btnBrowseOutput.disabled = true;
-      els.btnBrowseOutput.textContent = 'Membuka...';
       try {
         const res = await fetch('/api/browse-folder', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             initial_dir: els.outputBaseDir.value.trim() || els.sourceDir.value.trim(),
-            description: 'Pilih Lokasi Penyimpanan untuk Folder Baru',
+            description: 'Select Destination Folder',
           }),
         });
         const data = await res.json();
         if (res.ok && data.path) {
           els.outputBaseDir.value = data.path;
+          clearCompletedState();
           runPreview();
         }
-      } catch (e) {
-        showError('Gagal membuka jendela pilih folder.');
       } finally {
         els.btnBrowseOutput.disabled = false;
-        els.btnBrowseOutput.textContent = 'Pilih Folder...';
       }
     });
 
+    // ==================== STREAMING SORT WITH LIVE PROGRESS ====================
     els.btnRun.addEventListener('click', async () => {
       showError('');
       const src = els.sourceDir.value.trim();
       if (!src) {
-        showError('Silakan pilih Folder Sumber terlebih dahulu.');
+        showError('Please select a source folder first.');
         return;
       }
       if (parsedFiles.length === 0) {
-        showError('Silakan paste daftar nama file pilihan klien terlebih dahulu.');
+        showError('Please paste a file list first.');
         return;
       }
-      if (els.actionMode.value === 'move') {
-        const ok = confirm('Anda memilih mode Cut (memindahkan file asli ke folder baru). Lanjutkan?');
+      if (actionMode === 'move') {
+        const ok = confirm('Cut mode will move original files into the destination folder. Continue?');
         if (!ok) return;
       }
 
+      isSorting = true;
       els.btnRun.disabled = true;
-      const oldText = els.btnRun.textContent;
-      els.btnRun.textContent = 'Sedang menyortir & menyalin file...';
+      els.btnRunText.innerHTML = '<span class="spinner"></span> Processing...';
+      els.resultStrip.classList.add('hidden');
+      els.btnOpenFolder.classList.add('hidden');
+      els.progressBox.classList.remove('hidden');
+      els.progressSpinner.classList.remove('hidden');
+      els.progressFill.style.width = '0%';
+      els.progressPct.textContent = '0%';
+      els.progressText.textContent = 'Starting...';
+      els.progressFiles.textContent = `0 / ${matchedFiles.length} files`;
+      els.progressBytes.textContent = '0 B / 0 B';
+
+      const verbDoing = actionMode === 'move' ? 'Moving' : 'Copying';
 
       try {
-        const res = await fetch('/api/sort', {
+        const res = await fetch('/api/sort-stream', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             source_dir: src,
             output_base_dir: els.outputBaseDir.value.trim(),
             target_folder_name: els.targetFolder.value.trim(),
-            match_mode: els.matchMode.value,
-            action_mode: els.actionMode.value,
+            match_mode: matchMode,
+            action_mode: actionMode,
             include_subfolders: els.includeSubfolders.checked,
             requested_files: parsedFiles,
           }),
         });
-        const data = await res.json();
+
         if (!res.ok) {
-          showError(data.error || 'Gagal menyortir foto.');
-          return;
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'Sort request failed.');
         }
 
-        lastTargetPath = data.target_path || '';
-        els.resultPath.textContent = lastTargetPath;
-        els.resProcessed.textContent = (data.processed || []).length;
-        els.resSkipped.textContent = (data.skipped || []).length;
-        els.resMissing.textContent = (data.missing || []).length;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
 
-        if (data.missing && data.missing.length > 0) {
-          els.resMissingBox.classList.remove('hidden');
-          els.resMissingList.textContent = data.missing.join(', ');
-        } else {
-          els.resMissingBox.classList.add('hidden');
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+            const ev = JSON.parse(trimmed);
+
+            if (ev.type === 'error') {
+              throw new Error(ev.error || 'Error during sort.');
+            }
+
+            if (ev.type === 'start') {
+              els.progressFiles.textContent = `0 / ${ev.total} files`;
+              els.progressBytes.textContent = `0 B / ${formatBytes(ev.bytes_total)}`;
+            }
+
+            if (ev.type === 'file') {
+              els.progressFill.style.width = ev.percent + '%';
+              els.progressPct.textContent = ev.percent + '%';
+              els.progressFiles.textContent = `${ev.index} / ${ev.total} files`;
+              els.progressBytes.textContent = `${formatBytes(ev.bytes_done)} / ${formatBytes(ev.bytes_total)}`;
+
+              if (ev.file_status === 'working') {
+                els.progressText.textContent = `${verbDoing} ${ev.file_name}`;
+                setRowStatus(ev.file_name, 'working', verbDoing + '...');
+              } else if (ev.file_status === 'done') {
+                setRowStatus(ev.file_name, 'done', 'Done');
+              } else if (ev.file_status === 'skipped') {
+                setRowStatus(ev.file_name, 'skipped', 'Skipped');
+              } else if (ev.file_status === 'failed') {
+                setRowStatus(ev.file_name, 'failed', 'Failed');
+              }
+            }
+
+            if (ev.type === 'done' && ev.result) {
+              const r = ev.result;
+              els.progressFill.style.width = '100%';
+              els.progressPct.textContent = '100%';
+              els.progressSpinner.classList.add('hidden');
+              els.progressText.textContent = 'Completed';
+
+              lastTargetPath = r.target_path || '';
+              const processedCount = (r.processed || []).length;
+              const skippedCount = (r.skipped || []).length;
+              const failedCount = (r.failed || []).length;
+
+              let summary = `${processedCount} file${processedCount === 1 ? '' : 's'} ${actionMode === 'move' ? 'moved' : 'copied'}`;
+              if (skippedCount > 0) summary += ` · ${skippedCount} skipped`;
+              if (failedCount > 0) summary += ` · ${failedCount} failed`;
+
+              els.resultTitle.textContent = summary;
+              els.resultPath.textContent = lastTargetPath;
+              els.resultStrip.classList.remove('hidden');
+              if (lastTargetPath) {
+                els.btnOpenFolder.classList.remove('hidden');
+              }
+              els.statusLeft.textContent = `Done · ${lastTargetPath}`;
+            }
+          }
         }
-
-        if (data.failed && data.failed.length > 0) {
-          els.resFailedBox.classList.remove('hidden');
-          els.resFailedList.textContent = data.failed.join('\n');
-        } else {
-          els.resFailedBox.classList.add('hidden');
-        }
-
-        els.resultCard.classList.remove('hidden');
-        showToast(`Selesai! ${(data.processed || []).length} file masuk ke folder baru.`);
-        runPreview();
       } catch (e) {
-        showError('Terjadi kesalahan saat memproses file.');
+        showError(e.message || 'Failed to process files.');
+        els.progressSpinner.classList.add('hidden');
+        els.progressText.textContent = 'Stopped';
       } finally {
+        isSorting = false;
         els.btnRun.disabled = false;
-        els.btnRun.textContent = oldText;
+        updateRunButtonLabel();
       }
     });
 
@@ -894,7 +1341,6 @@ Atau cukup ketik/paste nama filenya per baris..."></textarea>
       });
     });
 
-    // Cleanly close backend when window is closed
     window.addEventListener('beforeunload', () => {
       navigator.sendBeacon('/api/close');
     });

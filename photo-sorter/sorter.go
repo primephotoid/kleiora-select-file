@@ -138,7 +138,7 @@ func SanitizeFolderName(name string) string {
 	s = reInvalidChar.ReplaceAllString(s, "_")
 	s = strings.Trim(s, ". ")
 	if s == "" || s == "." || s == ".." {
-		return "EDIT - Pilihan Klien"
+		return "EDIT - Selected"
 	}
 	return s
 }
@@ -157,11 +157,11 @@ func extUpper(filename string) string {
 func ScanAndMatch(req PreviewRequest) (PreviewResponse, error) {
 	src := strings.TrimSpace(req.SourceDir)
 	if src == "" {
-		return PreviewResponse{}, fmt.Errorf("folder sumber belum dipilih")
+		return PreviewResponse{}, fmt.Errorf("source folder is not selected")
 	}
 	info, err := os.Stat(src)
 	if err != nil || !info.IsDir() {
-		return PreviewResponse{}, fmt.Errorf("folder sumber tidak ditemukan atau bukan folder")
+		return PreviewResponse{}, fmt.Errorf("source folder not found")
 	}
 
 	safeName := SanitizeFolderName(req.TargetFolderName)
@@ -169,7 +169,7 @@ func ScanAndMatch(req PreviewRequest) (PreviewResponse, error) {
 	if outputBase != "" {
 		outInfo, outErr := os.Stat(outputBase)
 		if outErr != nil || !outInfo.IsDir() {
-			return PreviewResponse{}, fmt.Errorf("lokasi penyimpanan tujuan tidak ditemukan atau bukan folder")
+			return PreviewResponse{}, fmt.Errorf("destination folder not found")
 		}
 	} else {
 		outputBase = src
@@ -296,9 +296,33 @@ func ScanAndMatch(req PreviewRequest) (PreviewResponse, error) {
 	}, nil
 }
 
+type SortProgressEvent struct {
+	Type       string        `json:"type"` // "start", "file", "done", "error"
+	Index      int           `json:"index"`
+	Total      int           `json:"total"`
+	Percent    int           `json:"percent"`
+	FileName   string        `json:"file_name,omitempty"`
+	FileStatus string        `json:"file_status,omitempty"` // "working", "done", "skipped", "failed"
+	BytesDone  int64         `json:"bytes_done"`
+	BytesTotal int64         `json:"bytes_total"`
+	Result     *SortResponse `json:"result,omitempty"`
+	Error      string        `json:"error,omitempty"`
+}
+
 // ExecuteSort creates the target folder and copies (or moves) matched files safely.
 // Existing files in target folder are NEVER overwritten (they are skipped safely).
 func ExecuteSort(req SortRequest) (SortResponse, error) {
+	return ExecuteSortWithProgress(req, nil)
+}
+
+// ExecuteSortWithProgress runs the sort while emitting per-file progress events.
+func ExecuteSortWithProgress(req SortRequest, onProgress func(SortProgressEvent)) (SortResponse, error) {
+	emit := func(ev SortProgressEvent) {
+		if onProgress != nil {
+			onProgress(ev)
+		}
+	}
+
 	preview, err := ScanAndMatch(PreviewRequest{
 		SourceDir:         req.SourceDir,
 		OutputBaseDir:     req.OutputBaseDir,
@@ -317,7 +341,7 @@ func ExecuteSort(req SortRequest) (SortResponse, error) {
 	}
 
 	if err := os.MkdirAll(preview.TargetPath, 0o755); err != nil {
-		return SortResponse{}, fmt.Errorf("gagal membuat folder tujuan: %w", err)
+		return SortResponse{}, fmt.Errorf("failed to create destination folder: %w", err)
 	}
 
 	resp := SortResponse{
@@ -329,32 +353,114 @@ func ExecuteSort(req SortRequest) (SortResponse, error) {
 		ActionMode: action,
 	}
 
-	for _, f := range preview.Matched {
+	totalFiles := len(preview.Matched)
+	var bytesDone int64
+	bytesTotal := preview.TotalBytes
+
+	emit(SortProgressEvent{
+		Type:       "start",
+		Index:      0,
+		Total:      totalFiles,
+		Percent:    0,
+		BytesDone:  0,
+		BytesTotal: bytesTotal,
+	})
+
+	calcPct := func(doneFiles int, doneBytes int64) int {
+		if bytesTotal > 0 {
+			p := int((doneBytes * 100) / bytesTotal)
+			if p > 100 {
+				return 100
+			}
+			return p
+		}
+		if totalFiles > 0 {
+			return (doneFiles * 100) / totalFiles
+		}
+		return 100
+	}
+
+	for i, f := range preview.Matched {
+		emit(SortProgressEvent{
+			Type:       "file",
+			Index:      i + 1,
+			Total:      totalFiles,
+			Percent:    calcPct(i, bytesDone),
+			FileName:   f.Name,
+			FileStatus: "working",
+			BytesDone:  bytesDone,
+			BytesTotal: bytesTotal,
+		})
+
 		dst := filepath.Join(preview.TargetPath, f.Name)
 		// Never overwrite an existing file in the target folder
 		if _, statErr := os.Stat(dst); statErr == nil {
 			resp.Skipped = append(resp.Skipped, f.Name)
+			bytesDone += f.Size
+			emit(SortProgressEvent{
+				Type:       "file",
+				Index:      i + 1,
+				Total:      totalFiles,
+				Percent:    calcPct(i+1, bytesDone),
+				FileName:   f.Name,
+				FileStatus: "skipped",
+				BytesDone:  bytesDone,
+				BytesTotal: bytesTotal,
+			})
 			continue
 		}
 
+		var opErr error
 		if action == "move" {
 			if err := os.Rename(f.Full, dst); err != nil {
-				// Fallback to copy+verify if cross-device, never delete on failure
 				if copyErr := copyFileSafe(f.Full, dst); copyErr != nil {
-					resp.Failed = append(resp.Failed, fmt.Sprintf("%s (%v)", f.Name, copyErr))
-					continue
+					opErr = copyErr
+				} else {
+					_ = os.Remove(f.Full)
 				}
-				_ = os.Remove(f.Full)
 			}
 		} else {
-			if err := copyFileSafe(f.Full, dst); err != nil {
-				resp.Failed = append(resp.Failed, fmt.Sprintf("%s (%v)", f.Name, err))
-				continue
-			}
+			opErr = copyFileSafe(f.Full, dst)
+		}
+
+		bytesDone += f.Size
+		if opErr != nil {
+			resp.Failed = append(resp.Failed, fmt.Sprintf("%s (%v)", f.Name, opErr))
+			emit(SortProgressEvent{
+				Type:       "file",
+				Index:      i + 1,
+				Total:      totalFiles,
+				Percent:    calcPct(i+1, bytesDone),
+				FileName:   f.Name,
+				FileStatus: "failed",
+				BytesDone:  bytesDone,
+				BytesTotal: bytesTotal,
+			})
+			continue
 		}
 
 		resp.Processed = append(resp.Processed, f)
+		emit(SortProgressEvent{
+			Type:       "file",
+			Index:      i + 1,
+			Total:      totalFiles,
+			Percent:    calcPct(i+1, bytesDone),
+			FileName:   f.Name,
+			FileStatus: "done",
+			BytesDone:  bytesDone,
+			BytesTotal: bytesTotal,
+		})
 	}
+
+	emit(SortProgressEvent{
+		Type:       "done",
+		Index:      totalFiles,
+		Total:      totalFiles,
+		Percent:    100,
+		BytesDone:  bytesTotal,
+		BytesTotal: bytesTotal,
+		Result:     &resp,
+	})
 
 	return resp, nil
 }
