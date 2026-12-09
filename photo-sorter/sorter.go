@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"io/fs"
@@ -312,11 +313,11 @@ type SortProgressEvent struct {
 // ExecuteSort creates the target folder and copies (or moves) matched files safely.
 // Existing files in target folder are NEVER overwritten (they are skipped safely).
 func ExecuteSort(req SortRequest) (SortResponse, error) {
-	return ExecuteSortWithProgress(req, nil)
+	return ExecuteSortWithProgress(context.Background(), req, nil)
 }
 
 // ExecuteSortWithProgress runs the sort while emitting per-file progress events.
-func ExecuteSortWithProgress(req SortRequest, onProgress func(SortProgressEvent)) (SortResponse, error) {
+func ExecuteSortWithProgress(ctx context.Context, req SortRequest, onProgress func(SortProgressEvent)) (SortResponse, error) {
 	emit := func(ev SortProgressEvent) {
 		if onProgress != nil {
 			onProgress(ev)
@@ -385,6 +386,9 @@ func ExecuteSortWithProgress(req SortRequest, onProgress func(SortProgressEvent)
 	}
 
 	for i, f := range preview.Matched {
+		if ctx != nil && ctx.Err() != nil {
+			return resp, ctx.Err()
+		}
 		emit(SortProgressEvent{
 			Type:       "file",
 			Index:      i + 1,

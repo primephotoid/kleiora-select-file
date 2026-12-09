@@ -38,7 +38,7 @@ func resolveIconPath() string {
 		}
 	}
 	// Fallback: write embedded icon.ico to temp directory
-	tmp := filepath.Join(os.TempDir(), "kleiora-select-icon.ico")
+	tmp := filepath.Join(os.TempDir(), "kleiora-flow-icon.ico")
 	_ = os.WriteFile(tmp, iconICO, 0o644)
 	return tmp
 }
@@ -105,7 +105,7 @@ func enforceCrispTaskbarIcon() {
 	go func() {
 		for i := 0; i < 16; i++ {
 			time.Sleep(250 * time.Millisecond)
-			applyNativeWindowIcon("Kleiora Select")
+			applyNativeWindowIcon("Kleiora Flow")
 		}
 	}()
 }

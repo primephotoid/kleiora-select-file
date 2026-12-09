@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kleiora Select</title>
+  <title>Kleiora Flow</title>
   <link rel="icon" type="image/png" sizes="256x256" href="/icon.png" />
   <link rel="shortcut icon" type="image/png" href="/icon.png" />
   <style>
@@ -36,12 +36,13 @@
       --ok: #15803d;
       --ok-bg: rgba(21, 128, 61, 0.08);
       --warn: #b45309;
-      --warn-bg: rgba(180, 83, 9, 0.08);
+      --warn-bg: rgba(180, 83, 9, 0.09);
       --err: #b91c1c;
       --err-bg: rgba(185, 28, 28, 0.08);
       --progress-track: #e6e3dc;
       --progress-fill: #18181b;
       --splitter-hover: #a67828;
+      --card-bg: #ffffff;
       --radius: 6px;
     }
 
@@ -80,6 +81,7 @@
       --progress-track: #262626;
       --progress-fill: #d4a24c;
       --splitter-hover: #d4a24c;
+      --card-bg: #1f1f1f;
     }
 
     * { box-sizing: border-box; }
@@ -114,15 +116,251 @@
 
     .pane-left {
       width: 380px;
-      min-width: 300px;
+      min-width: 310px;
       max-width: 600px;
       flex-shrink: 0;
       background: var(--panel-left);
-      padding: 16px 18px;
+      padding: 14px 18px 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       overflow-y: auto;
+    }
+
+    /* Row 1: Classic Desktop Menu Bar */
+    .menubar {
+      height: 30px;
+      flex-shrink: 0;
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .menubar-left {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .icon-btn:hover {
+      background: var(--btn-sec-hover);
+      color: var(--text);
+    }
+
+    .menu-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 450;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.12s;
+    }
+
+    .menu-btn:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    /* Row 2: Top Module Bar (Gaya A — Underline Tabs) */
+    .mode-topbar {
+      height: 36px;
+      flex-shrink: 0;
+      background: var(--panel-left);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      padding: 0 18px;
+      gap: 22px;
+      user-select: none;
+    }
+
+    /* Guide Modal */
+    .guide-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .guide-card {
+      background: var(--panel-left);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(820px, 95vw);
+      height: min(560px, 88vh);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .guide-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .guide-body {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (max-width: 640px) {
+      .guide-body { grid-template-columns: 1fr; }
+      .guide-nav { display: flex; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    .guide-nav {
+      background: var(--panel-right);
+      border-right: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .guide-nav-btn {
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .guide-nav-btn:hover { background: var(--btn-sec); color: var(--text); }
+    .guide-nav-btn.active { background: var(--seg-active); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .guide-content {
+      padding: 18px 22px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .guide-content h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .guide-content h4 {
+      margin: 14px 0 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .guide-content p {
+      margin: 0 0 10px;
+      color: var(--text);
+      opacity: 0.85;
+    }
+
+    .guide-content ul, .guide-content ol {
+      margin: 0 0 12px;
+      padding-left: 18px;
+      color: var(--text);
+      opacity: 0.85;
+    }
+
+    .guide-content li { margin-bottom: 5px; }
+    .guide-content strong { font-weight: 400; color: inherit; }
+
+    /* Settings Modal */
+    .settings-card {
+      background: var(--panel-left);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(380px, 92vw);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .settings-body {
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .guide-content code {
+      font-family: Consolas, monospace;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 2px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.14s, border-color 0.14s;
+    }
+
+    .mode-tab:hover {
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--gold);
+    }
+
+    .mode-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      flex: 1;
+      min-height: 0;
     }
 
     /* Draggable Splitter */
@@ -163,11 +401,18 @@
       min-height: 0;
     }
 
+    .right-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
     /* Form Controls */
     .field-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .field-head {
@@ -212,8 +457,8 @@
 
     textarea {
       resize: vertical;
-      min-height: 132px;
-      max-height: 280px;
+      min-height: 126px;
+      max-height: 260px;
       line-height: 1.55;
     }
 
@@ -309,6 +554,66 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
 
+    /* Criteria Toggle Grid (Album Select) */
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .crit-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      font-size: 11.5px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .crit-toggle:hover {
+      border-color: var(--gold);
+    }
+
+    .crit-toggle input {
+      display: none;
+    }
+
+    .crit-switch {
+      width: 26px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--border);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .crit-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.15s;
+    }
+
+    .crit-toggle input:checked + .crit-switch {
+      background: var(--accent);
+    }
+
+    .crit-toggle input:checked + .crit-switch::after {
+      transform: translateX(11px);
+    }
+
     .error-banner {
       background: var(--err-bg);
       border: 1px solid var(--err);
@@ -320,20 +625,20 @@
 
     .action-area {
       margin-top: auto;
-      padding-top: 6px;
+      padding-top: 4px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .btn-primary {
       width: 100%;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: var(--radius);
       border: none;
       background: var(--accent);
       color: var(--accent-text);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 650;
       cursor: pointer;
       font-family: inherit;
@@ -344,7 +649,7 @@
       transition: background 0.15s, opacity 0.15s;
     }
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .btn-primary-sm {
       width: auto;
@@ -357,10 +662,27 @@
       background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 10px 12px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
+    }
+
+    .btn-cancel {
+      border: 1px solid var(--err);
+      background: var(--err-bg);
+      color: var(--err);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+    .btn-cancel:hover {
+      background: var(--err);
+      color: #fff;
     }
 
     .progress-top {
@@ -391,7 +713,7 @@
 
     .progress-track {
       width: 100%;
-      height: 6px;
+      height: 5px;
       border-radius: 999px;
       background: var(--progress-track);
       overflow: hidden;
@@ -414,8 +736,8 @@
     }
 
     .spinner {
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       border: 2px solid currentColor;
       border-right-color: transparent;
       border-radius: 50%;
@@ -430,19 +752,20 @@
 
     /* Right Pane Toolbar & Table */
     .right-toolbar {
-      padding: 11px 18px;
+      padding: 10px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .metrics {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       font-size: 12px;
       flex-wrap: wrap;
     }
@@ -457,11 +780,38 @@
     .toolbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      background: var(--seg-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .filter-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: calc(var(--radius) - 2px);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .filter-pill.active {
+      background: var(--seg-active);
+      color: var(--seg-active-text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
     }
 
     .result-strip {
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-bottom: 1px solid var(--border);
       background: var(--ok-bg);
       display: flex;
@@ -469,10 +819,6 @@
       justify-content: space-between;
       gap: 12px;
       flex-shrink: 0;
-    }
-
-    .result-strip-text {
-      min-width: 0;
     }
 
     .result-strip-title {
@@ -492,7 +838,7 @@
     }
 
     .missing-strip {
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-bottom: 1px solid var(--border);
       background: var(--warn-bg);
       color: var(--warn);
@@ -503,7 +849,7 @@
     .table-head {
       display: grid;
       grid-template-columns: 1fr 68px 84px 86px;
-      padding: 8px 18px;
+      padding: 8px 16px;
       font-size: 11px;
       font-weight: 650;
       text-transform: uppercase;
@@ -523,7 +869,7 @@
     .table-row {
       display: grid;
       grid-template-columns: 1fr 68px 84px 86px;
-      padding: 8px 18px;
+      padding: 8px 16px;
       font-size: 12px;
       border-bottom: 1px solid var(--border-subtle);
       align-items: center;
@@ -565,6 +911,227 @@
     .fstatus.skipped { color: var(--muted); }
     .fstatus.failed { color: var(--err); }
 
+    /* Album Select Thumbnail Grid */
+    .album-grid-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      min-height: 0;
+    }
+
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .photo-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.14s, transform 0.12s;
+    }
+
+    .photo-card.approved { border-color: var(--border); }
+    .photo-card.rejected { border-color: rgba(185, 28, 28, 0.35); }
+    html[data-theme="dark"] .photo-card.rejected { border-color: rgba(248, 113, 113, 0.35); }
+
+    .photo-thumb-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: var(--input-bg);
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .photo-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-badge {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-approved { background: rgba(21, 128, 61, 0.9); color: #fff; }
+    .badge-rejected { background: rgba(185, 28, 28, 0.9); color: #fff; }
+
+    .photo-ext-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+    }
+
+    .photo-body {
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .photo-name {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reason-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 18px;
+    }
+
+    .reason-chip {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .reason-chip.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .photo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: var(--btn-sec);
+      color: var(--text);
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-mini:hover { background: var(--btn-sec-hover); }
+    .btn-mini.is-approved { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .btn-mini.is-rejected { background: var(--err-bg); color: var(--err); border-color: var(--err); }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox-card {
+      background: var(--panel-left);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(980px, 96vw);
+      max-height: 92vh;
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 760px) {
+      .lightbox-card { grid-template-columns: 1fr; }
+    }
+
+    .lightbox-img-pane {
+      background: #0d0d0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 360px;
+      max-height: 85vh;
+    }
+
+    .lightbox-img-pane img {
+      max-width: 100%;
+      max-height: 85vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-prev { left: 12px; }
+    .lb-next { right: 12px; }
+
+    .lightbox-side {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+    }
+
+    .lb-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lb-row span:first-child { color: var(--muted); }
+    .lb-row span:last-child { font-family: Consolas, monospace; font-weight: 600; }
+
     .empty-state {
       height: 100%;
       display: flex;
@@ -585,7 +1152,7 @@
 
     .empty-sub {
       font-size: 12px;
-      max-width: 320px;
+      max-width: 340px;
     }
 
     /* Bottom Status Bar */
@@ -644,88 +1211,214 @@
 </head>
 <body>
   <div class="app">
+    <!-- Row 1: Classic Desktop Menu Bar -->
+    <div class="menubar" id="topMenuBar">
+      <div class="menubar-left">
+        <button type="button" class="menu-btn" data-guide="quickstart" data-i18n="menuGuide">Guide</button>
+        <button type="button" class="menu-btn" data-guide="criteria" data-i18n="menuCriteria">Criteria</button>
+        <button type="button" class="menu-btn" data-guide="about" data-i18n="menuAbout">About</button>
+      </div>
+      <button id="btnSettings" type="button" class="icon-btn" title="Settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Row 2: Module Tabs (Client Select | Album Select) -->
+    <div class="mode-topbar" id="modeSwitcher">
+      <button type="button" class="mode-tab active" data-mode="client">Client Select</button>
+      <button type="button" class="mode-tab" data-mode="album">Album Select</button>
+    </div>
+
     <!-- Main Split Workspace -->
     <div class="workspace" id="workspace">
       <!-- Left Pane -->
       <div class="pane-left" id="paneLeft">
-        <div class="field-group">
-          <div class="field-head">
-            <span>File List</span>
-            <button id="btnClear" type="button" class="link-btn">Clear</button>
-          </div>
-          <textarea id="telegramInput" placeholder="Enter or paste selected filenames..."></textarea>
-          <div class="meta-line">
-            <span id="parsedCount">0 files detected</span>
-            <span id="parsedClient" class="client-name"></span>
-          </div>
-        </div>
 
-        <div class="field-group">
-          <div class="field-head"><span>Source Folder</span></div>
-          <div class="input-row">
-            <input id="sourceDir" type="text" placeholder="Select source directory..." />
-            <button id="btnBrowse" type="button" class="btn-sec">Browse...</button>
-          </div>
-          <label class="check-row">
-            <input id="includeSubfolders" type="checkbox" checked />
-            <span>Include subfolders</span>
-          </label>
-        </div>
-
-        <div class="field-group">
-          <div class="field-head"><span>Destination</span></div>
-          <div class="input-row">
-            <input id="outputBaseDir" type="text" placeholder="Select destination directory..." />
-            <button id="btnBrowseOutput" type="button" class="btn-sec">Browse...</button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <div class="field-head"><span>Output Folder</span></div>
-          <input id="targetFolder" type="text" value="EDIT - Selected" />
-        </div>
-
-        <div class="two-col">
+        <!-- ==================== CLIENT SELECT (LEFT) ==================== -->
+        <div id="clientLeft" class="mode-panel">
           <div class="field-group">
-            <div class="field-head"><span>Format</span></div>
-            <div class="segmented" id="matchModeGroup">
-              <button type="button" class="seg-btn active" data-val="base_all">RAW + JPG</button>
-              <button type="button" class="seg-btn" data-val="base_raw">RAW Only</button>
+            <div class="field-head">
+              <span data-i18n="fileList">File List</span>
+              <button id="btnClear" type="button" class="link-btn" data-i18n="clear">Clear</button>
+            </div>
+            <textarea id="telegramInput" data-i18n-placeholder="phFileList" placeholder="Enter or paste selected filenames..."></textarea>
+            <div class="meta-line">
+              <span id="parsedCount">0 files detected</span>
+              <span id="parsedClient" class="client-name"></span>
             </div>
           </div>
+
           <div class="field-group">
-            <div class="field-head"><span>Action</span></div>
-            <div class="segmented" id="actionModeGroup">
-              <button type="button" class="seg-btn active" data-val="copy">Copy</button>
-              <button type="button" class="seg-btn" data-val="move">Cut</button>
+            <div class="field-head"><span data-i18n="sourceFolder">Source Folder</span></div>
+            <div class="input-row">
+              <input id="sourceDir" type="text" data-i18n-placeholder="phSource" placeholder="Select source directory..." />
+              <button id="btnBrowse" type="button" class="btn-sec" data-i18n="browse">Browse...</button>
             </div>
+            <label class="check-row">
+              <input id="includeSubfolders" type="checkbox" checked />
+              <span data-i18n="includeSub">Include subfolders</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="destination">Destination</span></div>
+            <div class="input-row">
+              <input id="outputBaseDir" type="text" data-i18n-placeholder="phDest" placeholder="Select destination directory..." />
+              <button id="btnBrowseOutput" type="button" class="btn-sec" data-i18n="browse">Browse...</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="outputFolder">Output Folder</span></div>
+            <input id="targetFolder" type="text" value="EDIT - Selected" />
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <div class="field-head"><span data-i18n="format">Format</span></div>
+              <div class="segmented" id="matchModeGroup">
+                <button type="button" class="seg-btn active" data-val="base_all">RAW + JPG</button>
+                <button type="button" class="seg-btn" data-val="base_raw">RAW</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-head"><span data-i18n="action">Action</span></div>
+              <div class="segmented" id="actionModeGroup">
+                <button type="button" class="seg-btn active" data-val="copy" data-i18n="actCopy">Copy</button>
+                <button type="button" class="seg-btn" data-val="move" data-i18n="actCut">Cut</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="errorBox" class="error-banner hidden"></div>
+
+          <div class="action-area">
+            <div id="progressBox" class="progress-box hidden">
+              <div class="progress-top">
+                <span class="progress-label">
+                  <span class="spinner" id="progressSpinner"></span>
+                  <span id="progressText">Preparing...</span>
+                </span>
+                <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                  <span class="progress-pct" id="progressPct">0%</span>
+                  <button id="btnClientCancel" type="button" class="btn-cancel hidden">Cancel</button>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <div class="progress-sub">
+                <span id="progressFiles">0 / 0 files</span>
+                <span id="progressBytes">0 B / 0 B</span>
+              </div>
+            </div>
+
+            <button id="btnRun" type="button" class="btn-primary">
+              <span id="btnRunText">Sort Files</span>
+            </button>
           </div>
         </div>
 
-        <div id="errorBox" class="error-banner hidden"></div>
+        <!-- ==================== ALBUM SELECT (LEFT) ==================== -->
+        <div id="albumLeft" class="mode-panel hidden">
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="sourceRawJpg">Source Folder (RAW / JPG)</span></div>
+            <div class="input-row">
+              <input id="albumSourceDir" type="text" data-i18n-placeholder="phPhotoDir" placeholder="Select photo directory..." />
+              <button id="btnAlbumBrowseSrc" type="button" class="btn-sec" data-i18n="browse">Browse...</button>
+            </div>
+            <label class="check-row">
+              <input id="albumSubfolders" type="checkbox" checked />
+              <span data-i18n="includeSub">Include subfolders</span>
+            </label>
+          </div>
 
-        <div class="action-area">
-          <!-- Live Progress Box -->
-          <div id="progressBox" class="progress-box hidden">
-            <div class="progress-top">
-              <span class="progress-label">
-                <span class="spinner" id="progressSpinner"></span>
-                <span id="progressText">Preparing...</span>
-              </span>
-              <span class="progress-pct" id="progressPct">0%</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <div class="progress-sub">
-              <span id="progressFiles">0 / 0 files</span>
-              <span id="progressBytes">0 B / 0 B</span>
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="destination">Destination</span></div>
+            <div class="input-row">
+              <input id="albumDestDir" type="text" data-i18n-placeholder="phDest" placeholder="Select destination directory..." />
+              <button id="btnAlbumBrowseDst" type="button" class="btn-sec" data-i18n="browse">Browse...</button>
             </div>
           </div>
 
-          <button id="btnRun" type="button" class="btn-primary">
-            <span id="btnRunText">Sort Files</span>
-          </button>
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="outputFolder">Output Folder</span></div>
+            <input id="albumTargetFolder" type="text" value="ALBUM - Selected" />
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <div class="field-head"><span data-i18n="export">Export</span></div>
+              <div class="segmented" id="albumExportModeGroup">
+                <button type="button" class="seg-btn active" data-val="approved_only" data-i18n="expApproved">Approved</button>
+                <button type="button" class="seg-btn" data-val="approved_and_rejected" data-i18n="expBoth">Both</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-head"><span data-i18n="action">Action</span></div>
+              <div class="segmented" id="albumActionModeGroup">
+                <button type="button" class="seg-btn active" data-val="copy" data-i18n="actCopy">Copy</button>
+                <button type="button" class="seg-btn" data-val="move" data-i18n="actCut">Cut</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head">
+              <span data-i18n="qualityCriteria">Quality Criteria</span>
+              <button id="btnToggleAllCrit" type="button" class="link-btn" data-i18n="resetDefault">Reset Default</button>
+            </div>
+            <div class="criteria-grid" id="criteriaGrid">
+              <label class="crit-toggle"><span data-i18n="cBlur">Overall Blur</span><input type="checkbox" data-crit="blur" checked /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cFaceFocus">Face Focus</span><input type="checkbox" data-crit="faceFocus" checked /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cClosedEyes">Closed Eyes</span><input type="checkbox" data-crit="closedEyes" checked /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cSmile">Require Smile</span><input type="checkbox" data-crit="smile" /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cMidSpeech">Mid-Speech</span><input type="checkbox" data-crit="midSpeech" checked /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cLookingAway">Looking Away</span><input type="checkbox" data-crit="lookingAway" /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cNoFace">No Face</span><input type="checkbox" data-crit="noFace" /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cExposure">Exposure</span><input type="checkbox" data-crit="exposure" checked /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cDuplicate">Duplicate</span><input type="checkbox" data-crit="duplicate" checked /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cNoise">High ISO / Noise</span><input type="checkbox" data-crit="noise" /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cLowRes">Low Resolution</span><input type="checkbox" data-crit="lowRes" /><span class="crit-switch"></span></label>
+              <label class="crit-toggle"><span data-i18n="cColorCast">Color Cast</span><input type="checkbox" data-crit="colorCast" /><span class="crit-switch"></span></label>
+            </div>
+          </div>
+
+          <div id="albumErrorBox" class="error-banner hidden"></div>
+
+          <div class="action-area">
+            <div id="albumProgressBox" class="progress-box hidden">
+              <div class="progress-top">
+                <span class="progress-label">
+                  <span class="spinner" id="albumProgressSpinner"></span>
+                  <span id="albumProgressText">Analyzing...</span>
+                </span>
+                <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                  <span class="progress-pct" id="albumProgressPct">0%</span>
+                  <button id="btnAlbumCancel" type="button" class="btn-cancel hidden">Cancel</button>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="albumProgressFill"></div>
+              </div>
+              <div class="progress-sub">
+                <span id="albumProgressSubLeft">0 / 0 photos</span>
+                <span id="albumProgressSubRight"></span>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <button id="btnAlbumAnalyze" type="button" class="btn-sec" style="padding:9px 10px; font-weight:650;" data-i18n="analyzeFolder">
+                Analyze Folder
+              </button>
+              <button id="btnAlbumExport" type="button" class="btn-primary" disabled>
+                <span id="btnAlbumExportText">Sort Approved</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -734,43 +1427,74 @@
 
       <!-- Right Pane -->
       <div class="pane-right">
-        <div class="right-toolbar">
-          <div class="metrics">
-            <div class="metric"><strong id="prevMatched">0</strong><span>matched</span></div>
-            <div class="metric"><strong id="prevMissing">0</strong><span>missing</span></div>
-            <div class="metric"><strong id="prevSize">0 B</strong><span>total</span></div>
+        <!-- ==================== CLIENT SELECT (RIGHT) ==================== -->
+        <div id="clientRight" class="right-view">
+          <div class="right-toolbar">
+            <div class="metrics">
+              <div class="metric"><strong id="prevMatched">0</strong><span data-i18n="matched">matched</span></div>
+              <div class="metric"><strong id="prevMissing">0</strong><span data-i18n="missing">missing</span></div>
+              <div class="metric"><strong id="prevSize">0 B</strong><span data-i18n="total">total</span></div>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btnOpenFolder" type="button" class="btn-primary btn-primary-sm hidden" data-i18n="openFolder">Open Folder</button>
+              <button id="btnReset" type="button" class="btn-sec" data-i18n="reset">Reset</button>
+              <button id="btnRefresh" type="button" class="btn-sec" data-i18n="refresh">Refresh</button>
+            </div>
           </div>
-          <div class="toolbar-actions">
-            <button id="btnOpenFolder" type="button" class="btn-primary btn-primary-sm hidden">Open Folder</button>
-            <button id="btnReset" type="button" class="btn-sec">Reset</button>
-            <button id="btnRefresh" type="button" class="btn-sec">Refresh</button>
+
+          <div id="resultStrip" class="result-strip hidden">
+            <div>
+              <div id="resultTitle" class="result-strip-title">Completed</div>
+              <div id="resultPath" class="result-strip-path"></div>
+            </div>
+          </div>
+
+          <div id="missingStrip" class="missing-strip hidden">
+            <strong>Missing:</strong> <span id="missingList" style="font-family: Consolas, monospace;"></span>
+          </div>
+
+          <div class="table-head">
+            <span data-i18n="colFilename">Filename</span>
+            <span data-i18n="colType">Type</span>
+            <span data-i18n="colSize">Size</span>
+            <span data-i18n="colStatus">Status</span>
+          </div>
+
+          <div class="table-body" id="tableBody">
+            <div class="empty-state">
+              <div class="empty-title" data-i18n="emptyClientTitle">No files loaded</div>
+              <div class="empty-sub" data-i18n="emptyClientSub">Enter or paste selected filenames on the left and choose a source folder to preview matched files.</div>
+            </div>
           </div>
         </div>
 
-        <!-- Completed Summary Strip -->
-        <div id="resultStrip" class="result-strip hidden">
-          <div class="result-strip-text">
-            <div id="resultTitle" class="result-strip-title">Completed</div>
-            <div id="resultPath" class="result-strip-path"></div>
+        <!-- ==================== ALBUM SELECT (RIGHT) ==================== -->
+        <div id="albumRight" class="right-view hidden">
+          <div class="right-toolbar">
+            <div class="filter-pills" id="albumFilterPills">
+              <button type="button" class="filter-pill active" data-filter="all"><span data-i18n="fltAll">All</span> (<span id="cntAll">0</span>)</button>
+              <button type="button" class="filter-pill" data-filter="approved"><span data-i18n="fltApproved">Approved</span> (<span id="cntApproved">0</span>)</button>
+              <button type="button" class="filter-pill" data-filter="rejected"><span data-i18n="fltRejected">Rejected</span> (<span id="cntRejected">0</span>)</button>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btnAlbumOpenFolder" type="button" class="btn-primary btn-primary-sm hidden" data-i18n="openFolder">Open Folder</button>
+              <button id="btnAlbumReset" type="button" class="btn-sec" data-i18n="reset">Reset</button>
+            </div>
           </div>
-        </div>
 
-        <!-- Missing Files Strip -->
-        <div id="missingStrip" class="missing-strip hidden">
-          <strong>Missing:</strong> <span id="missingList" style="font-family: Consolas, monospace;"></span>
-        </div>
+          <div id="albumResultStrip" class="result-strip hidden">
+            <div>
+              <div id="albumResultTitle" class="result-strip-title">Completed</div>
+              <div id="albumResultPath" class="result-strip-path"></div>
+            </div>
+          </div>
 
-        <div class="table-head">
-          <span>Filename</span>
-          <span>Type</span>
-          <span>Size</span>
-          <span>Status</span>
-        </div>
-
-        <div class="table-body" id="tableBody">
-          <div class="empty-state" id="emptyState">
-            <div class="empty-title">No files loaded</div>
-            <div class="empty-sub">Paste your file list on the left and choose a source folder to preview matched files.</div>
+          <div class="album-grid-wrap" id="albumGridWrap">
+            <div class="empty-state" id="albumEmptyState">
+              <div class="empty-title" data-i18n="emptyAlbumTitle">Ready to review album photos</div>
+              <div class="empty-sub" data-i18n="emptyAlbumSub">Select a source folder (supports all camera RAW &amp; JPG formats), toggle your quality criteria, and click Analyze Folder.</div>
+            </div>
+            <div class="album-grid hidden" id="albumGrid"></div>
           </div>
         </div>
       </div>
@@ -779,163 +1503,300 @@
     <!-- Bottom Status Bar -->
     <div class="statusbar">
       <span id="statusLeft" class="status-left">Ready</span>
-      <button id="btnTheme" type="button" class="status-theme-btn" title="Switch Light / Dark theme">
-        <span id="themeIcon">☾</span>
-        <span id="themeLabel">Dark</span>
-      </button>
+      <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+        <button id="btnTheme" type="button" class="status-theme-btn" title="Switch Light / Dark theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <span style="font-weight:600; color:var(--muted);">Kleiora Flow</span>
+      </div>
     </div>
   </div>
 
-  <script>
-    const els = {
-      btnTheme: document.getElementById('btnTheme'),
-      themeIcon: document.getElementById('themeIcon'),
-      themeLabel: document.getElementById('themeLabel'),
-      paneLeft: document.getElementById('paneLeft'),
-      splitter: document.getElementById('splitter'),
-      telegramInput: document.getElementById('telegramInput'),
-      btnClear: document.getElementById('btnClear'),
-      parsedCount: document.getElementById('parsedCount'),
-      parsedClient: document.getElementById('parsedClient'),
-      sourceDir: document.getElementById('sourceDir'),
-      btnBrowse: document.getElementById('btnBrowse'),
-      includeSubfolders: document.getElementById('includeSubfolders'),
-      outputBaseDir: document.getElementById('outputBaseDir'),
-      btnBrowseOutput: document.getElementById('btnBrowseOutput'),
-      targetFolder: document.getElementById('targetFolder'),
-      matchModeGroup: document.getElementById('matchModeGroup'),
-      actionModeGroup: document.getElementById('actionModeGroup'),
-      errorBox: document.getElementById('errorBox'),
-      progressBox: document.getElementById('progressBox'),
-      progressSpinner: document.getElementById('progressSpinner'),
-      progressText: document.getElementById('progressText'),
-      progressPct: document.getElementById('progressPct'),
-      progressFill: document.getElementById('progressFill'),
-      progressFiles: document.getElementById('progressFiles'),
-      progressBytes: document.getElementById('progressBytes'),
-      btnRun: document.getElementById('btnRun'),
-      btnRunText: document.getElementById('btnRunText'),
-      prevMatched: document.getElementById('prevMatched'),
-      prevMissing: document.getElementById('prevMissing'),
-      prevSize: document.getElementById('prevSize'),
-      btnOpenFolder: document.getElementById('btnOpenFolder'),
-      btnReset: document.getElementById('btnReset'),
-      btnRefresh: document.getElementById('btnRefresh'),
-      resultStrip: document.getElementById('resultStrip'),
-      resultTitle: document.getElementById('resultTitle'),
-      resultPath: document.getElementById('resultPath'),
-      missingStrip: document.getElementById('missingStrip'),
-      missingList: document.getElementById('missingList'),
-      tableBody: document.getElementById('tableBody'),
-      statusLeft: document.getElementById('statusLeft'),
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="guide-modal hidden">
+    <div class="settings-card">
+      <div class="guide-header">
+        <strong style="font-size:13.5px;" data-i18n="settingsTitle">Settings</strong>
+        <button id="settingsClose" type="button" class="btn-sec" style="padding:4px 10px; font-size:11.5px;" data-i18n="close">Close</button>
+      </div>
+      <div class="settings-body">
+        <div class="field-group">
+          <div class="field-head"><span data-i18n="settingsLang">Language</span></div>
+          <div class="segmented" id="settingsLangGroup">
+            <button type="button" class="seg-btn active" data-lang="en">English</button>
+            <button type="button" class="seg-btn" data-lang="id">Indonesia</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-head"><span data-i18n="settingsTheme">Appearance</span></div>
+          <div class="segmented" id="settingsThemeGroup">
+            <button type="button" class="seg-btn active" data-theme-val="light" data-i18n="themeLight">Light</button>
+            <button type="button" class="seg-btn" data-theme-val="dark" data-i18n="themeDark">Dark</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Modal (Tutorial Only: Quick Start, Client Select, Album Select) -->
+  <div id="guideModal" class="guide-modal hidden">
+    <div class="guide-card">
+      <div class="guide-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="/icon.png" alt="Kleiora Flow" style="width:20px; height:20px; border-radius:4px;" />
+          <strong style="font-size:13.5px;" data-i18n="guideModalTitle">Kleiora Flow — Guide</strong>
+        </div>
+        <button id="guideClose" type="button" class="btn-sec" style="padding:4px 10px; font-size:11.5px;" data-i18n="close">Close</button>
+      </div>
+      <div class="guide-body">
+        <div class="guide-nav" id="guideNav">
+          <button type="button" class="guide-nav-btn active" data-sec="quickstart" data-i18n="gNavQuick">Quick Start</button>
+          <button type="button" class="guide-nav-btn" data-sec="client">Client Select</button>
+          <button type="button" class="guide-nav-btn" data-sec="album">Album Select</button>
+        </div>
+        <div class="guide-content" id="guideContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standalone Info Modal (for Criteria & About) -->
+  <div id="infoModal" class="guide-modal hidden">
+    <div class="guide-card" style="width:min(680px, 94vw); height:auto; max-height:84vh;">
+      <div class="guide-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="/icon.png" alt="Kleiora Flow" style="width:20px; height:20px; border-radius:4px;" />
+          <strong id="infoModalTitle" style="font-size:13.5px;">Kleiora Flow</strong>
+        </div>
+        <button id="infoClose" type="button" class="btn-sec" style="padding:4px 10px; font-size:11.5px;" data-i18n="close">Close</button>
+      </div>
+      <div class="guide-content" id="infoModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Album Select -->
+  <div id="lightbox" class="lightbox hidden">
+    <div class="lightbox-card">
+      <div class="lightbox-img-pane">
+        <button id="lbPrev" type="button" class="lb-nav lb-prev" title="Previous (Left Arrow)">‹</button>
+        <img id="lbImg" src="" alt="Preview" />
+        <button id="lbNext" type="button" class="lb-nav lb-next" title="Next (Right Arrow)">›</button>
+      </div>
+      <div class="lightbox-side">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong id="lbName" style="font-family:Consolas,monospace; font-size:12px; overflow:hidden; text-overflow:ellipsis;"></strong>
+          <button id="lbClose" type="button" class="btn-sec" style="padding:3px 8px; font-size:11px;">Close</button>
+        </div>
+        <div id="lbReasons" class="reason-list"></div>
+        <div class="lb-metrics" id="lbMetrics"></div>
+        <div class="photo-actions" style="margin-top:auto;">
+          <button id="lbApprove" type="button" class="btn-mini" style="padding:8px;">Approve</button>
+          <button id="lbReject" type="button" class="btn-mini" style="padding:8px;">Reject</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { FilesetResolver, FaceLandmarker } from '/vendor/vision_bundle.mjs';
+
+    // ==================== SHARED ELEMENTS & THEME ====================
+    const btnTheme = document.getElementById('btnTheme');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+    const paneLeft = document.getElementById('paneLeft');
+    const splitter = document.getElementById('splitter');
+    const statusLeft = document.getElementById('statusLeft');
+
+    const settingsModal = document.getElementById('settingsModal');
+    const btnSettings = document.getElementById('btnSettings');
+    const settingsClose = document.getElementById('settingsClose');
+    const settingsLangGroup = document.getElementById('settingsLangGroup');
+    const settingsThemeGroup = document.getElementById('settingsThemeGroup');
+
+    const I18N = {
+      en: {
+        menuGuide: 'Guide', menuCriteria: 'Criteria', menuAbout: 'About',
+        fileList: 'File List', clear: 'Clear', sourceFolder: 'Source Folder',
+        sourceRawJpg: 'Source Folder (RAW / JPG)', destination: 'Destination',
+        outputFolder: 'Output Folder', format: 'Format', action: 'Action', export: 'Export',
+        includeSub: 'Include subfolders', browse: 'Browse...', qualityCriteria: 'Quality Criteria',
+        resetDefault: 'Reset Default', analyzeFolder: 'Analyze Folder',
+        matched: 'matched', missing: 'missing', total: 'total',
+        openFolder: 'Open Folder', reset: 'Reset', refresh: 'Refresh',
+        actCopy: 'Copy', actCut: 'Cut',
+        colFilename: 'Filename', colType: 'Type', colSize: 'Size', colStatus: 'Status',
+        phFileList: 'Enter or paste selected filenames...', phSource: 'Select source directory...',
+        phDest: 'Select destination directory...', phPhotoDir: 'Select photo directory...',
+        settingsTitle: 'Settings', settingsLang: 'Language', settingsTheme: 'Appearance',
+        themeLight: 'Light', themeDark: 'Dark', close: 'Close',
+        guideModalTitle: 'Kleiora Flow — Guide', gNavQuick: 'Quick Start', gNavCrit: 'Quality Criteria', gNavAbout: 'Formats & About',
+        expApproved: 'Approved', expBoth: 'Both', fltAll: 'All', fltApproved: 'Approved', fltRejected: 'Rejected',
+        cBlur: 'Overall Blur', cFaceFocus: 'Face Focus', cClosedEyes: 'Closed Eyes', cSmile: 'Require Smile',
+        cMidSpeech: 'Mid-Speech', cLookingAway: 'Looking Away', cNoFace: 'No Face', cExposure: 'Exposure',
+        cDuplicate: 'Duplicate', cNoise: 'High ISO / Noise', cLowRes: 'Low Resolution', cColorCast: 'Color Cast',
+        emptyClientTitle: 'No files loaded',
+        emptyClientSub: 'Enter or paste selected filenames on the left and choose a source folder to preview matched files.',
+        emptyAlbumTitle: 'Ready to review album photos',
+        emptyAlbumSub: 'Select a source folder (supports all camera RAW & JPG formats), toggle your quality criteria, and click Analyze Folder.',
+      },
+      id: {
+        menuGuide: 'Panduan', menuCriteria: 'Kriteria', menuAbout: 'Tentang',
+        fileList: 'Daftar File', clear: 'Bersihkan', sourceFolder: 'Folder Sumber',
+        sourceRawJpg: 'Folder Sumber (RAW / JPG)', destination: 'Folder Tujuan',
+        outputFolder: 'Nama Folder', format: 'Format', action: 'Aksi', export: 'Ekspor',
+        includeSub: 'Sertakan subfolder', browse: 'Pilih...', qualityCriteria: 'Kriteria Kualitas',
+        resetDefault: 'Reset Default', analyzeFolder: 'Analisa Folder',
+        matched: 'cocok', missing: 'tidak ketemu', total: 'total',
+        openFolder: 'Buka Folder', reset: 'Atur Ulang', refresh: 'Muat Ulang',
+        actCopy: 'Salin', actCut: 'Pindah',
+        colFilename: 'Nama File', colType: 'Tipe', colSize: 'Ukuran', colStatus: 'Status',
+        phFileList: 'Ketik atau paste nama file pilihan...', phSource: 'Pilih folder sumber...',
+        phDest: 'Pilih folder tujuan...', phPhotoDir: 'Pilih folder foto...',
+        settingsTitle: 'Pengaturan', settingsLang: 'Bahasa', settingsTheme: 'Tampilan',
+        themeLight: 'Terang', themeDark: 'Gelap', close: 'Tutup',
+        guideModalTitle: 'Kleiora Flow — Panduan', gNavQuick: 'Mulai Cepat', gNavCrit: 'Kriteria Kualitas', gNavAbout: 'Format & Tentang',
+        expApproved: 'Lolos', expBoth: 'Keduanya', fltAll: 'Semua', fltApproved: 'Lolos', fltRejected: 'Ditolak',
+        cBlur: 'Foto Blur', cFaceFocus: 'Fokus Wajah', cClosedEyes: 'Mata Tertutup', cSmile: 'Wajib Senyum',
+        cMidSpeech: 'Sedang Bicara', cLookingAway: 'Menoleh', cNoFace: 'Tanpa Wajah', cExposure: 'Pencahayaan',
+        cDuplicate: 'Duplikat / Burst', cNoise: 'ISO Tinggi / Noise', cLowRes: 'Resolusi Rendah', cColorCast: 'Warna Melenceng',
+        emptyClientTitle: 'Belum ada file',
+        emptyClientSub: 'Ketik atau paste nama file pilihan di sebelah kiri lalu pilih folder sumber untuk melihat pratinjau.',
+        emptyAlbumTitle: 'Siap meninjau foto album',
+        emptyAlbumSub: 'Pilih folder sumber (mendukung semua format RAW & JPG kamera), atur kriteria kualitas, lalu klik Analisa Folder.',
+      },
     };
 
-    let parsedFiles = [];
-    let matchedFiles = [];
-    let matchMode = 'base_all';
-    let actionMode = 'copy';
-    let lastTargetPath = '';
-    let userEditedTarget = false;
-    let isSorting = false;
-    let previewTimer = null;
+    let currentLang = 'en';
+    let currentTheme = 'light';
+    let currentSplitW = 380;
 
-    // ==================== THEME (LIGHT DEFAULT + DARK TOGGLE) ====================
-    function applyTheme(theme) {
-      if (theme === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        els.themeIcon.textContent = '☀';
-        els.themeLabel.textContent = 'Light';
-      } else {
-        document.documentElement.removeAttribute('data-theme');
-        els.themeIcon.textContent = '☾';
-        els.themeLabel.textContent = 'Dark';
-      }
-      localStorage.setItem('kleiora_theme', theme);
+    function persistSettings() {
+      fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lang: currentLang, theme: currentTheme, split_width: currentSplitW }),
+      }).catch(() => {});
     }
 
-    applyTheme(localStorage.getItem('kleiora_theme') || 'light');
+    function applyTheme(theme, save = true) {
+      currentTheme = theme === 'dark' ? 'dark' : 'light';
+      if (currentTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeIcon.textContent = '☀';
+        themeLabel.textContent = currentLang === 'id' ? 'Terang' : 'Light';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        themeIcon.textContent = '☾';
+        themeLabel.textContent = currentLang === 'id' ? 'Gelap' : 'Dark';
+      }
+      settingsThemeGroup.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-theme-val') === currentTheme);
+      });
+      if (save) persistSettings();
+    }
 
-    els.btnTheme.addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      applyTheme(isDark ? 'light' : 'dark');
+    function applyLanguage(lang, save = true) {
+      currentLang = lang === 'id' ? 'id' : 'en';
+      const dict = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        if (dict[k]) el.setAttribute('placeholder', dict[k]);
+      });
+      settingsLangGroup.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-lang') === currentLang);
+      });
+      applyTheme(currentTheme, false);
+      if (typeof updateRunButtonLabel === 'function') updateRunButtonLabel();
+      if (typeof updateAlbumExportLabel === 'function') updateAlbumExportLabel();
+      if (statusLeft.textContent === 'Ready' || statusLeft.textContent === 'Siap') {
+        statusLeft.textContent = currentLang === 'id' ? 'Siap' : 'Ready';
+      }
+      if (parsedFiles && parsedFiles.length === 0 && cEls && cEls.parsedCount) {
+        cEls.parsedCount.textContent = currentLang === 'id' ? '0 file terdeteksi' : '0 files detected';
+      }
+      if (save) persistSettings();
+    }
+
+    // applyLanguage(currentLang) is invoked after handlers are initialized below
+
+    btnTheme.addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    btnSettings.addEventListener('click', () => settingsModal.classList.remove('hidden'));
+    settingsClose.addEventListener('click', () => settingsModal.classList.add('hidden'));
+    settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
+    settingsLangGroup.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang')));
+    });
+    settingsThemeGroup.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-val')));
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !settingsModal.classList.contains('hidden')) settingsModal.classList.add('hidden');
     });
 
     // ==================== DRAGGABLE SPLITTER ====================
     const savedWidth = parseInt(localStorage.getItem('kleiora_split_w') || '', 10);
-    if (savedWidth >= 300 && savedWidth <= 600) {
-      els.paneLeft.style.width = savedWidth + 'px';
+    if (savedWidth >= 310 && savedWidth <= 600) {
+      paneLeft.style.width = savedWidth + 'px';
     }
-
     let dragging = false;
-    els.splitter.addEventListener('mousedown', (e) => {
+    splitter.addEventListener('mousedown', (e) => {
       e.preventDefault();
       dragging = true;
-      els.splitter.classList.add('dragging');
+      splitter.classList.add('dragging');
       document.body.style.cursor = 'col-resize';
       document.body.style.userSelect = 'none';
     });
-
     window.addEventListener('mousemove', (e) => {
       if (!dragging) return;
       const maxW = Math.min(600, window.innerWidth - 300);
-      const nextW = Math.max(300, Math.min(maxW, e.clientX));
-      els.paneLeft.style.width = nextW + 'px';
+      const nextW = Math.max(310, Math.min(maxW, e.clientX));
+      paneLeft.style.width = nextW + 'px';
     });
-
     window.addEventListener('mouseup', () => {
       if (!dragging) return;
       dragging = false;
-      els.splitter.classList.remove('dragging');
+      splitter.classList.remove('dragging');
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
-      localStorage.setItem('kleiora_split_w', parseInt(els.paneLeft.style.width, 10));
+      currentSplitW = parseInt(paneLeft.style.width, 10) || 380;
+      persistSettings();
+    });
+    splitter.addEventListener('dblclick', () => {
+      currentSplitW = 380;
+      paneLeft.style.width = '380px';
+      persistSettings();
     });
 
-    els.splitter.addEventListener('dblclick', () => {
-      els.paneLeft.style.width = '380px';
-      localStorage.setItem('kleiora_split_w', '380');
-    });
+    // ==================== MODE SWITCHER ====================
+    let activeMode = 'client';
+    const clientLeft = document.getElementById('clientLeft');
+    const albumLeft = document.getElementById('albumLeft');
+    const clientRight = document.getElementById('clientRight');
+    const albumRight = document.getElementById('albumRight');
 
-    // ==================== SEGMENTED CONTROLS ====================
-    function setupSegmented(groupEl, onChange) {
-      groupEl.querySelectorAll('.seg-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (isSorting) return;
-          groupEl.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          onChange(btn.getAttribute('data-val'));
-        });
+    document.querySelectorAll('#modeSwitcher .mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.getAttribute('data-mode');
+        if (mode === activeMode) return;
+        activeMode = mode;
+        document.querySelectorAll('#modeSwitcher .mode-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        clientLeft.classList.toggle('hidden', mode !== 'client');
+        clientRight.classList.toggle('hidden', mode !== 'client');
+        albumLeft.classList.toggle('hidden', mode !== 'album');
+        albumRight.classList.toggle('hidden', mode !== 'album');
       });
-    }
-
-    setupSegmented(els.matchModeGroup, (val) => {
-      matchMode = val;
-      clearCompletedState();
-      schedulePreview();
-    });
-
-    setupSegmented(els.actionModeGroup, (val) => {
-      actionMode = val;
-      clearCompletedState();
-      updateRunButtonLabel();
     });
 
     // ==================== HELPERS ====================
-    function clearCompletedState() {
-      els.resultStrip.classList.add('hidden');
-      els.progressBox.classList.add('hidden');
-      els.btnOpenFolder.classList.add('hidden');
-    }
-    function showError(msg) {
-      if (!msg) {
-        els.errorBox.classList.add('hidden');
-        els.errorBox.textContent = '';
-        return;
-      }
-      els.errorBox.textContent = msg;
-      els.errorBox.classList.remove('hidden');
-    }
-
     function formatBytes(bytes) {
       if (!bytes || bytes <= 0) return '0 B';
       const units = ['B', 'KB', 'MB', 'GB'];
@@ -956,398 +1817,1393 @@
         .replace(/"/g, '&quot;');
     }
 
+    async function browseFolder(initialDir, description) {
+      const res = await fetch('/api/browse-folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initial_dir: initialDir, description }),
+      });
+      const data = await res.json();
+      return res.ok ? (data.path || '') : '';
+    }
+
+    async function openExplorer(path) {
+      if (!path) return;
+      await fetch('/api/open-folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path }),
+      });
+    }
+
+    // ==================== CLIENT SELECT LOGIC ====================
+    const cEls = {
+      telegramInput: document.getElementById('telegramInput'),
+      btnClear: document.getElementById('btnClear'),
+      parsedCount: document.getElementById('parsedCount'),
+      parsedClient: document.getElementById('parsedClient'),
+      sourceDir: document.getElementById('sourceDir'),
+      btnBrowse: document.getElementById('btnBrowse'),
+      includeSubfolders: document.getElementById('includeSubfolders'),
+      outputBaseDir: document.getElementById('outputBaseDir'),
+      btnBrowseOutput: document.getElementById('btnBrowseOutput'),
+      targetFolder: document.getElementById('targetFolder'),
+      matchModeGroup: document.getElementById('matchModeGroup'),
+      actionModeGroup: document.getElementById('actionModeGroup'),
+      errorBox: document.getElementById('errorBox'),
+      progressBox: document.getElementById('progressBox'),
+      progressSpinner: document.getElementById('progressSpinner'),
+      progressText: document.getElementById('progressText'),
+      progressPct: document.getElementById('progressPct'),
+      progressFill: document.getElementById('progressFill'),
+      progressFiles: document.getElementById('progressFiles'),
+      progressBytes: document.getElementById('progressBytes'),
+      btnCancel: document.getElementById('btnClientCancel'),
+      btnRun: document.getElementById('btnRun'),
+      btnRunText: document.getElementById('btnRunText'),
+      prevMatched: document.getElementById('prevMatched'),
+      prevMissing: document.getElementById('prevMissing'),
+      prevSize: document.getElementById('prevSize'),
+      btnOpenFolder: document.getElementById('btnOpenFolder'),
+      btnReset: document.getElementById('btnReset'),
+      btnRefresh: document.getElementById('btnRefresh'),
+      resultStrip: document.getElementById('resultStrip'),
+      resultTitle: document.getElementById('resultTitle'),
+      resultPath: document.getElementById('resultPath'),
+      missingStrip: document.getElementById('missingStrip'),
+      missingList: document.getElementById('missingList'),
+      tableBody: document.getElementById('tableBody'),
+    };
+
+    let parsedFiles = [];
+    let matchedFiles = [];
+    let matchMode = 'base_all';
+    let actionMode = 'copy';
+    let lastTargetPath = '';
+    let userEditedTarget = false;
+    let isSorting = false;
+    let clientAbortCtrl = null;
+    let previewTimer = null;
+
+    cEls.btnCancel.addEventListener('click', () => {
+      if (clientAbortCtrl) clientAbortCtrl.abort();
+    });
+
+    function clearClientCompleted() {
+      cEls.resultStrip.classList.add('hidden');
+      cEls.progressBox.classList.add('hidden');
+      cEls.btnOpenFolder.classList.add('hidden');
+    }
+
+    function showClientError(msg) {
+      if (!msg) { cEls.errorBox.classList.add('hidden'); cEls.errorBox.textContent = ''; return; }
+      cEls.errorBox.textContent = msg;
+      cEls.errorBox.classList.remove('hidden');
+    }
+
+    function setupSegmented(groupEl, isBusyFn, onChange) {
+      groupEl.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (isBusyFn()) return;
+          groupEl.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          onChange(btn.getAttribute('data-val'));
+        });
+      });
+    }
+
+    setupSegmented(cEls.matchModeGroup, () => isSorting, (val) => {
+      matchMode = val; clearClientCompleted(); schedulePreview();
+    });
+    setupSegmented(cEls.actionModeGroup, () => isSorting, (val) => {
+      actionMode = val; clearClientCompleted(); updateRunButtonLabel();
+    });
+
     function updateRunButtonLabel() {
       if (isSorting) return;
-      const verb = actionMode === 'move' ? 'Cut' : 'Sort';
-      if (matchedFiles.length > 0) {
-        els.btnRunText.textContent = `${verb} ${matchedFiles.length} Files`;
+      if (currentLang === 'id') {
+        const verb = actionMode === 'move' ? 'Pindahkan' : 'Sortir';
+        cEls.btnRunText.textContent = matchedFiles.length > 0 ? `${verb} ${matchedFiles.length} File` : `${verb} File`;
       } else {
-        els.btnRunText.textContent = `${verb} Files`;
+        const verb = actionMode === 'move' ? 'Cut' : 'Sort';
+        cEls.btnRunText.textContent = matchedFiles.length > 0 ? `${verb} ${matchedFiles.length} Files` : `${verb} Files`;
       }
     }
 
     function renderFileTable(files) {
       if (!files || files.length === 0) {
-        els.tableBody.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-title">No matched files</div>
-            <div class="empty-sub">Paste your file list on the left and choose a source folder to preview matched files.</div>
-          </div>
-        `;
+        cEls.tableBody.innerHTML = `<div class="empty-state"><div class="empty-title">No matched files</div><div class="empty-sub">Enter or paste selected filenames on the left and choose a source folder to preview matched files.</div></div>`;
         return;
       }
-
-      els.tableBody.innerHTML = files
-        .map((f) => {
-          const tag = f.is_raw
-            ? '<span class="ftag ftag-raw">RAW</span>'
-            : '<span class="ftag ftag-img">IMG</span>';
-          return `
-            <div class="table-row" data-file="${escapeHtml(f.name)}">
-              <span class="fname" title="${escapeHtml(f.rel_path)}">${escapeHtml(f.name)}</span>
-              <span>${tag}</span>
-              <span class="fsize">${formatBytes(f.size)}</span>
-              <span class="fstatus" data-status>Ready</span>
-            </div>
-          `;
-        })
-        .join('');
+      cEls.tableBody.innerHTML = files.map((f) => {
+        const tag = f.is_raw ? '<span class="ftag ftag-raw">RAW</span>' : '<span class="ftag ftag-img">IMG</span>';
+        return `<div class="table-row" data-file="${escapeHtml(f.name)}"><span class="fname" title="${escapeHtml(f.rel_path)}">${escapeHtml(f.name)}</span><span>${tag}</span><span class="fsize">${formatBytes(f.size)}</span><span class="fstatus" data-status>Ready</span></div>`;
+      }).join('');
     }
 
     function setRowStatus(fileName, statusKey, label) {
-      const rows = els.tableBody.querySelectorAll('.table-row');
-      for (const row of rows) {
+      for (const row of cEls.tableBody.querySelectorAll('.table-row')) {
         if (row.getAttribute('data-file') === fileName) {
           const st = row.querySelector('[data-status]');
-          if (st) {
-            st.className = 'fstatus ' + statusKey;
-            st.textContent = label;
-          }
-          if (statusKey === 'working') {
-            row.scrollIntoView({ block: 'nearest' });
-          }
+          if (st) { st.className = 'fstatus ' + statusKey; st.textContent = label; }
+          if (statusKey === 'working') row.scrollIntoView({ block: 'nearest' });
           break;
         }
       }
     }
 
-    // ==================== PARSE & PREVIEW ====================
     async function parseInput() {
       try {
         const res = await fetch('/api/parse', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: els.telegramInput.value }),
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: cEls.telegramInput.value }),
         });
         const data = await res.json();
         parsedFiles = data.files || [];
-        els.parsedCount.textContent = `${parsedFiles.length} ${parsedFiles.length === 1 ? 'file' : 'files'} detected`;
-        els.parsedClient.textContent = data.client_name || '';
-        if (data.client_name && !userEditedTarget) {
-          els.targetFolder.value = `EDIT - ${data.client_name}`;
-        }
+        cEls.parsedCount.textContent = `${parsedFiles.length} ${parsedFiles.length === 1 ? 'file' : 'files'} detected`;
+        cEls.parsedClient.textContent = data.client_name || '';
+        if (data.client_name && !userEditedTarget) cEls.targetFolder.value = `EDIT - ${data.client_name}`;
         schedulePreview();
-      } catch (e) {
-        showError('Failed to parse file list.');
-      }
+      } catch { showClientError('Failed to parse file list.'); }
     }
 
-    function schedulePreview() {
-      clearTimeout(previewTimer);
-      previewTimer = setTimeout(runPreview, 220);
-    }
+    function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(runPreview, 220); }
 
     async function runPreview() {
       if (isSorting) return;
-      showError('');
-      const src = els.sourceDir.value.trim();
+      showClientError('');
+      const src = cEls.sourceDir.value.trim();
       if (!src || parsedFiles.length === 0) {
         matchedFiles = [];
-        els.prevMatched.textContent = '0';
-        els.prevMissing.textContent = '0';
-        els.prevSize.textContent = '0 B';
-        els.missingStrip.classList.add('hidden');
-        els.statusLeft.textContent = 'Ready';
+        cEls.prevMatched.textContent = '0';
+        cEls.prevMissing.textContent = '0';
+        cEls.prevSize.textContent = '0 B';
+        cEls.missingStrip.classList.add('hidden');
+        statusLeft.textContent = 'Ready';
         renderFileTable([]);
         updateRunButtonLabel();
         return;
       }
-
       try {
         const res = await fetch('/api/preview', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             source_dir: src,
-            output_base_dir: els.outputBaseDir.value.trim(),
-            target_folder_name: els.targetFolder.value.trim(),
+            output_base_dir: cEls.outputBaseDir.value.trim(),
+            target_folder_name: cEls.targetFolder.value.trim(),
             match_mode: matchMode,
-            include_subfolders: els.includeSubfolders.checked,
+            include_subfolders: cEls.includeSubfolders.checked,
             requested_files: parsedFiles,
           }),
         });
         const data = await res.json();
-        if (!res.ok) {
-          showError(data.error || 'Failed to scan source folder.');
-          matchedFiles = [];
-          renderFileTable([]);
-          updateRunButtonLabel();
-          return;
-        }
-
+        if (!res.ok) { showClientError(data.error || 'Failed to scan source folder.'); matchedFiles = []; renderFileTable([]); updateRunButtonLabel(); return; }
         matchedFiles = data.matched || [];
         const missing = data.missing || [];
-
-        els.prevMatched.textContent = matchedFiles.length;
-        els.prevMissing.textContent = missing.length;
-        els.prevSize.textContent = formatBytes(data.total_bytes);
-
-        if (missing.length > 0) {
-          els.missingStrip.classList.remove('hidden');
-          els.missingList.textContent = missing.join(', ');
-        } else {
-          els.missingStrip.classList.add('hidden');
-        }
-
-        els.statusLeft.textContent = data.target_path
+        cEls.prevMatched.textContent = matchedFiles.length;
+        cEls.prevMissing.textContent = missing.length;
+        cEls.prevSize.textContent = formatBytes(data.total_bytes);
+        if (missing.length > 0) { cEls.missingStrip.classList.remove('hidden'); cEls.missingList.textContent = missing.join(', '); }
+        else cEls.missingStrip.classList.add('hidden');
+        statusLeft.textContent = data.target_path
           ? `${data.total_in_source} source files · Output: ${data.target_path}`
           : `${data.total_in_source} source files · Destination not selected`;
         renderFileTable(matchedFiles);
         updateRunButtonLabel();
-      } catch (e) {
-        showError('Cannot reach local service.');
-      }
+      } catch { showClientError('Cannot reach local service.'); }
     }
 
-    // ==================== EVENTS ====================
-    els.telegramInput.addEventListener('input', () => {
-      clearCompletedState();
-      parseInput();
-    });
-    els.sourceDir.addEventListener('input', () => {
-      clearCompletedState();
-      schedulePreview();
-    });
-    els.outputBaseDir.addEventListener('input', () => {
-      clearCompletedState();
-      schedulePreview();
-    });
-    els.includeSubfolders.addEventListener('change', () => {
-      clearCompletedState();
-      schedulePreview();
-    });
-    els.targetFolder.addEventListener('input', () => {
-      userEditedTarget = true;
-      clearCompletedState();
-      schedulePreview();
-    });
+    cEls.telegramInput.addEventListener('input', () => { clearClientCompleted(); parseInput(); });
+    cEls.sourceDir.addEventListener('input', () => { clearClientCompleted(); schedulePreview(); });
+    cEls.outputBaseDir.addEventListener('input', () => { clearClientCompleted(); schedulePreview(); });
+    cEls.includeSubfolders.addEventListener('change', () => { clearClientCompleted(); schedulePreview(); });
+    cEls.targetFolder.addEventListener('input', () => { userEditedTarget = true; clearClientCompleted(); schedulePreview(); });
 
-    els.btnClear.addEventListener('click', () => {
+    cEls.btnClear.addEventListener('click', () => {
       if (isSorting) return;
-      els.telegramInput.value = '';
-      userEditedTarget = false;
-      els.targetFolder.value = 'EDIT - Selected';
-      clearCompletedState();
-      parseInput();
+      cEls.telegramInput.value = ''; userEditedTarget = false; cEls.targetFolder.value = 'EDIT - Selected';
+      clearClientCompleted(); parseInput();
     });
 
-    els.btnReset.addEventListener('click', () => {
+    cEls.btnReset.addEventListener('click', () => {
       if (isSorting) return;
-      els.telegramInput.value = '';
-      els.sourceDir.value = '';
-      els.outputBaseDir.value = '';
-      els.targetFolder.value = 'EDIT - Selected';
-      userEditedTarget = false;
-      lastTargetPath = '';
-      parsedFiles = [];
-      matchedFiles = [];
-      els.parsedCount.textContent = '0 files detected';
-      els.parsedClient.textContent = '';
-      els.prevMatched.textContent = '0';
-      els.prevMissing.textContent = '0';
-      els.prevSize.textContent = '0 B';
-      els.missingStrip.classList.add('hidden');
-      els.statusLeft.textContent = 'Ready';
-      showError('');
-      clearCompletedState();
-      renderFileTable([]);
-      updateRunButtonLabel();
+      cEls.telegramInput.value = ''; cEls.sourceDir.value = ''; cEls.outputBaseDir.value = '';
+      cEls.targetFolder.value = 'EDIT - Selected'; userEditedTarget = false; lastTargetPath = '';
+      parsedFiles = []; matchedFiles = [];
+      cEls.parsedCount.textContent = '0 files detected'; cEls.parsedClient.textContent = '';
+      cEls.prevMatched.textContent = '0'; cEls.prevMissing.textContent = '0'; cEls.prevSize.textContent = '0 B';
+      cEls.missingStrip.classList.add('hidden'); statusLeft.textContent = 'Ready';
+      showClientError(''); clearClientCompleted(); renderFileTable([]); updateRunButtonLabel();
     });
 
-    els.btnRefresh.addEventListener('click', runPreview);
-
-    els.btnBrowse.addEventListener('click', async () => {
+    cEls.btnRefresh.addEventListener('click', runPreview);
+    cEls.btnBrowse.addEventListener('click', async () => {
       if (isSorting) return;
-      els.btnBrowse.disabled = true;
+      cEls.btnBrowse.disabled = true;
       try {
-        const res = await fetch('/api/browse-folder', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            initial_dir: els.sourceDir.value.trim(),
-            description: 'Select Source Folder',
-          }),
-        });
-        const data = await res.json();
-        if (res.ok && data.path) {
-          els.sourceDir.value = data.path;
-          clearCompletedState();
-          runPreview();
-        }
-      } finally {
-        els.btnBrowse.disabled = false;
-      }
+        const p = await browseFolder(cEls.sourceDir.value.trim(), 'Select Source Folder');
+        if (p) { cEls.sourceDir.value = p; clearClientCompleted(); runPreview(); }
+      } finally { cEls.btnBrowse.disabled = false; }
     });
-
-    els.btnBrowseOutput.addEventListener('click', async () => {
+    cEls.btnBrowseOutput.addEventListener('click', async () => {
       if (isSorting) return;
-      els.btnBrowseOutput.disabled = true;
+      cEls.btnBrowseOutput.disabled = true;
       try {
-        const res = await fetch('/api/browse-folder', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            initial_dir: els.outputBaseDir.value.trim() || els.sourceDir.value.trim(),
-            description: 'Select Destination Folder',
-          }),
-        });
-        const data = await res.json();
-        if (res.ok && data.path) {
-          els.outputBaseDir.value = data.path;
-          clearCompletedState();
-          runPreview();
-        }
-      } finally {
-        els.btnBrowseOutput.disabled = false;
-      }
+        const p = await browseFolder(cEls.outputBaseDir.value.trim() || cEls.sourceDir.value.trim(), 'Select Destination Folder');
+        if (p) { cEls.outputBaseDir.value = p; clearClientCompleted(); runPreview(); }
+      } finally { cEls.btnBrowseOutput.disabled = false; }
     });
+    cEls.btnOpenFolder.addEventListener('click', () => openExplorer(lastTargetPath));
 
-    // ==================== STREAMING SORT WITH LIVE PROGRESS ====================
-    els.btnRun.addEventListener('click', async () => {
-      showError('');
-      const src = els.sourceDir.value.trim();
-      const dstBase = els.outputBaseDir.value.trim();
-      if (!src) {
-        showError('Please select a source folder first.');
-        return;
-      }
-      if (!dstBase) {
-        showError('Please select a destination folder first.');
-        els.outputBaseDir.focus();
-        return;
-      }
-      if (parsedFiles.length === 0) {
-        showError('Please paste a file list first.');
-        return;
-      }
-      if (actionMode === 'move') {
-        const ok = confirm('Cut mode will move original files into the destination folder. Continue?');
-        if (!ok) return;
-      }
+    cEls.btnRun.addEventListener('click', async () => {
+      showClientError('');
+      const src = cEls.sourceDir.value.trim();
+      const dstBase = cEls.outputBaseDir.value.trim();
+      if (!src) { showClientError('Please select a source folder first.'); return; }
+      if (!dstBase) { showClientError('Please select a destination folder first.'); cEls.outputBaseDir.focus(); return; }
+      if (parsedFiles.length === 0) { showClientError('Please enter or paste selected filenames first.'); return; }
+      if (actionMode === 'move' && !confirm('Cut mode will move original files into the destination folder. Continue?')) return;
 
       isSorting = true;
-      els.btnRun.disabled = true;
-      els.btnRunText.innerHTML = '<span class="spinner"></span> Processing...';
-      els.resultStrip.classList.add('hidden');
-      els.btnOpenFolder.classList.add('hidden');
-      els.progressBox.classList.remove('hidden');
-      els.progressSpinner.classList.remove('hidden');
-      els.progressFill.style.width = '0%';
-      els.progressPct.textContent = '0%';
-      els.progressText.textContent = 'Starting...';
-      els.progressFiles.textContent = `0 / ${matchedFiles.length} files`;
-      els.progressBytes.textContent = '0 B / 0 B';
+      clientAbortCtrl = new AbortController();
+      cEls.btnRun.disabled = true;
+      cEls.btnRunText.innerHTML = '<span class="spinner"></span> Processing...';
+      clearClientCompleted();
+      cEls.progressBox.classList.remove('hidden');
+      cEls.progressSpinner.classList.remove('hidden');
+      cEls.btnCancel.classList.remove('hidden');
+      cEls.progressFill.style.width = '0%'; cEls.progressPct.textContent = '0%';
+      cEls.progressText.textContent = 'Starting...';
+      cEls.progressFiles.textContent = `0 / ${matchedFiles.length} files`;
+      cEls.progressBytes.textContent = '0 B / 0 B';
 
       const verbDoing = actionMode === 'move' ? 'Moving' : 'Copying';
-
+      statusLeft.textContent = `${verbDoing} files...`;
       try {
         const res = await fetch('/api/sort-stream', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          signal: clientAbortCtrl.signal,
           body: JSON.stringify({
-            source_dir: src,
-            output_base_dir: els.outputBaseDir.value.trim(),
-            target_folder_name: els.targetFolder.value.trim(),
-            match_mode: matchMode,
-            action_mode: actionMode,
-            include_subfolders: els.includeSubfolders.checked,
+            source_dir: src, output_base_dir: dstBase, target_folder_name: cEls.targetFolder.value.trim(),
+            match_mode: matchMode, action_mode: actionMode, include_subfolders: cEls.includeSubfolders.checked,
             requested_files: parsedFiles,
           }),
         });
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || 'Sort request failed.');
-        }
-
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'Sort request failed.'); }
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
-
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-
+          const lines = buffer.split('\n'); buffer = lines.pop() || '';
           for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed) continue;
-            const ev = JSON.parse(trimmed);
-
-            if (ev.type === 'error') {
-              throw new Error(ev.error || 'Error during sort.');
-            }
-
-            if (ev.type === 'start') {
-              els.progressFiles.textContent = `0 / ${ev.total} files`;
-              els.progressBytes.textContent = `0 B / ${formatBytes(ev.bytes_total)}`;
-            }
-
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === 'error') throw new Error(ev.error || 'Error during sort.');
+            if (ev.type === 'start') { cEls.progressFiles.textContent = `0 / ${ev.total} files`; cEls.progressBytes.textContent = `0 B / ${formatBytes(ev.bytes_total)}`; }
             if (ev.type === 'file') {
-              els.progressFill.style.width = ev.percent + '%';
-              els.progressPct.textContent = ev.percent + '%';
-              els.progressFiles.textContent = `${ev.index} / ${ev.total} files`;
-              els.progressBytes.textContent = `${formatBytes(ev.bytes_done)} / ${formatBytes(ev.bytes_total)}`;
-
-              if (ev.file_status === 'working') {
-                els.progressText.textContent = `${verbDoing} ${ev.file_name}`;
-                setRowStatus(ev.file_name, 'working', verbDoing + '...');
-              } else if (ev.file_status === 'done') {
-                setRowStatus(ev.file_name, 'done', 'Done');
-              } else if (ev.file_status === 'skipped') {
-                setRowStatus(ev.file_name, 'skipped', 'Skipped');
-              } else if (ev.file_status === 'failed') {
-                setRowStatus(ev.file_name, 'failed', 'Failed');
-              }
+              cEls.progressFill.style.width = ev.percent + '%';
+              cEls.progressPct.textContent = ev.percent + '%';
+              cEls.progressFiles.textContent = `${ev.index} / ${ev.total} files`;
+              cEls.progressBytes.textContent = `${formatBytes(ev.bytes_done)} / ${formatBytes(ev.bytes_total)}`;
+              if (ev.file_status === 'working') { cEls.progressText.textContent = `${verbDoing} ${ev.file_name}`; setRowStatus(ev.file_name, 'working', verbDoing + '...'); }
+              else if (ev.file_status === 'done') setRowStatus(ev.file_name, 'done', 'Done');
+              else if (ev.file_status === 'skipped') setRowStatus(ev.file_name, 'skipped', 'Skipped');
+              else if (ev.file_status === 'failed') setRowStatus(ev.file_name, 'failed', 'Failed');
             }
-
             if (ev.type === 'done' && ev.result) {
               const r = ev.result;
-              els.progressFill.style.width = '100%';
-              els.progressPct.textContent = '100%';
-              els.progressSpinner.classList.add('hidden');
-              els.progressText.textContent = 'Completed';
-
+              cEls.progressFill.style.width = '100%'; cEls.progressPct.textContent = '100%';
+              cEls.progressSpinner.classList.add('hidden'); cEls.progressText.textContent = 'Completed';
               lastTargetPath = r.target_path || '';
-              const processedCount = (r.processed || []).length;
-              const skippedCount = (r.skipped || []).length;
-              const failedCount = (r.failed || []).length;
-
-              let summary = `${processedCount} file${processedCount === 1 ? '' : 's'} ${actionMode === 'move' ? 'moved' : 'copied'}`;
-              if (skippedCount > 0) summary += ` · ${skippedCount} skipped`;
-              if (failedCount > 0) summary += ` · ${failedCount} failed`;
-
-              els.resultTitle.textContent = summary;
-              els.resultPath.textContent = lastTargetPath;
-              els.resultStrip.classList.remove('hidden');
-              if (lastTargetPath) {
-                els.btnOpenFolder.classList.remove('hidden');
-              }
-              els.statusLeft.textContent = `Done · ${lastTargetPath}`;
+              let summary = `${(r.processed || []).length} files ${actionMode === 'move' ? 'moved' : 'copied'}`;
+              if ((r.skipped || []).length > 0) summary += ` · ${r.skipped.length} skipped`;
+              if ((r.failed || []).length > 0) summary += ` · ${r.failed.length} failed`;
+              cEls.resultTitle.textContent = summary; cEls.resultPath.textContent = lastTargetPath;
+              cEls.resultStrip.classList.remove('hidden');
+              if (lastTargetPath) cEls.btnOpenFolder.classList.remove('hidden');
+              statusLeft.textContent = `Done · ${lastTargetPath}`;
             }
           }
         }
       } catch (e) {
-        showError(e.message || 'Failed to process files.');
-        els.progressSpinner.classList.add('hidden');
-        els.progressText.textContent = 'Stopped';
+        cEls.progressSpinner.classList.add('hidden');
+        if (e && e.name === 'AbortError') {
+          cEls.progressText.textContent = 'Cancelled';
+          statusLeft.textContent = 'Sort cancelled';
+        } else {
+          showClientError(e.message || 'Failed to process files.');
+          cEls.progressText.textContent = 'Stopped';
+        }
       } finally {
-        isSorting = false;
-        els.btnRun.disabled = false;
-        updateRunButtonLabel();
+        isSorting = false; clientAbortCtrl = null; cEls.btnCancel.classList.add('hidden'); cEls.btnRun.disabled = false; updateRunButtonLabel();
       }
     });
 
-    els.btnOpenFolder.addEventListener('click', async () => {
-      if (!lastTargetPath) return;
-      await fetch('/api/open-folder', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: lastTargetPath }),
+    // ==================== ALBUM SELECT LOGIC (12 CRITERIA + OFFLINE MEDIAPIPE AI) ====================
+    const aEls = {
+      sourceDir: document.getElementById('albumSourceDir'),
+      btnBrowseSrc: document.getElementById('btnAlbumBrowseSrc'),
+      subfolders: document.getElementById('albumSubfolders'),
+      destDir: document.getElementById('albumDestDir'),
+      btnBrowseDst: document.getElementById('btnAlbumBrowseDst'),
+      targetFolder: document.getElementById('albumTargetFolder'),
+      exportModeGroup: document.getElementById('albumExportModeGroup'),
+      actionModeGroup: document.getElementById('albumActionModeGroup'),
+      criteriaGrid: document.getElementById('criteriaGrid'),
+      btnToggleAllCrit: document.getElementById('btnToggleAllCrit'),
+      errorBox: document.getElementById('albumErrorBox'),
+      progressBox: document.getElementById('albumProgressBox'),
+      progressSpinner: document.getElementById('albumProgressSpinner'),
+      progressText: document.getElementById('albumProgressText'),
+      progressPct: document.getElementById('albumProgressPct'),
+      progressFill: document.getElementById('albumProgressFill'),
+      progressSubLeft: document.getElementById('albumProgressSubLeft'),
+      progressSubRight: document.getElementById('albumProgressSubRight'),
+      btnCancel: document.getElementById('btnAlbumCancel'),
+      btnAnalyze: document.getElementById('btnAlbumAnalyze'),
+      btnExport: document.getElementById('btnAlbumExport'),
+      btnExportText: document.getElementById('btnAlbumExportText'),
+      filterPills: document.getElementById('albumFilterPills'),
+      cntAll: document.getElementById('cntAll'),
+      cntApproved: document.getElementById('cntApproved'),
+      cntRejected: document.getElementById('cntRejected'),
+      btnOpenFolder: document.getElementById('btnAlbumOpenFolder'),
+      btnReset: document.getElementById('btnAlbumReset'),
+      resultStrip: document.getElementById('albumResultStrip'),
+      resultTitle: document.getElementById('albumResultTitle'),
+      resultPath: document.getElementById('albumResultPath'),
+      emptyState: document.getElementById('albumEmptyState'),
+      grid: document.getElementById('albumGrid'),
+      lightbox: document.getElementById('lightbox'),
+      lbImg: document.getElementById('lbImg'),
+      lbName: document.getElementById('lbName'),
+      lbReasons: document.getElementById('lbReasons'),
+      lbMetrics: document.getElementById('lbMetrics'),
+      lbApprove: document.getElementById('lbApprove'),
+      lbReject: document.getElementById('lbReject'),
+      lbPrev: document.getElementById('lbPrev'),
+      lbNext: document.getElementById('lbNext'),
+      lbClose: document.getElementById('lbClose'),
+    };
+
+    let albumPhotos = []; // Array of { ...goMetrics, face: {...}, override: null|'approved'|'rejected', finalApproved: bool, reasons: [] }
+    let albumExportMode = 'approved_only';
+    let albumActionMode = 'copy';
+    let albumFilter = 'all';
+    let albumBusy = false;
+    let albumAbortCtrl = null;
+    let albumCancelled = false;
+    let albumLastTarget = '';
+
+    aEls.btnCancel.addEventListener('click', () => {
+      albumCancelled = true;
+      if (albumAbortCtrl) albumAbortCtrl.abort();
+    });
+    let faceLandmarker = null;
+    let faceLandmarkerFailed = false;
+    let lbCurrentIndex = -1;
+
+    const DEFAULT_CRIT = {
+      blur: true, faceFocus: true, closedEyes: true, smile: false,
+      midSpeech: true, lookingAway: false, noFace: false, exposure: true,
+      duplicate: true, noise: false, lowRes: false, colorCast: false,
+    };
+
+    function getActiveCriteria() {
+      const crit = {};
+      aEls.criteriaGrid.querySelectorAll('input[data-crit]').forEach((cb) => {
+        crit[cb.getAttribute('data-crit')] = cb.checked;
+      });
+      return crit;
+    }
+
+    function showAlbumError(msg) {
+      if (!msg) { aEls.errorBox.classList.add('hidden'); aEls.errorBox.textContent = ''; return; }
+      aEls.errorBox.textContent = msg;
+      aEls.errorBox.classList.remove('hidden');
+    }
+
+    setupSegmented(aEls.exportModeGroup, () => albumBusy, (val) => { albumExportMode = val; updateAlbumExportLabel(); });
+    setupSegmented(aEls.actionModeGroup, () => albumBusy, (val) => { albumActionMode = val; updateAlbumExportLabel(); });
+
+    aEls.filterPills.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        albumFilter = btn.getAttribute('data-filter');
+        aEls.filterPills.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderAlbumGrid();
       });
     });
+
+    aEls.criteriaGrid.querySelectorAll('input[data-crit]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        evaluateAllAlbumPhotos();
+        renderAlbumGrid();
+      });
+    });
+
+    aEls.btnToggleAllCrit.addEventListener('click', () => {
+      aEls.criteriaGrid.querySelectorAll('input[data-crit]').forEach((cb) => {
+        cb.checked = !!DEFAULT_CRIT[cb.getAttribute('data-crit')];
+      });
+      evaluateAllAlbumPhotos();
+      renderAlbumGrid();
+    });
+
+    aEls.btnBrowseSrc.addEventListener('click', async () => {
+      if (albumBusy) return;
+      aEls.btnBrowseSrc.disabled = true;
+      try {
+        const p = await browseFolder(aEls.sourceDir.value.trim(), 'Select Source Folder (RAW / JPG)');
+        if (p) aEls.sourceDir.value = p;
+      } finally { aEls.btnBrowseSrc.disabled = false; }
+    });
+
+    aEls.btnBrowseDst.addEventListener('click', async () => {
+      if (albumBusy) return;
+      aEls.btnBrowseDst.disabled = true;
+      try {
+        const p = await browseFolder(aEls.destDir.value.trim() || aEls.sourceDir.value.trim(), 'Select Destination Folder');
+        if (p) aEls.destDir.value = p;
+      } finally { aEls.btnBrowseDst.disabled = false; }
+    });
+
+    aEls.btnOpenFolder.addEventListener('click', () => openExplorer(albumLastTarget));
+
+    aEls.btnReset.addEventListener('click', async () => {
+      if (albumBusy) return;
+      albumPhotos = [];
+      albumLastTarget = '';
+      aEls.sourceDir.value = '';
+      aEls.destDir.value = '';
+      aEls.targetFolder.value = 'ALBUM - Selected';
+      aEls.resultStrip.classList.add('hidden');
+      aEls.progressBox.classList.add('hidden');
+      aEls.btnOpenFolder.classList.add('hidden');
+      aEls.btnExport.disabled = true;
+      showAlbumError('');
+      statusLeft.textContent = 'Ready';
+      await fetch('/api/album/reset', { method: 'POST' }).catch(() => {});
+      evaluateAllAlbumPhotos();
+      renderAlbumGrid();
+    });
+
+    // ==================== OFFLINE MEDIAPIPE FACE LANDMARKER ====================
+    async function ensureFaceLandmarker() {
+      if (faceLandmarker || faceLandmarkerFailed) return faceLandmarker;
+      try {
+        const vision = await FilesetResolver.forVisionTasks('/vendor');
+        try {
+          faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: '/vendor/face_landmarker.task', delegate: 'GPU' },
+            runningMode: 'IMAGE',
+            numFaces: 8,
+            outputFaceBlendshapes: true,
+            outputFacialTransformationMatrixes: true,
+          });
+        } catch {
+          faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: '/vendor/face_landmarker.task', delegate: 'CPU' },
+            runningMode: 'IMAGE',
+            numFaces: 8,
+            outputFaceBlendshapes: true,
+            outputFacialTransformationMatrixes: true,
+          });
+        }
+      } catch (e) {
+        console.warn('MediaPipe init failed:', e);
+        faceLandmarkerFailed = true;
+      }
+      return faceLandmarker;
+    }
+
+    const workCanvas = document.createElement('canvas');
+    const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+
+    function loadImageEl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function analyzeFaceRegion(img, box) {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      if (!w || !h) return { sharpness: 50, meanLuma: 128, brightClip: 0, darkClip: 0 };
+      workCanvas.width = w;
+      workCanvas.height = h;
+      workCtx.drawImage(img, 0, 0);
+
+      // Shrink 12% inward to focus on inner face/eyes/skin and exclude background edges
+      const bw = box.maxX - box.minX;
+      const bh = box.maxY - box.minY;
+      const x0 = Math.max(1, Math.floor((box.minX + bw * 0.12) * w));
+      const y0 = Math.max(1, Math.floor((box.minY + bh * 0.10) * h));
+      const x1 = Math.min(w - 2, Math.ceil((box.maxX - bw * 0.12) * w));
+      const y1 = Math.min(h - 2, Math.ceil((box.maxY - bh * 0.10) * h));
+      const rw = x1 - x0;
+      const rh = y1 - y0;
+      if (rw < 8 || rh < 8) return { sharpness: 50, meanLuma: 128, brightClip: 0, darkClip: 0 };
+
+      const data = workCtx.getImageData(x0, y0, rw, rh).data;
+      const total = rw * rh;
+      const gray = new Float32Array(total);
+      let lumaSum = 0, brightCnt = 0, darkCnt = 0;
+
+      for (let i = 0, p = 0; i < total; i++, p += 4) {
+        const l = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+        gray[i] = l;
+        lumaSum += l;
+        if (l >= 240) brightCnt++;
+        else if (l <= 24) darkCnt++;
+      }
+
+      let sum = 0, sq = 0, cnt = 0;
+      for (let y = 1; y < rh - 1; y++) {
+        for (let x = 1; x < rw - 1; x++) {
+          const idx = y * rw + x;
+          const lap = gray[idx - rw] + gray[idx + rw] + gray[idx - 1] + gray[idx + 1] - 4 * gray[idx];
+          sum += lap; sq += lap * lap; cnt++;
+        }
+      }
+      let sharpness = 50;
+      if (cnt > 0) {
+        const mean = sum / cnt;
+        const variance = Math.max(0, sq / cnt - mean * mean);
+        sharpness = Math.min(100, Math.round((Math.log1p(variance) / Math.log1p(1400)) * 1000) / 10);
+      }
+
+      return {
+        sharpness,
+        meanLuma: Math.round((lumaSum / total) * 10) / 10,
+        brightClip: Math.round(((brightCnt * 100) / total) * 10) / 10,
+        darkClip: Math.round(((darkCnt * 100) / total) * 10) / 10,
+      };
+    }
+
+    async function analyzeFaceOnPhoto(photo) {
+      const fl = await ensureFaceLandmarker();
+      if (!fl) {
+        photo.face = { analyzed: false, faceCount: 0 };
+        return;
+      }
+      try {
+        const img = await loadImageEl(`/api/album/thumb?id=${encodeURIComponent(photo.id)}`);
+        const res = fl.detect(img);
+        const faces = res.faceLandmarks || [];
+        if (faces.length === 0) {
+          photo.face = { analyzed: true, faceCount: 0, closedEyes: false, smiling: false, midSpeech: false, lookingAway: false, faceSharpness: null, faceExposure: null };
+          return;
+        }
+
+        let anyClosedEyes = false;
+        let anySmiling = false;
+        let anyMidSpeech = false;
+        let anyLookingAway = false;
+        let bestFaceSharp = 0;
+        let maxBlink = 0;
+        let maxSmile = 0;
+        let primaryArea = 0;
+        let primaryRegion = null;
+
+        for (let i = 0; i < faces.length; i++) {
+          const lm = faces[i];
+          let minX = 1, minY = 1, maxX = 0, maxY = 0;
+          for (const pt of lm) {
+            if (pt.x < minX) minX = pt.x;
+            if (pt.y < minY) minY = pt.y;
+            if (pt.x > maxX) maxX = pt.x;
+            if (pt.y > maxY) maxY = pt.y;
+          }
+          const region = analyzeFaceRegion(img, { minX, minY, maxX, maxY });
+          if (region.sharpness > bestFaceSharp) bestFaceSharp = region.sharpness;
+          const area = (maxX - minX) * (maxY - minY);
+          if (area >= primaryArea) {
+            primaryArea = area;
+            primaryRegion = region;
+          }
+
+          // Blendshapes
+          const bs = res.faceBlendshapes && res.faceBlendshapes[i] ? res.faceBlendshapes[i].categories : [];
+          const scoreOf = (name) => {
+            const c = bs.find((x) => x.categoryName === name);
+            return c ? c.score : 0;
+          };
+          const blinkL = scoreOf('eyeBlinkLeft');
+          const blinkR = scoreOf('eyeBlinkRight');
+          const smileL = scoreOf('mouthSmileLeft');
+          const smileR = scoreOf('mouthSmileRight');
+          const jawOpen = scoreOf('jawOpen');
+
+          const blink = Math.max(blinkL, blinkR);
+          const smile = (smileL + smileR) / 2;
+          if (blink > maxBlink) maxBlink = blink;
+          if (smile > maxSmile) maxSmile = smile;
+
+          if (blink >= 0.48) anyClosedEyes = true;
+          if (smile >= 0.25) anySmiling = true;
+          if (jawOpen >= 0.36 && smile < 0.35) anyMidSpeech = true;
+
+          // Head pose yaw/pitch via transformation matrix
+          if (res.facialTransformationMatrixes && res.facialTransformationMatrixes[i]) {
+            const m = res.facialTransformationMatrixes[i].data;
+            if (m && m.length >= 11) {
+              const yawRad = Math.asin(Math.max(-1, Math.min(1, -m[8])));
+              const pitchRad = Math.atan2(m[9], m[10]);
+              const yawDeg = Math.abs((yawRad * 180) / Math.PI);
+              const pitchDeg = Math.abs((pitchRad * 180) / Math.PI);
+              if (yawDeg > 34 || pitchDeg > 28) anyLookingAway = true;
+            }
+          }
+        }
+
+        let faceExp = 'ok';
+        if (primaryRegion) {
+          if (primaryRegion.meanLuma > 200 || primaryRegion.brightClip >= 14) {
+            faceExp = 'over';
+          } else if (primaryRegion.meanLuma < 52 || primaryRegion.darkClip >= 55) {
+            faceExp = 'under';
+          }
+        }
+
+        photo.face = {
+          analyzed: true,
+          faceCount: faces.length,
+          closedEyes: anyClosedEyes,
+          smiling: anySmiling,
+          midSpeech: anyMidSpeech,
+          lookingAway: anyLookingAway,
+          faceSharpness: bestFaceSharp,
+          faceExposure: faceExp,
+          faceLuma: primaryRegion ? primaryRegion.meanLuma : null,
+          faceBrightClip: primaryRegion ? primaryRegion.brightClip : 0,
+          maxBlink: Math.round(maxBlink * 100),
+          maxSmile: Math.round(maxSmile * 100),
+        };
+      } catch {
+        photo.face = { analyzed: false, faceCount: 0 };
+      }
+    }
+
+    // ==================== EVALUATE ALL 12 CRITERIA INSTANTLY ====================
+    function evaluateAllAlbumPhotos() {
+      const crit = getActiveCriteria();
+
+      // Step 1: Individual photo criteria
+      for (const p of albumPhotos) {
+        const reasons = [];
+        const f = p.face || {};
+
+        // 1. Overall Blur (uses inner face sharpness when face is detected to respect bokeh)
+        if (crit.blur) {
+          if (f.analyzed && f.faceCount > 0 && f.faceSharpness !== null) {
+            if (f.faceSharpness < 34) reasons.push('Blur');
+          } else if (p.sharpness_score < 28) {
+            reasons.push('Blur');
+          }
+        }
+        // 2. Face Focus (stricter inner-face sharpness to catch motion blur / miss-focus)
+        if (crit.faceFocus && f.analyzed && f.faceCount > 0 && f.faceSharpness !== null && f.faceSharpness < 42) {
+          if (!reasons.includes('Blur')) reasons.push('Soft Face');
+        }
+        // 3. Closed Eyes
+        if (crit.closedEyes && f.analyzed && f.closedEyes) {
+          reasons.push('Eyes Closed');
+        }
+        // 4. Require Smile
+        if (crit.smile && f.analyzed && f.faceCount > 0 && !f.smiling) {
+          reasons.push('No Smile');
+        }
+        // 5. Mid-Speech
+        if (crit.midSpeech && f.analyzed && f.midSpeech) {
+          reasons.push('Mid-Speech');
+        }
+        // 6. Looking Away
+        if (crit.lookingAway && f.analyzed && f.lookingAway) {
+          reasons.push('Looking Away');
+        }
+        // 7. No Face
+        if (crit.noFace && f.analyzed && f.faceCount === 0) {
+          reasons.push('No Face');
+        }
+        // 8. Exposure (Face-Priority Metering — strobist friendly!)
+        if (crit.exposure) {
+          if (f.analyzed && f.faceCount > 0 && f.faceExposure) {
+            if (f.faceExposure === 'over') reasons.push('Overexposed');
+            else if (f.faceExposure === 'under') reasons.push('Underexposed');
+          } else {
+            if (p.exposure_status === 'under') reasons.push('Underexposed');
+            else if (p.exposure_status === 'over') reasons.push('Overexposed');
+          }
+        }
+        // 10. High ISO / Noise
+        if (crit.noise && (p.iso >= 6400 || p.noise_score >= 68)) {
+          reasons.push(p.iso >= 6400 ? `ISO ${p.iso}` : 'High Noise');
+        }
+        // 11. Low Resolution
+        if (crit.lowRes && Math.max(p.width, p.height) > 0 && Math.max(p.width, p.height) < 2000) {
+          reasons.push('Low Res');
+        }
+        // 12. Color Cast
+        if (crit.colorCast && p.color_cast_score >= 46) {
+          reasons.push('Color Cast');
+        }
+
+        p.reasons = reasons;
+      }
+
+      // Step 2: Criterion 9 — Duplicate / Burst Grouping (pick best 1 in each burst_group)
+      if (crit.duplicate) {
+        const groups = new Map();
+        for (const p of albumPhotos) {
+          if (p.burst_group > 0) {
+            if (!groups.has(p.burst_group)) groups.set(p.burst_group, []);
+            groups.get(p.burst_group).push(p);
+          }
+        }
+        for (const list of groups.values()) {
+          if (list.length <= 1) continue;
+          const scorePhoto = (p) => {
+            const f = p.face || {};
+            let s = (f.faceSharpness != null ? f.faceSharpness : p.sharpness_score);
+            s -= p.reasons.length * 35;
+            if (f.smiling) s += 12;
+            if (f.closedEyes) s -= 45;
+            return s;
+          };
+          let best = list[0];
+          let bestScore = scorePhoto(best);
+          for (let i = 1; i < list.length; i++) {
+            const sc = scorePhoto(list[i]);
+            if (sc > bestScore) { best = list[i]; bestScore = sc; }
+          }
+          for (const p of list) {
+            if (p !== best) p.reasons.push('Duplicate');
+          }
+        }
+      }
+
+      // Step 3: Final Approved / Rejected status (respecting manual override)
+      let approved = 0, rejected = 0;
+      for (const p of albumPhotos) {
+        if (p.override === 'approved') p.finalApproved = true;
+        else if (p.override === 'rejected') p.finalApproved = false;
+        else p.finalApproved = p.reasons.length === 0;
+
+        if (p.finalApproved) approved++;
+        else rejected++;
+      }
+
+      aEls.cntAll.textContent = albumPhotos.length;
+      aEls.cntApproved.textContent = approved;
+      aEls.cntRejected.textContent = rejected;
+      updateAlbumExportLabel();
+    }
+
+    function updateAlbumExportLabel() {
+      const approved = albumPhotos.filter((p) => p.finalApproved).length;
+      const total = albumExportMode === 'approved_and_rejected' ? albumPhotos.length : approved;
+      if (currentLang === 'id') {
+        const verb = albumActionMode === 'move' ? 'Pindahkan' : 'Sortir';
+        if (albumPhotos.length === 0) {
+          aEls.btnExportText.textContent = `${verb} Lolos`;
+          aEls.btnExport.disabled = true;
+        } else {
+          aEls.btnExportText.textContent = albumExportMode === 'approved_and_rejected'
+            ? `${verb} Semua (${total})`
+            : `${verb} Lolos (${approved})`;
+          aEls.btnExport.disabled = albumBusy || total === 0;
+        }
+      } else {
+        const verb = albumActionMode === 'move' ? 'Cut' : 'Sort';
+        if (albumPhotos.length === 0) {
+          aEls.btnExportText.textContent = `${verb} Approved`;
+          aEls.btnExport.disabled = true;
+        } else {
+          aEls.btnExportText.textContent = albumExportMode === 'approved_and_rejected'
+            ? `${verb} All (${total})`
+            : `${verb} Approved (${approved})`;
+          aEls.btnExport.disabled = albumBusy || total === 0;
+        }
+      }
+    }
+
+    function getFilteredAlbumPhotos() {
+      if (albumFilter === 'approved') return albumPhotos.filter((p) => p.finalApproved);
+      if (albumFilter === 'rejected') return albumPhotos.filter((p) => !p.finalApproved);
+      return albumPhotos;
+    }
+
+    function renderAlbumGrid() {
+      const list = getFilteredAlbumPhotos();
+      if (albumPhotos.length === 0) {
+        aEls.emptyState.classList.remove('hidden');
+        aEls.grid.classList.add('hidden');
+        aEls.grid.innerHTML = '';
+        return;
+      }
+      aEls.emptyState.classList.add('hidden');
+      aEls.grid.classList.remove('hidden');
+
+      if (list.length === 0) {
+        aEls.grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted);">No photos in this filter.</div>`;
+        return;
+      }
+
+      aEls.grid.innerHTML = list.map((p) => {
+        const stClass = p.finalApproved ? 'approved' : 'rejected';
+        const badge = p.finalApproved
+          ? '<span class="photo-badge badge-approved">Approved</span>'
+          : '<span class="photo-badge badge-rejected">Rejected</span>';
+        const chips = p.reasons.length > 0
+          ? p.reasons.map((r) => `<span class="reason-chip">${escapeHtml(r)}</span>`).join('')
+          : '<span class="reason-chip ok">Clean</span>';
+        return `
+          <div class="photo-card ${stClass}" data-id="${escapeHtml(p.id)}">
+            <div class="photo-thumb-wrap" data-zoom="${escapeHtml(p.id)}">
+              <img src="/api/album/thumb?id=${encodeURIComponent(p.id)}" loading="lazy" alt="${escapeHtml(p.name)}" />
+              ${badge}
+              <span class="photo-ext-badge">${escapeHtml(p.ext)}</span>
+            </div>
+            <div class="photo-body">
+              <div class="photo-name" title="${escapeHtml(p.rel_path)}">${escapeHtml(p.name)}</div>
+              <div class="reason-list">${chips}</div>
+              <div class="photo-actions">
+                <button type="button" class="btn-mini ${p.finalApproved ? 'is-approved' : ''}" data-act="approve" data-id="${escapeHtml(p.id)}">Approve</button>
+                <button type="button" class="btn-mini ${!p.finalApproved ? 'is-rejected' : ''}" data-act="reject" data-id="${escapeHtml(p.id)}">Reject</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Event delegation for Approve/Reject & Lightbox zoom
+    aEls.grid.addEventListener('click', (e) => {
+      const actBtn = e.target.closest('button[data-act]');
+      if (actBtn) {
+        const id = actBtn.getAttribute('data-id');
+        const act = actBtn.getAttribute('data-act');
+        const photo = albumPhotos.find((p) => p.id === id);
+        if (photo) {
+          photo.override = act === 'approve' ? 'approved' : 'rejected';
+          evaluateAllAlbumPhotos();
+          renderAlbumGrid();
+        }
+        return;
+      }
+      const zoomWrap = e.target.closest('[data-zoom]');
+      if (zoomWrap) {
+        openLightboxById(zoomWrap.getAttribute('data-zoom'));
+      }
+    });
+
+    // ==================== LIGHTBOX ====================
+    function openLightboxById(id) {
+      const list = getFilteredAlbumPhotos();
+      const idx = list.findIndex((p) => p.id === id);
+      if (idx < 0) return;
+      lbCurrentIndex = idx;
+      renderLightbox();
+      aEls.lightbox.classList.remove('hidden');
+    }
+
+    function renderLightbox() {
+      const list = getFilteredAlbumPhotos();
+      if (lbCurrentIndex < 0 || lbCurrentIndex >= list.length) {
+        aEls.lightbox.classList.add('hidden');
+        return;
+      }
+      const p = list[lbCurrentIndex];
+      const f = p.face || {};
+      aEls.lbImg.src = `/api/album/preview?id=${encodeURIComponent(p.id)}`;
+      aEls.lbName.textContent = p.name;
+      aEls.lbReasons.innerHTML = p.reasons.length > 0
+        ? p.reasons.map((r) => `<span class="reason-chip">${escapeHtml(r)}</span>`).join('')
+        : '<span class="reason-chip ok">Clean</span>';
+
+      const rows = [
+        ['Status', p.finalApproved ? 'Approved' : 'Rejected'],
+        ['Format', `${p.ext} · ${formatBytes(p.size)}`],
+        ['Resolution', `${p.width} × ${p.height}`],
+        ['Sharpness', `${p.sharpness_score} / 100`],
+        ['Face Focus', f.faceSharpness != null ? `${f.faceSharpness} / 100` : '—'],
+        ['Faces Found', f.analyzed ? String(f.faceCount) : '—'],
+        ['Eyes Closed', f.analyzed ? (f.closedEyes ? `Yes (${f.maxBlink}%)` : 'No') : '—'],
+        ['Smile', f.analyzed ? (f.smiling ? `Yes (${f.maxSmile}%)` : 'No') : '—'],
+        ['Face Exposure', f.faceExposure ? `${f.faceExposure.toUpperCase()} (Luma ${f.faceLuma}, Clip ${f.faceBrightClip}%)` : `${p.exposure_status.toUpperCase()} (Frame ${p.mean_luma})`],
+        ['ISO / Noise', `${p.iso > 0 ? 'ISO ' + p.iso : 'N/A'} · Noise ${p.noise_score}`],
+        ['Color Cast', `${p.color_cast_score} / 100`],
+        ['Burst Group', p.burst_group > 0 ? `#${p.burst_group}` : 'Unique'],
+      ];
+      aEls.lbMetrics.innerHTML = rows.map(([k, v]) => `<div class="lb-row"><span>${k}</span><span>${escapeHtml(v)}</span></div>`).join('');
+      aEls.lbApprove.className = 'btn-mini ' + (p.finalApproved ? 'is-approved' : '');
+      aEls.lbReject.className = 'btn-mini ' + (!p.finalApproved ? 'is-rejected' : '');
+    }
+
+    aEls.lbClose.addEventListener('click', () => aEls.lightbox.classList.add('hidden'));
+    aEls.lightbox.addEventListener('click', (e) => { if (e.target === aEls.lightbox) aEls.lightbox.classList.add('hidden'); });
+    aEls.lbPrev.addEventListener('click', () => {
+      const list = getFilteredAlbumPhotos();
+      if (list.length === 0) return;
+      lbCurrentIndex = (lbCurrentIndex - 1 + list.length) % list.length;
+      renderLightbox();
+    });
+    aEls.lbNext.addEventListener('click', () => {
+      const list = getFilteredAlbumPhotos();
+      if (list.length === 0) return;
+      lbCurrentIndex = (lbCurrentIndex + 1) % list.length;
+      renderLightbox();
+    });
+    aEls.lbApprove.addEventListener('click', () => {
+      const list = getFilteredAlbumPhotos();
+      if (list[lbCurrentIndex]) {
+        list[lbCurrentIndex].override = 'approved';
+        evaluateAllAlbumPhotos();
+        renderAlbumGrid();
+        renderLightbox();
+      }
+    });
+    aEls.lbReject.addEventListener('click', () => {
+      const list = getFilteredAlbumPhotos();
+      if (list[lbCurrentIndex]) {
+        list[lbCurrentIndex].override = 'rejected';
+        evaluateAllAlbumPhotos();
+        renderAlbumGrid();
+        renderLightbox();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (aEls.lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') aEls.lightbox.classList.add('hidden');
+      if (e.key === 'ArrowLeft') aEls.lbPrev.click();
+      if (e.key === 'ArrowRight') aEls.lbNext.click();
+    });
+
+    // ==================== ANALYZE FOLDER (STAGE 1 GO + STAGE 2 OFFLINE AI) ====================
+    aEls.btnAnalyze.addEventListener('click', async () => {
+      showAlbumError('');
+      const src = aEls.sourceDir.value.trim();
+      if (!src) { showAlbumError('Please select a source folder first.'); return; }
+
+      albumBusy = true;
+      albumCancelled = false;
+      albumAbortCtrl = new AbortController();
+      albumPhotos = [];
+      aEls.btnAnalyze.disabled = true;
+      aEls.btnExport.disabled = true;
+      aEls.resultStrip.classList.add('hidden');
+      aEls.btnOpenFolder.classList.add('hidden');
+      aEls.progressBox.classList.remove('hidden');
+      aEls.progressSpinner.classList.remove('hidden');
+      aEls.btnCancel.classList.remove('hidden');
+      aEls.progressFill.style.width = '0%';
+      aEls.progressPct.textContent = '0%';
+      aEls.progressText.textContent = 'Scanning RAW / JPG files...';
+      aEls.progressSubLeft.textContent = 'Stage 1/2: Pixel & EXIF';
+      aEls.progressSubRight.textContent = '';
+
+      statusLeft.textContent = 'Analyzing photos...';
+      try {
+        const res = await fetch('/api/album/scan-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: albumAbortCtrl.signal,
+          body: JSON.stringify({ source_dir: src, include_subfolders: aEls.subfolders.checked }),
+        });
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'Scan failed.'); }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n'); buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === 'error') throw new Error(ev.error || 'Error scanning photos.');
+            if (ev.type === 'start') {
+              aEls.progressSubRight.textContent = `0 / ${ev.total}`;
+            }
+            if (ev.type === 'photo' && ev.photo) {
+              const p = { ...ev.photo, face: { analyzed: false }, override: null, finalApproved: true, reasons: [] };
+              albumPhotos.push(p);
+              const pct = Math.round(ev.percent * 0.5);
+              aEls.progressFill.style.width = pct + '%';
+              aEls.progressPct.textContent = pct + '%';
+              aEls.progressText.textContent = `Reading ${ev.photo.name}`;
+              aEls.progressSubRight.textContent = `${ev.index} / ${ev.total}`;
+            }
+          }
+        }
+
+        if (albumPhotos.length === 0) {
+          showAlbumError('No supported RAW or JPG photos found in the selected folder.');
+          aEls.progressBox.classList.add('hidden');
+          return;
+        }
+
+        // Stage 2: Offline Face AI Analysis (MediaPipe Face Landmarker)
+        aEls.progressSubLeft.textContent = 'Stage 2/2: Face & Expression AI';
+        aEls.progressText.textContent = 'Loading offline face model...';
+        await ensureFaceLandmarker();
+
+        for (let i = 0; i < albumPhotos.length; i++) {
+          if (albumCancelled) {
+            const abortErr = new Error('Cancelled');
+            abortErr.name = 'AbortError';
+            throw abortErr;
+          }
+          const p = albumPhotos[i];
+          aEls.progressText.textContent = `Checking face: ${p.name}`;
+          aEls.progressSubRight.textContent = `${i + 1} / ${albumPhotos.length}`;
+          await analyzeFaceOnPhoto(p);
+          const pct = 50 + Math.round(((i + 1) / albumPhotos.length) * 50);
+          aEls.progressFill.style.width = pct + '%';
+          aEls.progressPct.textContent = pct + '%';
+        }
+
+        aEls.progressSpinner.classList.add('hidden');
+        aEls.progressText.textContent = 'Analysis complete';
+        aEls.progressSubLeft.textContent = `${albumPhotos.length} photos analyzed`;
+        evaluateAllAlbumPhotos();
+        renderAlbumGrid();
+        statusLeft.textContent = `Analyzed ${albumPhotos.length} photos · Toggle criteria or review manually before sorting`;
+      } catch (e) {
+        aEls.progressSpinner.classList.add('hidden');
+        if (e && e.name === 'AbortError') {
+          aEls.progressText.textContent = 'Cancelled';
+          aEls.progressSubLeft.textContent = `${albumPhotos.length} photos scanned before cancel`;
+          evaluateAllAlbumPhotos();
+          renderAlbumGrid();
+          statusLeft.textContent = 'Analysis cancelled';
+        } else {
+          showAlbumError(e.message || 'Failed to analyze folder.');
+          aEls.progressText.textContent = 'Stopped';
+        }
+      } finally {
+        albumBusy = false;
+        albumAbortCtrl = null;
+        aEls.btnCancel.classList.add('hidden');
+        aEls.btnAnalyze.disabled = false;
+        updateAlbumExportLabel();
+      }
+    });
+
+    // ==================== EXPORT ALBUM PHOTOS ====================
+    aEls.btnExport.addEventListener('click', async () => {
+      showAlbumError('');
+      const dstBase = aEls.destDir.value.trim();
+      if (!dstBase) { showAlbumError('Please select a destination folder first.'); aEls.destDir.focus(); return; }
+      const approvedIDs = albumPhotos.filter((p) => p.finalApproved).map((p) => p.id);
+      const rejectedIDs = albumPhotos.filter((p) => !p.finalApproved).map((p) => p.id);
+      if (approvedIDs.length === 0 && albumExportMode === 'approved_only') {
+        showAlbumError('No approved photos to export.');
+        return;
+      }
+      if (albumActionMode === 'move' && !confirm('Cut mode will move original files into the destination folder. Continue?')) return;
+
+      albumBusy = true;
+      albumCancelled = false;
+      albumAbortCtrl = new AbortController();
+      aEls.btnAnalyze.disabled = true;
+      aEls.btnExport.disabled = true;
+      aEls.resultStrip.classList.add('hidden');
+      aEls.btnOpenFolder.classList.add('hidden');
+      aEls.progressBox.classList.remove('hidden');
+      aEls.progressSpinner.classList.remove('hidden');
+      aEls.btnCancel.classList.remove('hidden');
+      aEls.progressFill.style.width = '0%';
+      aEls.progressPct.textContent = '0%';
+      aEls.progressText.textContent = 'Exporting...';
+      aEls.progressSubLeft.textContent = '0 / 0 files';
+      aEls.progressSubRight.textContent = '0 B / 0 B';
+
+      const verbDoing = albumActionMode === 'move' ? 'Moving' : 'Copying';
+      statusLeft.textContent = `${verbDoing} album photos...`;
+      try {
+        const res = await fetch('/api/album/export-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: albumAbortCtrl.signal,
+          body: JSON.stringify({
+            output_base_dir: dstBase,
+            target_folder_name: aEls.targetFolder.value.trim(),
+            export_mode: albumExportMode,
+            action_mode: albumActionMode,
+            approved_ids: approvedIDs,
+            rejected_ids: rejectedIDs,
+          }),
+        });
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'Export failed.'); }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n'); buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === 'error') throw new Error(ev.error || 'Export error.');
+            if (ev.type === 'file') {
+              aEls.progressFill.style.width = ev.percent + '%';
+              aEls.progressPct.textContent = ev.percent + '%';
+              aEls.progressText.textContent = `${verbDoing} ${ev.file_name}`;
+              aEls.progressSubLeft.textContent = `${ev.index} / ${ev.total} files`;
+              aEls.progressSubRight.textContent = `${formatBytes(ev.bytes_done)} / ${formatBytes(ev.bytes_total)}`;
+            }
+            if (ev.type === 'done' && ev.album_result) {
+              const r = ev.album_result;
+              aEls.progressFill.style.width = '100%';
+              aEls.progressPct.textContent = '100%';
+              aEls.progressSpinner.classList.add('hidden');
+              aEls.progressText.textContent = 'Export completed';
+              albumLastTarget = r.target_path || '';
+              let msg = `${r.approved_count} approved`;
+              if (r.rejected_count > 0) msg += ` · ${r.rejected_count} rejected`;
+              if ((r.skipped || []).length > 0) msg += ` · ${r.skipped.length} skipped`;
+              aEls.resultTitle.textContent = msg;
+              aEls.resultPath.textContent = albumLastTarget;
+              aEls.resultStrip.classList.remove('hidden');
+              if (albumLastTarget) aEls.btnOpenFolder.classList.remove('hidden');
+              statusLeft.textContent = `Done · ${albumLastTarget}`;
+            }
+          }
+        }
+      } catch (e) {
+        aEls.progressSpinner.classList.add('hidden');
+        if (e && e.name === 'AbortError') {
+          aEls.progressText.textContent = 'Cancelled';
+          statusLeft.textContent = 'Export cancelled';
+        } else {
+          showAlbumError(e.message || 'Failed to export photos.');
+          aEls.progressText.textContent = 'Stopped';
+        }
+      } finally {
+        albumBusy = false;
+        albumAbortCtrl = null;
+        aEls.btnCancel.classList.add('hidden');
+        aEls.btnAnalyze.disabled = false;
+        updateAlbumExportLabel();
+      }
+    });
+
+    // ==================== GUIDE / CRITERIA / ABOUT MODALS ====================
+    const guideModal = document.getElementById('guideModal');
+    const guideClose = document.getElementById('guideClose');
+    const guideNav = document.getElementById('guideNav');
+    const guideContent = document.getElementById('guideContent');
+    const infoModal = document.getElementById('infoModal');
+    const infoModalTitle = document.getElementById('infoModalTitle');
+    const infoModalContent = document.getElementById('infoModalContent');
+    const infoClose = document.getElementById('infoClose');
+
+    const GUIDE_SECTIONS_EN = {
+      quickstart: `
+        <h3>Quick Start</h3>
+        <p>Kleiora Flow is a 100% offline desktop suite designed to speed up photography culling and delivery workflows.</p>
+        <h4>1. Client Select (Sort by Filename List)</h4>
+        <ol>
+          <li>Paste or type your client's selected filenames into File List.</li>
+          <li>Choose your Source Folder (where your RAW/JPG files live) and a required Destination folder.</li>
+          <li>Pick RAW + JPG or RAW, choose Copy or Cut, then click Sort Files.</li>
+        </ol>
+        <h4>2. Album Select (Quality Review for Print)</h4>
+        <ol>
+          <li>Choose your Source Folder and toggle the Quality Criteria you care about.</li>
+          <li>Click Analyze Folder — Kleiora Flow inspects sharpness, face exposure, closed eyes, duplicates, and more.</li>
+          <li>Review thumbnails (click any photo to zoom, or manually Approve / Reject), then click Sort Approved.</li>
+        </ol>
+      `,
+      client: `
+        <h3>Client Select</h3>
+        <p>Automatically matches a list of filenames against your local storage and creates a ready-to-edit folder for Lightroom or Capture One.</p>
+        <ul>
+          <li>Flexible Input: Accepts one filename per line (<code>DSC00640.JPG</code> or <code>DSC00640</code>), comma-separated lists, or full pasted client messages.</li>
+          <li>Include Subfolders: When checked, scans nested subfolders inside your Source Folder (such as <code>RAW/</code>, <code>JPG/</code>, <code>Cam2/</code>). Uncheck to scan only files directly inside the chosen folder.</li>
+          <li>RAW + JPG vs RAW: Matches by base filename — even if your client sends <code>.JPG</code> names, Kleiora Flow finds the matching <code>.ARW</code>, <code>.CR3</code>, <code>.NEF</code>, etc.</li>
+          <li>Copy vs Cut: Copy keeps all original files untouched. Cut moves files into the destination folder after confirmation.</li>
+          <li>Safe by Default: Existing files in the destination folder are safely skipped and never overwritten.</li>
+        </ul>
+      `,
+      album: `
+        <h3>Album Select</h3>
+        <p>Helps you filter out unusable shots before album layout or client delivery — with full manual review before any file is copied.</p>
+        <ul>
+          <li>Include Subfolders: When checked, analyzes photos inside subfolders of your Source Folder too. Uncheck to analyze only the top-level folder.</li>
+          <li>Instant Toggle Filtering: After running Analyze Folder once, turning any criterion ON or OFF updates Approved / Rejected instantly without re-scanning.</li>
+          <li>Manual Override: Click Approve or Reject on any card to override the automatic recommendation.</li>
+          <li>Lightbox Zoom &amp; Shortcuts: Click any photo to inspect full resolution and all metric scores. Use <code>←</code> / <code>→</code> arrow keys to navigate and <code>Esc</code> to close.</li>
+          <li>Export Modes: Approved exports only approved photos; Both creates separate <code>APPROVED</code> and <code>REJECTED</code> subfolders.</li>
+        </ul>
+      `,
+      criteria: `
+        <h3>Quality Criteria</h3>
+        <p>All 12 checks run 100% locally on your computer with zero cloud uploads.</p>
+        <ul>
+          <li>Overall Blur: Detects camera shake or out-of-focus frames.</li>
+          <li>Face Focus: Measures sharpness inside the face/eye region so shallow depth-of-field (bokeh) portraits remain approved.</li>
+          <li>Closed Eyes: Flags blinking or closed eyes on detected faces.</li>
+          <li>Require Smile: Optional check for formal portraits requiring a smile.</li>
+          <li>Mid-Speech: Flags awkward open-mouth mid-speech moments.</li>
+          <li>Looking Away: Flags extreme head turns away from the camera.</li>
+          <li>No Face: Flags accidental shutter presses or frames without a visible face.</li>
+          <li>Exposure (Face-Priority): Evaluates exposure directly on the subject's face — friendly for strobist / low-key photography with dark backgrounds while catching blown-out flash faces.</li>
+          <li>Duplicate: Groups consecutive burst shots and keeps the sharpest, best-expression frame.</li>
+          <li>High ISO / Noise: Flags high-ISO or heavy shadow noise unsuitable for large prints.</li>
+          <li>Low Resolution: Flags images under 2000px on the long edge.</li>
+          <li>Color Cast: Detects extreme white-balance color shifts.</li>
+        </ul>
+      `,
+      about: `
+        <h3>About Kleiora Flow</h3>
+        <p>Version 1.0 — Offline Photography Workflow Suite.</p>
+        <h4>Supported Image Formats</h4>
+        <ul>
+          <li>Standard: <code>.JPG</code>, <code>.JPEG</code>, <code>.PNG</code></li>
+          <li>Camera RAW (All Major Brands): <code>.ARW</code> (Sony), <code>.CR2</code> / <code>.CR3</code> (Canon), <code>.NEF</code> (Nikon), <code>.RAF</code> (Fujifilm), <code>.DNG</code> (Leica / Adobe / Mobile), <code>.ORF</code> (Olympus / OM), <code>.RW2</code> (Panasonic), <code>.PEF</code> (Pentax), <code>.SRW</code> (Samsung), <code>.3FR</code> (Hasselblad), <code>.IIQ</code> (Phase One).</li>
+        </ul>
+        <h4>100% Offline &amp; Private</h4>
+        <p>Kleiora Flow runs entirely on your local machine. No photos, filenames, or facial data are ever sent to the internet. Only the folders you explicitly select are read.</p>
+        <h4>Workspace Tip</h4>
+        <p>Drag the center divider to resize the left/right panels (double-click to reset). Switch between Light and Dark themes or Language anytime from Settings or the bottom-right status bar.</p>
+      `,
+    };
+
+    const GUIDE_SECTIONS_ID = {
+      quickstart: `
+        <h3>Mulai Cepat</h3>
+        <p>Kleiora Flow adalah aplikasi desktop 100% offline untuk mempercepat alur sortir dan pengiriman foto bagi fotografer.</p>
+        <h4>1. Client Select (Sortir dari Daftar Nama File)</h4>
+        <ol>
+          <li>Ketik atau paste daftar nama file pilihan klien ke kotak Daftar File.</li>
+          <li>Pilih Folder Sumber (lokasi file RAW/JPG Anda) dan Folder Tujuan (wajib diisi).</li>
+          <li>Pilih RAW + JPG atau RAW, pilih Salin atau Pindah, lalu klik Sortir File.</li>
+        </ol>
+        <h4>2. Album Select (Tinjau Kualitas untuk Cetak Album)</h4>
+        <ol>
+          <li>Pilih Folder Sumber dan aktifkan Kriteria Kualitas yang diinginkan.</li>
+          <li>Klik Analisa Folder — Kleiora Flow memeriksa ketajaman, pencahayaan wajah, mata tertutup, foto duplikat, dan lainnya.</li>
+          <li>Tinjau thumbnail (klik foto untuk zoom, atau ubah Approve / Reject secara manual), lalu klik Sortir Lolos.</li>
+        </ol>
+      `,
+      client: `
+        <h3>Client Select</h3>
+        <p>Mencocokkan daftar nama file dari klien ke penyimpanan lokal Anda dan otomatis membuat folder siap edit untuk Lightroom atau Capture One.</p>
+        <ul>
+          <li>Input Fleksibel: Mendukung satu nama file per baris (<code>DSC00640.JPG</code> atau <code>DSC00640</code>), dipisah koma, atau langsung paste seluruh pesan pilihan dari klien.</li>
+          <li>Sertakan Subfolder: Jika dicentang, aplikasi ikut mencari foto di dalam subfolder (misal <code>RAW/</code>, <code>JPG/</code>, <code>Kamera 2/</code>). Jika tidak dicentang, hanya membaca file langsung di folder yang dipilih.</li>
+          <li>RAW + JPG vs RAW: Mencocokkan berdasarkan nama dasar file — walau klien mengirim nama <code>.JPG</code>, Kleiora Flow otomatis menemukan file <code>.ARW</code>, <code>.CR3</code>, <code>.NEF</code>, dll. yang sesuai.</li>
+          <li>Salin vs Pindah: Mode Salin menjaga seluruh file asli tetap utuh. Mode Pindah memindahkan file ke folder tujuan setelah konfirmasi.</li>
+          <li>Aman dari Timpa: File yang sudah ada di folder tujuan akan dilewati dan tidak pernah ditimpa.</li>
+        </ul>
+      `,
+      album: `
+        <h3>Album Select</h3>
+        <p>Membantu menyaring foto yang kurang layak cetak sebelum layout album atau dikirim ke klien — lengkap dengan tahap tinjau manual sebelum file disalin.</p>
+        <ul>
+          <li>Sertakan Subfolder: Jika dicentang, ikut menganalisa foto di dalam subfolder dari Folder Sumber. Jika tidak dicentang, hanya menganalisa folder utama yang dipilih.</li>
+          <li>Filter Toggle Instan: Setelah Analisa Folder selesai, menyalakan/mematikan kriteria apa pun langsung memperbarui status Lolos / Ditolak tanpa scan ulang.</li>
+          <li>Override Manual: Klik Approve atau Reject di kartu foto mana saja untuk mengubah rekomendasi otomatis.</li>
+          <li>Lightbox Zoom &amp; Shortcut: Klik foto untuk melihat ukuran besar dan detail skor metriknya. Gunakan tombol panah <code>←</code> / <code>→</code> untuk berpindah foto dan <code>Esc</code> untuk menutup.</li>
+          <li>Mode Ekspor: Lolos hanya menyalin foto yang lolos; Keduanya membuat dua subfolder terpisah <code>APPROVED</code> dan <code>REJECTED</code>.</li>
+        </ul>
+      `,
+      criteria: `
+        <h3>Kriteria Kualitas</h3>
+        <p>Seluruh 12 pengecekan berjalan 100% lokal di komputer Anda tanpa upload ke internet.</p>
+        <ul>
+          <li>Foto Blur: Mendeteksi foto goyang atau tidak fokus.</li>
+          <li>Fokus Wajah: Mengukur ketajaman khusus di area wajah/mata agar foto bokeh tetap lolos.</li>
+          <li>Mata Tertutup: Menandai foto dengan mata tertutup atau berkedip.</li>
+          <li>Wajib Senyum: Opsional untuk foto formal yang mengharuskan subjek tersenyum.</li>
+          <li>Sedang Bicara: Menandai momen mulut terbuka canggung saat subjek sedang berbicara.</li>
+          <li>Menoleh: Menandai wajah yang menoleh ekstrem menjauh dari kamera.</li>
+          <li>Tanpa Wajah: Menandai foto tanpa wajah atau salah jepret.</li>
+          <li>Pencahayaan (Prioritas Wajah): Menilai pencahayaan tepat di wajah subjek — ramah untuk teknik strobist ber-background gelap sekaligus menangkap wajah yang overexposed oleh flash.</li>
+          <li>Duplikat / Burst: Mengelompokkan foto beruntun dan mempertahankan 1 foto paling tajam dengan ekspresi terbaik.</li>
+          <li>ISO Tinggi / Noise: Menandai foto dengan ISO tinggi atau noise shadow berat untuk cetak besar.</li>
+          <li>Resolusi Rendah: Menandai foto beresolusi di bawah 2000px pada sisi terpanjang.</li>
+          <li>Warna Melenceng: Mendeteksi pergeseran warna white balance yang ekstrem.</li>
+        </ul>
+      `,
+      about: `
+        <h3>Tentang Kleiora Flow</h3>
+        <p>Versi 1.0 — Aplikasi Desktop Alur Kerja Fotografer 100% Offline.</p>
+        <h4>Format Gambar yang Didukung</h4>
+        <ul>
+          <li>Standar: <code>.JPG</code>, <code>.JPEG</code>, <code>.PNG</code></li>
+          <li>Camera RAW (Semua Merek Utama): <code>.ARW</code> (Sony), <code>.CR2</code> / <code>.CR3</code> (Canon), <code>.NEF</code> (Nikon), <code>.RAF</code> (Fujifilm), <code>.DNG</code> (Leica / Adobe / HP), <code>.ORF</code> (Olympus / OM), <code>.RW2</code> (Panasonic), <code>.PEF</code> (Pentax), <code>.SRW</code> (Samsung), <code>.3FR</code> (Hasselblad), <code>.IIQ</code> (Phase One).</li>
+        </ul>
+        <h4>100% Offline &amp; Privat</h4>
+        <p>Kleiora Flow berjalan sepenuhnya di komputer Anda sendiri. Tidak ada foto, nama file, atau data wajah yang pernah dikirim ke internet. Aplikasi hanya membaca folder yang Anda pilih.</p>
+        <h4>Tips Ruang Kerja</h4>
+        <p>Geser garis pemisah tengah untuk mengatur lebar panel kiri/kanan (klik 2x untuk reset). Ganti tema Terang / Gelap atau Bahasa kapan saja lewat Pengaturan atau Status Bar kanan bawah.</p>
+      `,
+    };
+
+    function openGuide(sectionKey) {
+      const sections = currentLang === 'id' ? GUIDE_SECTIONS_ID : GUIDE_SECTIONS_EN;
+      if (sectionKey === 'criteria' || sectionKey === 'about') {
+        if (sectionKey === 'criteria') {
+          infoModalTitle.textContent = currentLang === 'id' ? 'Kleiora Flow — Kriteria Kualitas' : 'Kleiora Flow — Quality Criteria';
+        } else {
+          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow' : 'About Kleiora Flow';
+        }
+        infoModalContent.innerHTML = sections[sectionKey];
+        infoModal.classList.remove('hidden');
+        return;
+      }
+      const key = (sectionKey === 'client' || sectionKey === 'album') ? sectionKey : 'quickstart';
+      guideNav.querySelectorAll('.guide-nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-sec') === key);
+      });
+      guideContent.innerHTML = sections[key];
+      guideModal.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('#topMenuBar .menu-btn').forEach((btn) => {
+      btn.addEventListener('click', () => openGuide(btn.getAttribute('data-guide')));
+    });
+    guideNav.querySelectorAll('.guide-nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => openGuide(btn.getAttribute('data-sec')));
+    });
+    guideClose.addEventListener('click', () => guideModal.classList.add('hidden'));
+    guideModal.addEventListener('click', (e) => { if (e.target === guideModal) guideModal.classList.add('hidden'); });
+    infoClose.addEventListener('click', () => infoModal.classList.add('hidden'));
+    infoModal.addEventListener('click', (e) => { if (e.target === infoModal) infoModal.classList.add('hidden'); });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !guideModal.classList.contains('hidden')) guideModal.classList.add('hidden');
+      if (e.key === 'Escape' && !infoModal.classList.contains('hidden')) infoModal.classList.add('hidden');
+    });
+
+    // Load persisted settings from %APPDATA%\KleioraFlow\settings.json
+    fetch('/api/settings')
+      .then((r) => r.json())
+      .then((s) => {
+        if (s.split_width >= 310 && s.split_width <= 600) {
+          currentSplitW = s.split_width;
+          paneLeft.style.width = currentSplitW + 'px';
+        }
+        currentTheme = s.theme === 'dark' ? 'dark' : 'light';
+        applyLanguage(s.lang === 'id' ? 'id' : 'en', false);
+      })
+      .catch(() => {
+        applyLanguage('en', false);
+      });
 
     window.addEventListener('beforeunload', () => {
       navigator.sendBeacon('/api/close');

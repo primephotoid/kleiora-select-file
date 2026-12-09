@@ -2,8 +2,9 @@ package main
 
 import (
 	"context"
-	_ "embed"
+	"embed"
 	"encoding/json"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -23,6 +24,9 @@ var iconICO []byte
 
 //go:embed icon.png
 var iconPNG []byte
+
+//go:embed vendor
+var vendorFS embed.FS
 
 func main() {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -61,6 +65,20 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
+	albumStore := NewAlbumStore()
+
+	// Serve embedded offline MediaPipe assets at /vendor/
+	if sub, err := fs.Sub(vendorFS, "vendor"); err == nil {
+		fileServer := http.FileServer(http.FS(sub))
+		mux.Handle("/vendor/", http.StripPrefix("/vendor/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasSuffix(r.URL.Path, ".mjs") || strings.HasSuffix(r.URL.Path, ".js") {
+				w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+			} else if strings.HasSuffix(r.URL.Path, ".wasm") {
+				w.Header().Set("Content-Type", "application/wasm")
+			}
+			fileServer.ServeHTTP(w, r)
+		})))
+	}
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		cancelShutdown()
@@ -90,6 +108,24 @@ func main() {
 		// Grace period so F5 refresh doesn't kill the app
 		scheduleShutdown(1800 * time.Millisecond)
 		writeJSON(w, http.StatusOK, map[string]bool{"closing": true})
+	})
+
+	mux.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			writeJSON(w, http.StatusOK, loadAppSettings())
+			return
+		}
+		if r.Method == http.MethodPost {
+			var s AppSettings
+			if err := json.NewDecoder(r.Body).Decode(&s); err != nil {
+				writeError(w, http.StatusBadRequest, "invalid settings")
+				return
+			}
+			saveAppSettings(s)
+			writeJSON(w, http.StatusOK, s)
+			return
+		}
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
 	})
 
 	mux.HandleFunc("/api/parse", func(w http.ResponseWriter, r *http.Request) {
@@ -198,7 +234,7 @@ func main() {
 			}
 		}
 
-		_, err := ExecuteSortWithProgress(req, sendEvent)
+		_, err := ExecuteSortWithProgress(r.Context(), req, sendEvent)
 		if err != nil {
 			sendEvent(SortProgressEvent{Type: "error", Error: err.Error()})
 		}
@@ -227,6 +263,111 @@ func main() {
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})
 
+	// ==================== ALBUM SELECT API ====================
+	mux.HandleFunc("/api/album/reset", func(w http.ResponseWriter, r *http.Request) {
+		albumStore.Reset()
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	})
+
+	mux.HandleFunc("/api/album/scan-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var req AlbumScanRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendEv := func(ev AlbumScanEvent) {
+			b, err := json.Marshal(ev)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		if err := albumStore.ScanAlbumWithProgress(r.Context(), req, sendEv); err != nil {
+			if r.Context().Err() == nil {
+				sendEv(AlbumScanEvent{Type: "error", Error: err.Error()})
+			}
+		}
+	})
+
+	mux.HandleFunc("/api/album/thumb", func(w http.ResponseWriter, r *http.Request) {
+		id := r.URL.Query().Get("id")
+		rec, ok := albumStore.Get(id)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(rec.ThumbJPEG)
+	})
+
+	mux.HandleFunc("/api/album/preview", func(w http.ResponseWriter, r *http.Request) {
+		id := r.URL.Query().Get("id")
+		data, err := albumStore.GetFullPreviewJPEG(id)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(data)
+	})
+
+	mux.HandleFunc("/api/album/export-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var req AlbumExportRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendEv := func(ev interface{}) {
+			b, err := json.Marshal(ev)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		resp, err := albumStore.ExecuteAlbumExportWithProgress(r.Context(), req, func(ev SortProgressEvent) {
+			sendEv(ev)
+		})
+		if err != nil {
+			if r.Context().Err() == nil {
+				sendEv(map[string]interface{}{"type": "error", "error": err.Error()})
+			}
+			return
+		}
+		sendEv(map[string]interface{}{"type": "done", "percent": 100, "album_result": resp})
+	})
+
 	srv = &http.Server{Handler: mux}
 
 	go func() {
@@ -247,6 +388,66 @@ func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 
 func writeError(w http.ResponseWriter, status int, msg string) {
 	writeJSON(w, status, map[string]string{"error": msg})
+}
+
+type AppSettings struct {
+	Lang       string `json:"lang"`
+	Theme      string `json:"theme"`
+	SplitWidth int    `json:"split_width"`
+}
+
+func settingsFilePath() string {
+	dir, err := os.UserConfigDir()
+	if err != nil || dir == "" {
+		return ""
+	}
+	return filepath.Join(dir, "KleioraFlow", "settings.json")
+}
+
+func loadAppSettings() AppSettings {
+	def := AppSettings{Lang: "en", Theme: "light", SplitWidth: 380}
+	p := settingsFilePath()
+	if p == "" {
+		return def
+	}
+	b, err := os.ReadFile(p)
+	if err != nil {
+		return def
+	}
+	var s AppSettings
+	if err := json.Unmarshal(b, &s); err != nil {
+		return def
+	}
+	if s.Lang != "id" {
+		s.Lang = "en"
+	}
+	if s.Theme != "dark" {
+		s.Theme = "light"
+	}
+	if s.SplitWidth < 310 || s.SplitWidth > 600 {
+		s.SplitWidth = 380
+	}
+	return s
+}
+
+func saveAppSettings(s AppSettings) {
+	p := settingsFilePath()
+	if p == "" {
+		return
+	}
+	if s.Lang != "id" {
+		s.Lang = "en"
+	}
+	if s.Theme != "dark" {
+		s.Theme = "light"
+	}
+	if s.SplitWidth < 310 || s.SplitWidth > 600 {
+		s.SplitWidth = 380
+	}
+	_ = os.MkdirAll(filepath.Dir(p), 0o755)
+	if b, err := json.MarshalIndent(s, "", "  "); err == nil {
+		_ = os.WriteFile(p, b, 0o644)
+	}
 }
 
 func openAppWindow(url string) {
