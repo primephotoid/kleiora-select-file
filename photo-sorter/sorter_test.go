@@ -52,10 +52,20 @@ func TestExecuteSortCopyAndSkipExisting(t *testing.T) {
 
 	req := SortRequest{
 		SourceDir:        dir,
+		OutputBaseDir:    dir,
 		TargetFolderName: "EDIT - Andi",
 		MatchMode:        "base_all",
 		ActionMode:       "copy",
 		RequestedFiles:   []string{"DSC01002.JPG", "DSC09999.JPG"},
+	}
+
+	// Empty OutputBaseDir must be rejected
+	if _, err := ExecuteSort(SortRequest{
+		SourceDir:        dir,
+		TargetFolderName: "EDIT - Andi",
+		RequestedFiles:   []string{"DSC01002.JPG"},
+	}); err == nil {
+		t.Fatalf("expected error when OutputBaseDir is empty")
 	}
 
 	resp, err := ExecuteSort(req)

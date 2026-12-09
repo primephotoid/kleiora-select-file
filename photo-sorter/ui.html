@@ -653,7 +653,7 @@
             <span>File List</span>
             <button id="btnClear" type="button" class="link-btn">Clear</button>
           </div>
-          <textarea id="telegramInput" placeholder="Paste filenames or Telegram selection message..."></textarea>
+          <textarea id="telegramInput" placeholder="Enter or paste selected filenames..."></textarea>
           <div class="meta-line">
             <span id="parsedCount">0 files detected</span>
             <span id="parsedClient" class="client-name"></span>
@@ -675,7 +675,7 @@
         <div class="field-group">
           <div class="field-head"><span>Destination</span></div>
           <div class="input-row">
-            <input id="outputBaseDir" type="text" placeholder="Optional (defaults to source folder)" />
+            <input id="outputBaseDir" type="text" placeholder="Select destination directory..." />
             <button id="btnBrowseOutput" type="button" class="btn-sec">Browse...</button>
           </div>
         </div>
@@ -1089,7 +1089,9 @@
           els.missingStrip.classList.add('hidden');
         }
 
-        els.statusLeft.textContent = `${data.total_in_source} source files · Output: ${data.target_path}`;
+        els.statusLeft.textContent = data.target_path
+          ? `${data.total_in_source} source files · Output: ${data.target_path}`
+          : `${data.total_in_source} source files · Destination not selected`;
         renderFileTable(matchedFiles);
         updateRunButtonLabel();
       } catch (e) {
@@ -1204,8 +1206,14 @@
     els.btnRun.addEventListener('click', async () => {
       showError('');
       const src = els.sourceDir.value.trim();
+      const dstBase = els.outputBaseDir.value.trim();
       if (!src) {
         showError('Please select a source folder first.');
+        return;
+      }
+      if (!dstBase) {
+        showError('Please select a destination folder first.');
+        els.outputBaseDir.focus();
         return;
       }
       if (parsedFiles.length === 0) {

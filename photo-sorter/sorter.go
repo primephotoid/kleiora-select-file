@@ -166,16 +166,16 @@ func ScanAndMatch(req PreviewRequest) (PreviewResponse, error) {
 
 	safeName := SanitizeFolderName(req.TargetFolderName)
 	outputBase := strings.TrimSpace(req.OutputBaseDir)
+	targetPath := ""
+	targetClean := ""
 	if outputBase != "" {
 		outInfo, outErr := os.Stat(outputBase)
 		if outErr != nil || !outInfo.IsDir() {
 			return PreviewResponse{}, fmt.Errorf("destination folder not found")
 		}
-	} else {
-		outputBase = src
+		targetPath = filepath.Join(outputBase, safeName)
+		targetClean = strings.ToLower(filepath.Clean(targetPath))
 	}
-	targetPath := filepath.Join(outputBase, safeName)
-	targetClean := strings.ToLower(filepath.Clean(targetPath))
 
 	var allFiles []MatchedFile
 
@@ -185,7 +185,7 @@ func ScanAndMatch(req PreviewRequest) (PreviewResponse, error) {
 				return nil // skip unreadable entries safely
 			}
 			if d.IsDir() {
-				if strings.ToLower(filepath.Clean(path)) == targetClean {
+				if targetClean != "" && strings.ToLower(filepath.Clean(path)) == targetClean {
 					return filepath.SkipDir
 				}
 				return nil
@@ -321,6 +321,10 @@ func ExecuteSortWithProgress(req SortRequest, onProgress func(SortProgressEvent)
 		if onProgress != nil {
 			onProgress(ev)
 		}
+	}
+
+	if strings.TrimSpace(req.OutputBaseDir) == "" {
+		return SortResponse{}, fmt.Errorf("destination folder is required")
 	}
 
 	preview, err := ScanAndMatch(PreviewRequest{
