@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kleiora Select</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="/icon.png" />
+  <link rel="shortcut icon" type="image/png" href="/icon.png" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #171b24;
+      --surface: #11151d;
+      --border: #2a3142;
+      --text: #edf2f7;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --secondary: #242b3a;
+      --secondary-hover: #2f384c;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge-offline {
+      font-size: 12px;
+      color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .section {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    label.step-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      resize: vertical;
+      min-height: 150px;
+      line-height: 1.5;
+    }
+
+    .mono {
+      font-family: Consolas, "Cascadia Mono", monospace;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      font-family: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--secondary-hover); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .client-pill {
+      color: #60a5fa;
+      font-weight: 600;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .stat-val.green { color: var(--success); }
+    .stat-val.amber { color: var(--warning); }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .file-list {
+      margin-top: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .file-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .tag-raw {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .tag-jpg {
+      background: rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .alert {
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .alert-warning {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+
+    .result-card {
+      border: 2px solid var(--success);
+    }
+
+    .hidden { display: none !important; }
+
+    .path-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #93c5fd;
+      word-break: break-all;
+      margin-top: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <img src="/icon.png" alt="Kleiora Select" class="logo-img" />
+        <div>
+          <h1 class="title">Kleiora Select</h1>
+          <p class="subtitle">Paste daftar foto dari Telegram, pilih folder sumber, otomatis buat folder baru untuk diedit.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT PANEL -->
+      <div class="card">
+        <!-- Step 1 -->
+        <div class="section">
+          <div class="label-row">
+            <label class="step-label" for="telegramInput">1. Paste Daftar File / Pesan Bot Telegram</label>
+            <button id="btnClear" type="button" class="btn-secondary btn-sm">Bersihkan</button>
+          </div>
+          <textarea id="telegramInput" placeholder="Paste langsung pesan dari bot Telegram di sini, contoh:
+Klien: Andi Pratama
+Daftar File:
+- DSC01002.JPG
+- DSC01005.JPG
+
+Atau cukup ketik/paste nama filenya per baris..."></textarea>
+          <div class="meta-row">
+            <span id="parsedCount">0 nama file terdeteksi</span>
+            <span id="parsedClient" class="client-pill"></span>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="section">
+          <div class="label-row">
+            <label class="step-label" for="sourceDir">2. Folder Sumber (Penyimpanan Internal)</label>
+          </div>
+          <div class="row">
+            <input id="sourceDir" type="text" class="mono" placeholder="Contoh: D:\Foto Wisuda\Andi_Pratama" />
+            <button id="btnBrowse" type="button" class="btn-secondary" style="white-space:nowrap;">Pilih Folder...</button>
+          </div>
+          <label class="checkbox-row">
+            <input id="includeSubfolders" type="checkbox" checked />
+            <span>Cari juga di dalam subfolder (tetap hanya di dalam folder sumber ini)</span>
+          </label>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="section">
+          <div class="label-row">
+            <label class="step-label" for="outputBaseDir">3. Lokasi Penyimpanan &amp; Nama Folder Baru</label>
+          </div>
+
+          <label class="field-label" for="outputBaseDir">Simpan Folder Baru Di (kosongkan = di dalam Folder Sumber)</label>
+          <div class="row">
+            <input id="outputBaseDir" type="text" class="mono" placeholder="Opsional: pilih lokasi folder tujuan..." />
+            <button id="btnBrowseOutput" type="button" class="btn-secondary" style="white-space:nowrap;">Pilih Folder...</button>
+          </div>
+
+          <label class="field-label" for="targetFolder" style="margin-top: 10px;">Nama Folder Baru</label>
+          <input id="targetFolder" type="text" class="mono" value="EDIT - Pilihan Klien" />
+
+          <div id="targetPathPreview" class="path-box mono hidden" style="margin-top: 8px; font-size: 11px;"></div>
+
+          <div class="two-col" style="margin-top: 12px;">
+            <div>
+              <label class="field-label" for="matchMode">Mode Pencocokan File</label>
+              <select id="matchMode">
+                <option value="base_all" selected>RAW + JPG</option>
+                <option value="base_raw">RAW Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="actionMode">Aksi File</label>
+              <select id="actionMode">
+                <option value="copy" selected>Copy</option>
+                <option value="move">Cut</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="errorBox" class="alert alert-error hidden"></div>
+
+          <div class="row" style="margin-top: 16px;">
+            <button id="btnRun" type="button" class="btn-primary" style="flex:1;">
+              Sortir &amp; Buat Folder Baru
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div>
+        <!-- Result Card (appears after running) -->
+        <div id="resultCard" class="card result-card hidden">
+          <div class="label-row" style="margin-bottom:4px;">
+            <strong style="font-size:15px; color:var(--success);">Folder Baru Berhasil Dibuat!</strong>
+            <button id="btnOpenFolder" type="button" class="btn-primary btn-sm">Buka Folder di Explorer</button>
+          </div>
+          <div id="resultPath" class="path-box mono"></div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div id="resProcessed" class="stat-val green">0</div>
+              <div class="stat-lbl">Berhasil Masuk</div>
+            </div>
+            <div class="stat-box">
+              <div id="resSkipped" class="stat-val">0</div>
+              <div class="stat-lbl">Sudah Ada (Skip)</div>
+            </div>
+            <div class="stat-box">
+              <div id="resMissing" class="stat-val amber">0</div>
+              <div class="stat-lbl">Tidak Ketemu</div>
+            </div>
+          </div>
+
+          <div id="resMissingBox" class="alert alert-warning hidden">
+            <strong>File tidak ditemukan di folder sumber:</strong>
+            <div id="resMissingList" class="mono" style="margin-top:4px;"></div>
+          </div>
+
+          <div id="resFailedBox" class="alert alert-error hidden">
+            <strong>Gagal diproses:</strong>
+            <div id="resFailedList" class="mono" style="margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <!-- Live Preview Card -->
+        <div class="card">
+          <div class="label-row">
+            <strong style="font-size:14px;">Pratinjau Pencocokan (Sebelum Disalin)</strong>
+            <button id="btnRefresh" type="button" class="btn-secondary btn-sm">Cek Ulang</button>
+          </div>
+
+          <div id="previewEmpty" class="empty-state">
+            Pilih <strong>Folder Sumber</strong> dan paste <strong>Daftar File</strong> di sebelah kiri untuk melihat file mana saja yang cocok sebelum disalin.
+          </div>
+
+          <div id="previewContent" class="hidden">
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div id="prevMatched" class="stat-val green">0</div>
+                <div class="stat-lbl">File Cocok</div>
+              </div>
+              <div class="stat-box">
+                <div id="prevMissing" class="stat-val amber">0</div>
+                <div class="stat-lbl">Tidak Ketemu</div>
+              </div>
+              <div class="stat-box">
+                <div id="prevSize" class="stat-val">0 MB</div>
+                <div class="stat-lbl">Total Ukuran</div>
+              </div>
+            </div>
+
+            <div class="meta-row" style="margin-top:10px;">
+              <span id="prevSourceInfo"></span>
+              <span id="prevTargetInfo" class="mono"></span>
+            </div>
+
+            <div id="prevFileList" class="file-list"></div>
+
+            <div id="prevMissingBox" class="alert alert-warning hidden">
+              <strong>Belum ketemu di folder sumber:</strong>
+              <div id="prevMissingList" class="mono" style="margin-top:4px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const els = {
+      telegramInput: document.getElementById('telegramInput'),
+      btnClear: document.getElementById('btnClear'),
+      parsedCount: document.getElementById('parsedCount'),
+      parsedClient: document.getElementById('parsedClient'),
+      sourceDir: document.getElementById('sourceDir'),
+      btnBrowse: document.getElementById('btnBrowse'),
+      includeSubfolders: document.getElementById('includeSubfolders'),
+      outputBaseDir: document.getElementById('outputBaseDir'),
+      btnBrowseOutput: document.getElementById('btnBrowseOutput'),
+      targetFolder: document.getElementById('targetFolder'),
+      targetPathPreview: document.getElementById('targetPathPreview'),
+      matchMode: document.getElementById('matchMode'),
+      actionMode: document.getElementById('actionMode'),
+      errorBox: document.getElementById('errorBox'),
+      btnRun: document.getElementById('btnRun'),
+      btnRefresh: document.getElementById('btnRefresh'),
+      previewEmpty: document.getElementById('previewEmpty'),
+      previewContent: document.getElementById('previewContent'),
+      prevMatched: document.getElementById('prevMatched'),
+      prevMissing: document.getElementById('prevMissing'),
+      prevSize: document.getElementById('prevSize'),
+      prevSourceInfo: document.getElementById('prevSourceInfo'),
+      prevTargetInfo: document.getElementById('prevTargetInfo'),
+      prevFileList: document.getElementById('prevFileList'),
+      prevMissingBox: document.getElementById('prevMissingBox'),
+      prevMissingList: document.getElementById('prevMissingList'),
+      resultCard: document.getElementById('resultCard'),
+      resultPath: document.getElementById('resultPath'),
+      resProcessed: document.getElementById('resProcessed'),
+      resSkipped: document.getElementById('resSkipped'),
+      resMissing: document.getElementById('resMissing'),
+      resMissingBox: document.getElementById('resMissingBox'),
+      resMissingList: document.getElementById('resMissingList'),
+      resFailedBox: document.getElementById('resFailedBox'),
+      resFailedList: document.getElementById('resFailedList'),
+      btnOpenFolder: document.getElementById('btnOpenFolder'),
+      toast: document.getElementById('toast'),
+    };
+
+    let parsedFiles = [];
+    let lastTargetPath = '';
+    let userEditedTarget = false;
+    let previewTimer = null;
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2800);
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        els.errorBox.classList.add('hidden');
+        els.errorBox.textContent = '';
+        return;
+      }
+      els.errorBox.textContent = msg;
+      els.errorBox.classList.remove('hidden');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      let i = 0;
+      let val = bytes;
+      while (val >= 1024 && i < units.length - 1) {
+        val /= 1024;
+        i++;
+      }
+      return val.toFixed(i >= 2 ? 1 : 0) + ' ' + units[i];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function parseInput() {
+      try {
+        const res = await fetch('/api/parse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: els.telegramInput.value }),
+        });
+        const data = await res.json();
+        parsedFiles = data.files || [];
+        els.parsedCount.textContent = `${parsedFiles.length} nama file terdeteksi`;
+        els.parsedClient.textContent = data.client_name ? `Klien: ${data.client_name}` : '';
+        if (data.client_name && !userEditedTarget) {
+          els.targetFolder.value = `EDIT - ${data.client_name}`;
+        }
+        schedulePreview();
+      } catch (e) {
+        showError('Gagal membaca daftar file.');
+      }
+    }
+
+    function schedulePreview() {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(runPreview, 250);
+    }
+
+    async function runPreview() {
+      showError('');
+      const src = els.sourceDir.value.trim();
+      if (!src || parsedFiles.length === 0) {
+        els.previewEmpty.classList.remove('hidden');
+        els.previewContent.classList.add('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source_dir: src,
+            output_base_dir: els.outputBaseDir.value.trim(),
+            target_folder_name: els.targetFolder.value.trim(),
+            match_mode: els.matchMode.value,
+            include_subfolders: els.includeSubfolders.checked,
+            requested_files: parsedFiles,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'Gagal memindai folder sumber.');
+          els.previewEmpty.classList.remove('hidden');
+          els.previewContent.classList.add('hidden');
+          return;
+        }
+
+        els.previewEmpty.classList.add('hidden');
+        els.previewContent.classList.remove('hidden');
+
+        const matched = data.matched || [];
+        const missing = data.missing || [];
+
+        els.prevMatched.textContent = matched.length;
+        els.prevMissing.textContent = missing.length;
+        els.prevSize.textContent = formatBytes(data.total_bytes);
+        els.prevSourceInfo.textContent = `Total ${data.total_in_source} file di folder sumber`;
+        els.prevTargetInfo.textContent = '';
+        if (data.target_path) {
+          els.targetPathPreview.textContent = `Hasil akan dibuat di: ${data.target_path}`;
+          els.targetPathPreview.classList.remove('hidden');
+        } else {
+          els.targetPathPreview.classList.add('hidden');
+        }
+
+        if (matched.length === 0) {
+          els.prevFileList.innerHTML = '<div class="empty-state" style="padding:14px;">Belum ada file yang cocok di folder sumber.</div>';
+        } else {
+          els.prevFileList.innerHTML = matched
+            .map((f) => {
+              const tag = f.is_raw ? '<span class="tag-raw">RAW</span>' : '<span class="tag-jpg">IMG</span>';
+              return `
+                <div class="file-item">
+                  <div class="mono" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(f.rel_path)}">
+                    ${tag}${escapeHtml(f.name)}
+                  </div>
+                  <span style="color:var(--muted); white-space:nowrap;">${formatBytes(f.size)}</span>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        if (missing.length > 0) {
+          els.prevMissingBox.classList.remove('hidden');
+          els.prevMissingList.textContent = missing.join(', ');
+        } else {
+          els.prevMissingBox.classList.add('hidden');
+        }
+      } catch (e) {
+        showError('Gagal terhubung ke proses lokal.');
+      }
+    }
+
+    els.telegramInput.addEventListener('input', parseInput);
+    els.sourceDir.addEventListener('input', schedulePreview);
+    els.outputBaseDir.addEventListener('input', schedulePreview);
+    els.matchMode.addEventListener('change', schedulePreview);
+    els.includeSubfolders.addEventListener('change', schedulePreview);
+    els.targetFolder.addEventListener('input', () => {
+      userEditedTarget = true;
+      schedulePreview();
+    });
+
+    els.btnClear.addEventListener('click', () => {
+      els.telegramInput.value = '';
+      userEditedTarget = false;
+      els.targetFolder.value = 'EDIT - Pilihan Klien';
+      els.resultCard.classList.add('hidden');
+      parseInput();
+    });
+
+    els.btnRefresh.addEventListener('click', runPreview);
+
+    els.btnBrowse.addEventListener('click', async () => {
+      els.btnBrowse.disabled = true;
+      els.btnBrowse.textContent = 'Membuka...';
+      try {
+        const res = await fetch('/api/browse-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            initial_dir: els.sourceDir.value.trim(),
+            description: 'Pilih Folder Sumber Foto (Penyimpanan Internal)',
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.path) {
+          els.sourceDir.value = data.path;
+          runPreview();
+        }
+      } catch (e) {
+        showError('Gagal membuka jendela pilih folder.');
+      } finally {
+        els.btnBrowse.disabled = false;
+        els.btnBrowse.textContent = 'Pilih Folder...';
+      }
+    });
+
+    els.btnBrowseOutput.addEventListener('click', async () => {
+      els.btnBrowseOutput.disabled = true;
+      els.btnBrowseOutput.textContent = 'Membuka...';
+      try {
+        const res = await fetch('/api/browse-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            initial_dir: els.outputBaseDir.value.trim() || els.sourceDir.value.trim(),
+            description: 'Pilih Lokasi Penyimpanan untuk Folder Baru',
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.path) {
+          els.outputBaseDir.value = data.path;
+          runPreview();
+        }
+      } catch (e) {
+        showError('Gagal membuka jendela pilih folder.');
+      } finally {
+        els.btnBrowseOutput.disabled = false;
+        els.btnBrowseOutput.textContent = 'Pilih Folder...';
+      }
+    });
+
+    els.btnRun.addEventListener('click', async () => {
+      showError('');
+      const src = els.sourceDir.value.trim();
+      if (!src) {
+        showError('Silakan pilih Folder Sumber terlebih dahulu.');
+        return;
+      }
+      if (parsedFiles.length === 0) {
+        showError('Silakan paste daftar nama file pilihan klien terlebih dahulu.');
+        return;
+      }
+      if (els.actionMode.value === 'move') {
+        const ok = confirm('Anda memilih mode Cut (memindahkan file asli ke folder baru). Lanjutkan?');
+        if (!ok) return;
+      }
+
+      els.btnRun.disabled = true;
+      const oldText = els.btnRun.textContent;
+      els.btnRun.textContent = 'Sedang menyortir & menyalin file...';
+
+      try {
+        const res = await fetch('/api/sort', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source_dir: src,
+            output_base_dir: els.outputBaseDir.value.trim(),
+            target_folder_name: els.targetFolder.value.trim(),
+            match_mode: els.matchMode.value,
+            action_mode: els.actionMode.value,
+            include_subfolders: els.includeSubfolders.checked,
+            requested_files: parsedFiles,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'Gagal menyortir foto.');
+          return;
+        }
+
+        lastTargetPath = data.target_path || '';
+        els.resultPath.textContent = lastTargetPath;
+        els.resProcessed.textContent = (data.processed || []).length;
+        els.resSkipped.textContent = (data.skipped || []).length;
+        els.resMissing.textContent = (data.missing || []).length;
+
+        if (data.missing && data.missing.length > 0) {
+          els.resMissingBox.classList.remove('hidden');
+          els.resMissingList.textContent = data.missing.join(', ');
+        } else {
+          els.resMissingBox.classList.add('hidden');
+        }
+
+        if (data.failed && data.failed.length > 0) {
+          els.resFailedBox.classList.remove('hidden');
+          els.resFailedList.textContent = data.failed.join('\n');
+        } else {
+          els.resFailedBox.classList.add('hidden');
+        }
+
+        els.resultCard.classList.remove('hidden');
+        showToast(`Selesai! ${(data.processed || []).length} file masuk ke folder baru.`);
+        runPreview();
+      } catch (e) {
+        showError('Terjadi kesalahan saat memproses file.');
+      } finally {
+        els.btnRun.disabled = false;
+        els.btnRun.textContent = oldText;
+      }
+    });
+
+    els.btnOpenFolder.addEventListener('click', async () => {
+      if (!lastTargetPath) return;
+      await fetch('/api/open-folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: lastTargetPath }),
+      });
+    });
+
+    // Cleanly close backend when window is closed
+    window.addEventListener('beforeunload', () => {
+      navigator.sendBeacon('/api/close');
+    });
+  </script>
+</body>
+</html>

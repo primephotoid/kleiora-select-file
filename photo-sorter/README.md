@@ -1,0 +1,16 @@
+# Kleiora Select
+
+Aplikasi desktop 100% offline untuk menyortir foto pilihan klien dari pesan bot Telegram dan otomatis membuat folder baru di penyimpanan internal.
+
+## Cara Pakai
+1. Klik 2x ikon **Kleiora Select** di Desktop (atau `c:\web-form\photo-sorter\KleioraSelect.exe`).
+2. **Copy-paste** pesan dari bot Telegram (atau daftar nama file) ke kotak kiri atas.
+3. Klik **Pilih Folder...** untuk memilih Folder Sumber foto di penyimpanan internal Anda.
+4. *(Opsional)* Pilih Lokasi Penyimpanan folder baru & ubah nama folder tujuan, lalu pilih **RAW + JPG** / **RAW Only** dan **Copy** / **Cut**.
+5. Klik **Sortir & Buat Folder Baru**, lalu klik **Buka Folder di Explorer**.
+
+## Build Ulang (Opsional)
+```powershell
+cd c:\web-form\photo-sorter
+go build -ldflags="-H=windowsgui" -o KleioraSelect.exe .
+```
