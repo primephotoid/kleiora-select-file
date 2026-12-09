@@ -66,6 +66,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	albumStore := NewAlbumStore()
+	layoutStore := NewLayoutStore()
 
 	// Serve embedded offline MediaPipe assets at /vendor/
 	if sub, err := fs.Sub(vendorFS, "vendor"); err == nil {
@@ -366,6 +367,113 @@ func main() {
 			return
 		}
 		sendEv(map[string]interface{}{"type": "done", "percent": 100, "album_result": resp})
+	})
+
+	// ==================== ALBUM LAYOUT API ====================
+	mux.HandleFunc("/api/layout/load-folder", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			SourceDir         string `json:"source_dir"`
+			IncludeSubfolders bool   `json:"include_subfolders"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+		items, err := layoutStore.LoadFromFolder(body.SourceDir, body.IncludeSubfolders)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]interface{}{"photos": items})
+	})
+
+	mux.HandleFunc("/api/layout/import-album", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			IDs []string `json:"ids"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+		items := layoutStore.ImportFromAlbumStore(albumStore, body.IDs)
+		writeJSON(w, http.StatusOK, map[string]interface{}{"photos": items})
+	})
+
+	mux.HandleFunc("/api/layout/thumb", func(w http.ResponseWriter, r *http.Request) {
+		id := r.URL.Query().Get("id")
+		rec, ok := layoutStore.Get(id)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(rec.ThumbJPEG)
+	})
+
+	mux.HandleFunc("/api/layout/templates", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"templates": loadLayoutTemplates()})
+			return
+		}
+		if r.Method == http.MethodPost {
+			var body struct {
+				Templates []LayoutTemplate `json:"templates"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				writeError(w, http.StatusBadRequest, "invalid templates")
+				return
+			}
+			if err := saveLayoutTemplates(body.Templates); err != nil {
+				writeError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+			return
+		}
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+	})
+
+	mux.HandleFunc("/api/layout/export-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var req LayoutExportRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendEv := func(ev LayoutExportEvent) {
+			b, err := json.Marshal(ev)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		if _, err := layoutStore.ExportPagesWithProgress(r.Context(), req, sendEv); err != nil {
+			if r.Context().Err() == nil {
+				sendEv(LayoutExportEvent{Type: "error", Error: err.Error()})
+			}
+		}
 	})
 
 	srv = &http.Server{Handler: mux}

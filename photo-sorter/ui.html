@@ -145,6 +145,379 @@
       display: flex;
       align-items: center;
       gap: 2px;
+      position: relative;
+    }
+
+    .file-dropdown {
+      position: absolute;
+      top: 28px;
+      left: 0;
+      width: 268px;
+      background: var(--panel-left);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      z-index: 90;
+    }
+
+    .dd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .dd-item:hover:not(:disabled) {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .dd-item:hover:not(:disabled) .dd-kbd {
+      color: var(--accent-text);
+      opacity: 0.85;
+    }
+
+    .dd-item:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .dd-kbd {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: Consolas, monospace;
+    }
+
+    .dd-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+    }
+
+    /* Album Layout Module Styles */
+    .layout-dim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 68px;
+      gap: 6px;
+    }
+
+    .layout-mini-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .layout-select, .layout-num {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .layout-num { font-family: Consolas, monospace; }
+    .layout-select:focus, .layout-num:focus { border-color: var(--gold); }
+
+    .px-readout {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 5px 9px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tpl-btn {
+      aspect-ratio: 4 / 3;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+    }
+
+    .tpl-btn:hover, .tpl-btn.active { border-color: var(--gold); }
+    .tpl-cell { background: var(--muted); opacity: 0.35; border-radius: 1.5px; }
+    .tpl-btn.active .tpl-cell { background: var(--gold); opacity: 0.85; }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 115px;
+      overflow-y: auto;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .saved-item:hover { border-color: var(--gold); }
+
+    .saved-del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .saved-del:hover { color: var(--err); background: var(--err-bg); }
+
+    .swatches { display: flex; align-items: center; gap: 7px; }
+    .swatch {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--border); cursor: pointer;
+    }
+    .swatch.active { border-color: var(--gold); transform: scale(1.1); }
+
+    .canvas-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: auto;
+    }
+
+    .page-paper {
+      position: relative;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .free-slot {
+      position: absolute;
+      cursor: move;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(128, 128, 128, 0.9);
+      background: rgba(128, 128, 128, 0.12);
+      border: 1.5px dashed rgba(128, 128, 128, 0.45);
+      font-size: 11px;
+      font-family: Consolas, monospace;
+      overflow: hidden;
+    }
+
+    .free-slot.has-photo {
+      border-style: solid;
+      border-color: transparent;
+      background: #1a1a1a;
+    }
+
+    .free-slot.selected {
+      border-style: solid;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+      z-index: 4;
+    }
+
+    .free-slot.drag-over {
+      outline: 2px solid var(--gold);
+      outline-offset: -2px;
+    }
+
+    .free-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+    }
+
+    .slot-clear-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+    }
+
+    .free-slot.selected.has-photo .slot-clear-btn { display: flex; }
+
+    .resize-handle {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 13px;
+      height: 13px;
+      background: var(--gold);
+      cursor: nwse-resize;
+      border-top-left-radius: 3px;
+      display: none;
+      z-index: 6;
+    }
+
+    .free-slot.selected .resize-handle { display: block; }
+
+    .guide-fold {
+      position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 0; border-left: 1.5px dashed rgba(239, 68, 68, 0.72);
+      pointer-events: none; z-index: 8;
+    }
+
+    .guide-fold-label {
+      position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+      background: rgba(239, 68, 68, 0.85); color: #fff; font-size: 9px;
+      padding: 1px 5px; border-radius: 3px; pointer-events: none; z-index: 9;
+    }
+
+    .guide-safe {
+      position: absolute; inset: 12px;
+      border: 1px dashed rgba(59, 130, 246, 0.55);
+      pointer-events: none; z-index: 8;
+    }
+
+    .snap-line-v {
+      position: absolute; top: 0; bottom: 0; width: 1px;
+      background: #ec4899; pointer-events: none; z-index: 12;
+    }
+
+    .snap-line-h {
+      position: absolute; left: 0; right: 0; height: 1px;
+      background: #ec4899; pointer-events: none; z-index: 12;
+    }
+
+    .photo-tray {
+      height: 82px;
+      flex-shrink: 0;
+      background: var(--panel-left);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .tray-item {
+      position: relative;
+      height: 62px;
+      width: 78px;
+      flex-shrink: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      cursor: grab;
+      background: var(--input-bg);
+    }
+
+    .tray-item:hover { border-color: var(--gold); }
+    .tray-item img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .tray-used {
+      position: absolute; top: 3px; right: 3px;
+      width: 15px; height: 15px; border-radius: 50%;
+      background: var(--ok); color: #fff; font-size: 9px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .page-strip {
+      height: 70px;
+      flex-shrink: 0;
+      background: var(--topbar-bg);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .page-thumb {
+      position: relative;
+      height: 52px;
+      width: 88px;
+      flex-shrink: 0;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background: var(--panel-left);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--muted);
+      gap: 1px;
+    }
+
+    .page-thumb.active { border-color: var(--gold); color: var(--text); font-weight: 600; }
+    .page-thumb-add { border-style: dashed; background: transparent; }
+
+    .page-del-x {
+      position: absolute; top: 1px; right: 3px;
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; cursor: pointer; padding: 0 3px; border-radius: 3px;
+      display: none;
+    }
+
+    .page-thumb:hover .page-del-x { display: block; }
+    .page-del-x:hover { color: var(--err); background: var(--err-bg); }
+
+    .btn-danger-sm {
+      color: var(--err);
+      border-color: rgba(185, 28, 28, 0.35);
+      background: var(--err-bg);
+    }
+
+    .btn-danger-sm:hover:not(:disabled) {
+      background: var(--err);
+      color: #fff;
     }
 
     .icon-btn {
@@ -1214,6 +1587,18 @@
     <!-- Row 1: Classic Desktop Menu Bar -->
     <div class="menubar" id="topMenuBar">
       <div class="menubar-left">
+        <button id="btnFileMenu" type="button" class="menu-btn" data-i18n="menuFile">File</button>
+        <div id="fileDropdown" class="file-dropdown hidden">
+          <button type="button" class="dd-item" data-cmd="new-page"><span data-i18n="cmdNewPage">New Page</span><span class="dd-kbd">Ctrl+N</span></button>
+          <button type="button" class="dd-item" data-cmd="open-folder"><span data-i18n="cmdOpenFolder">Open Photo Folder...</span><span class="dd-kbd">Ctrl+O</span></button>
+          <div class="dd-sep"></div>
+          <button type="button" class="dd-item" data-cmd="save-tpl"><span data-i18n="cmdSaveTpl">Save Layout Template...</span><span class="dd-kbd">Ctrl+S</span></button>
+          <div class="dd-sep"></div>
+          <button type="button" class="dd-item" data-cmd="export-all"><span data-i18n="cmdExportAll">Export All Pages</span><span class="dd-kbd">Ctrl+E</span></button>
+          <button type="button" class="dd-item" data-cmd="export-one"><span data-i18n="cmdExportOne">Export Current Page</span><span class="dd-kbd">Ctrl+Shift+E</span></button>
+          <div class="dd-sep"></div>
+          <button type="button" class="dd-item" data-cmd="del-page"><span data-i18n="cmdDelPage">Delete Current Page</span><span class="dd-kbd">Ctrl+Backspace</span></button>
+        </div>
         <button type="button" class="menu-btn" data-guide="quickstart" data-i18n="menuGuide">Guide</button>
         <button type="button" class="menu-btn" data-guide="criteria" data-i18n="menuCriteria">Criteria</button>
         <button type="button" class="menu-btn" data-guide="about" data-i18n="menuAbout">About</button>
@@ -1226,10 +1611,11 @@
       </button>
     </div>
 
-    <!-- Row 2: Module Tabs (Client Select | Album Select) -->
+    <!-- Row 2: Module Tabs (Client Select | Album Select | Album Layout) -->
     <div class="mode-topbar" id="modeSwitcher">
       <button type="button" class="mode-tab active" data-mode="client">Client Select</button>
       <button type="button" class="mode-tab" data-mode="album">Album Select</button>
+      <button type="button" class="mode-tab" data-mode="layout">Album Layout</button>
     </div>
 
     <!-- Main Split Workspace -->
@@ -1420,6 +1806,110 @@
             </div>
           </div>
         </div>
+
+        <!-- ==================== ALBUM LAYOUT (LEFT) ==================== -->
+        <div id="layoutLeft" class="mode-panel hidden">
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="sizePreset">Page Size Preset</span></div>
+            <select id="layoutPreset" class="layout-select">
+              <option value="40x30" selected>40 × 30 cm — Double Page (20×30 Open)</option>
+              <option value="20x30">20 × 30 cm — Single Page</option>
+              <option value="40x20">40 × 20 cm — Square Double (20×20 Open)</option>
+              <option value="20x20">20 × 20 cm — Square</option>
+              <option value="60x30">60 × 30 cm — Large Double (30×30 Open)</option>
+              <option value="30x30">30 × 30 cm — Large Square</option>
+              <option value="21x29.7">A4 (21 × 29.7 cm)</option>
+              <option value="custom">Custom Size...</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="dimUnit">Dimensions &amp; Unit</span></div>
+            <div class="layout-dim-grid">
+              <div><span class="layout-mini-lbl" data-i18n="width">Width</span><input id="layoutW" class="layout-num" type="number" step="0.1" value="40" /></div>
+              <div><span class="layout-mini-lbl" data-i18n="height">Height</span><input id="layoutH" class="layout-num" type="number" step="0.1" value="30" /></div>
+              <div>
+                <span class="layout-mini-lbl" data-i18n="unit">Unit</span>
+                <select id="layoutUnit" class="layout-select">
+                  <option value="cm" selected>cm</option><option value="mm">mm</option>
+                  <option value="in">in</option><option value="px">px</option>
+                  <option value="pt">pt</option><option value="pc">pc</option>
+                </select>
+              </div>
+            </div>
+            <div class="two-col" style="margin-top:4px;">
+              <div><span class="layout-mini-lbl">DPI</span><input id="layoutDPI" class="layout-num" type="number" value="300" min="72" max="600" /></div>
+              <div>
+                <span class="layout-mini-lbl" data-i18n="orient">Orientation</span>
+                <div class="segmented" id="layoutOrientGroup">
+                  <button type="button" class="seg-btn active" data-orient="land">Landscape</button>
+                  <button type="button" class="seg-btn" data-orient="port">Portrait</button>
+                </div>
+              </div>
+            </div>
+            <div class="px-readout" id="layoutPxReadout"><span>4724 × 3543 px</span><span>300 DPI</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="pageTpl">Page Templates</span></div>
+            <div class="tpl-grid" id="layoutTplGrid">
+              <button type="button" class="tpl-btn" data-tpl="1" title="1 Photo" style="grid-template-columns:1fr;"><div class="tpl-cell"></div></button>
+              <button type="button" class="tpl-btn" data-tpl="2" title="2 Photos" style="grid-template-columns:1fr 1fr;"><div class="tpl-cell"></div><div class="tpl-cell"></div></button>
+              <button type="button" class="tpl-btn active" data-tpl="3" title="3 Photos" style="grid-template-columns:1.2fr 1fr; grid-template-rows:1fr 1fr;"><div class="tpl-cell" style="grid-row:1/3;"></div><div class="tpl-cell"></div><div class="tpl-cell"></div></button>
+              <button type="button" class="tpl-btn" data-tpl="4" title="4 Photos" style="grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;"><div class="tpl-cell"></div><div class="tpl-cell"></div><div class="tpl-cell"></div><div class="tpl-cell"></div></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head">
+              <span data-i18n="savedTpl">Saved Custom Templates</span>
+              <button id="btnLayoutSaveTpl" type="button" class="btn-sec" style="padding:2px 7px; font-size:10.5px;" data-i18n="saveTpl">+ Save Layout</button>
+            </div>
+            <div id="layoutSaveRow" class="hidden" style="display:flex; gap:5px;">
+              <input id="inpLayoutTplName" type="text" placeholder="Template name..." style="flex:1;" />
+              <button id="btnConfirmLayoutTpl" type="button" class="btn-primary" style="width:auto; padding:5px 10px; font-size:11.5px;">Save</button>
+            </div>
+            <div class="saved-list" id="layoutSavedList"></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="bgGuides">Background &amp; Guides</span></div>
+            <div class="swatches" id="layoutSwatches">
+              <div class="swatch active" data-bg="#ffffff" style="background:#ffffff;" title="White"></div>
+              <div class="swatch" data-bg="#f6f3ec" style="background:#f6f3ec;" title="Warm Ivory"></div>
+              <div class="swatch" data-bg="#141414" style="background:#141414;" title="Black"></div>
+              <div class="swatch" data-bg="#27272a" style="background:#27272a;" title="Charcoal"></div>
+            </div>
+            <div style="display:flex; gap:12px; margin-top:4px;">
+              <label class="check-row"><input id="layoutChkFold" type="checkbox" checked /><span data-i18n="fold">Center Fold</span></label>
+              <label class="check-row"><input id="layoutChkSafe" type="checkbox" checked /><span data-i18n="safe">Safe Margin</span></label>
+            </div>
+          </div>
+
+          <div id="layoutErrorBox" class="error-banner hidden"></div>
+
+          <div class="action-area">
+            <div id="layoutProgressBox" class="progress-box hidden">
+              <div class="progress-top">
+                <span class="progress-label">
+                  <span class="spinner" id="layoutProgressSpinner"></span>
+                  <span id="layoutProgressText">Rendering...</span>
+                </span>
+                <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                  <span class="progress-pct" id="layoutProgressPct">0%</span>
+                  <button id="btnLayoutCancel" type="button" class="btn-cancel hidden">Cancel</button>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="layoutProgressFill"></div>
+              </div>
+              <div class="progress-sub">
+                <span id="layoutProgressSub">0 / 0 pages</span>
+                <span></span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Draggable Divider -->
@@ -1477,6 +1967,7 @@
               <button type="button" class="filter-pill" data-filter="rejected"><span data-i18n="fltRejected">Rejected</span> (<span id="cntRejected">0</span>)</button>
             </div>
             <div class="toolbar-actions">
+              <button id="btnSendToLayout" type="button" class="btn-sec hidden" data-i18n="sendToLayout">Send to Layout</button>
               <button id="btnAlbumOpenFolder" type="button" class="btn-primary btn-primary-sm hidden" data-i18n="openFolder">Open Folder</button>
               <button id="btnAlbumReset" type="button" class="btn-sec" data-i18n="reset">Reset</button>
             </div>
@@ -1496,6 +1987,46 @@
             </div>
             <div class="album-grid hidden" id="albumGrid"></div>
           </div>
+        </div>
+
+        <!-- ==================== ALBUM LAYOUT (RIGHT) ==================== -->
+        <div id="layoutRight" class="right-view hidden">
+          <div class="right-toolbar">
+            <div class="toolbar-actions">
+              <strong id="layoutPageTitle" style="font-size:12.5px; margin-right:4px;">Page 1 of 2</strong>
+              <button id="btnLayoutMoveL" type="button" class="btn-sec" title="Move Page Left">◀</button>
+              <button id="btnLayoutMoveR" type="button" class="btn-sec" title="Move Page Right">▶</button>
+              <button id="btnLayoutDelPage" type="button" class="btn-sec btn-danger-sm" data-i18n="delPage">Delete Page</button>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btnLayoutAutoFill" type="button" class="btn-sec" data-i18n="autoFill">Auto-Fill</button>
+              <button id="btnLayoutAddSlot" type="button" class="btn-sec" data-i18n="addSlot">+ Add Slot</button>
+              <button id="btnLayoutDelSlot" type="button" class="btn-sec btn-danger-sm" disabled data-i18n="delSlot">Delete Slot</button>
+              <button id="btnLayoutOpenExport" type="button" class="btn-primary btn-primary-sm hidden" data-i18n="openFolder">Open Folder</button>
+            </div>
+          </div>
+
+          <div id="layoutResultStrip" class="result-strip hidden">
+            <div>
+              <div id="layoutResultTitle" class="result-strip-title">Export Completed</div>
+              <div id="layoutResultPath" class="result-strip-path"></div>
+            </div>
+          </div>
+
+          <div class="canvas-stage">
+            <div id="layoutPaper" class="page-paper" style="background:#ffffff;">
+              <div id="layoutGuideFold" class="guide-fold"></div>
+              <div id="layoutGuideFoldLbl" class="guide-fold-label">FOLD</div>
+              <div id="layoutGuideSafe" class="guide-safe"></div>
+            </div>
+          </div>
+
+          <div class="photo-tray" id="layoutPhotoTray">
+            <button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="height:52px; padding:0 14px;" data-i18n="loadPhotos">+ Load Photos...</button>
+            <span style="font-size:11.5px; color:var(--muted);" data-i18n="trayHint">Open a photo folder (Ctrl+O) or send approved photos from Album Select.</span>
+          </div>
+
+          <div class="page-strip" id="layoutPageStrip"></div>
         </div>
       </div>
     </div>
@@ -1554,6 +2085,7 @@
           <button type="button" class="guide-nav-btn active" data-sec="quickstart" data-i18n="gNavQuick">Quick Start</button>
           <button type="button" class="guide-nav-btn" data-sec="client">Client Select</button>
           <button type="button" class="guide-nav-btn" data-sec="album">Album Select</button>
+          <button type="button" class="guide-nav-btn" data-sec="layout">Album Layout</button>
         </div>
         <div class="guide-content" id="guideContent"></div>
       </div>
@@ -1616,7 +2148,15 @@
 
     const I18N = {
       en: {
-        menuGuide: 'Guide', menuCriteria: 'Criteria', menuAbout: 'About',
+        menuFile: 'File', menuGuide: 'Guide', menuCriteria: 'Criteria', menuAbout: 'About',
+        cmdNewPage: 'New Page', cmdOpenFolder: 'Open Photo Folder...', cmdSaveTpl: 'Save Layout Template...',
+        cmdExportAll: 'Export All Pages', cmdExportOne: 'Export Current Page', cmdDelPage: 'Delete Current Page',
+        sizePreset: 'Page Size Preset', dimUnit: 'Dimensions & Unit', width: 'Width', height: 'Height', unit: 'Unit',
+        orient: 'Orientation', pageTpl: 'Page Templates', savedTpl: 'Saved Custom Templates', saveTpl: '+ Save Layout',
+        bgGuides: 'Background & Guides', fold: 'Center Fold', safe: 'Safe Margin',
+        delPage: 'Delete Page', autoFill: 'Auto-Fill', addSlot: '+ Add Slot', delSlot: 'Delete Slot',
+        loadPhotos: '+ Load Photos...', trayHint: 'Open a photo folder (Ctrl+O) or send approved photos from Album Select.',
+        sendToLayout: 'Send to Layout',
         fileList: 'File List', clear: 'Clear', sourceFolder: 'Source Folder',
         sourceRawJpg: 'Source Folder (RAW / JPG)', destination: 'Destination',
         outputFolder: 'Output Folder', format: 'Format', action: 'Action', export: 'Export',
@@ -1641,7 +2181,15 @@
         emptyAlbumSub: 'Select a source folder (supports all camera RAW & JPG formats), toggle your quality criteria, and click Analyze Folder.',
       },
       id: {
-        menuGuide: 'Panduan', menuCriteria: 'Kriteria', menuAbout: 'Tentang',
+        menuFile: 'File', menuGuide: 'Panduan', menuCriteria: 'Kriteria', menuAbout: 'Tentang',
+        cmdNewPage: 'Halaman Baru', cmdOpenFolder: 'Buka Folder Foto...', cmdSaveTpl: 'Simpan Template Layout...',
+        cmdExportAll: 'Ekspor Semua Halaman', cmdExportOne: 'Ekspor Halaman Ini', cmdDelPage: 'Hapus Halaman Ini',
+        sizePreset: 'Preset Ukuran Halaman', dimUnit: 'Dimensi & Satuan', width: 'Lebar', height: 'Tinggi', unit: 'Satuan',
+        orient: 'Orientasi', pageTpl: 'Template Halaman', savedTpl: 'Template Custom Tersimpan', saveTpl: '+ Simpan Susunan',
+        bgGuides: 'Background & Garis Pandu', fold: 'Lipatan Tengah', safe: 'Batas Aman',
+        delPage: 'Hapus Halaman', autoFill: 'Isi Otomatis', addSlot: '+ Tambah Kotak', delSlot: 'Hapus Kotak',
+        loadPhotos: '+ Muat Foto...', trayHint: 'Buka folder foto (Ctrl+O) atau kirim foto lolos dari Album Select.',
+        sendToLayout: 'Kirim ke Layout',
         fileList: 'Daftar File', clear: 'Bersihkan', sourceFolder: 'Folder Sumber',
         sourceRawJpg: 'Folder Sumber (RAW / JPG)', destination: 'Folder Tujuan',
         outputFolder: 'Nama Folder', format: 'Format', action: 'Aksi', export: 'Ekspor',
@@ -1713,6 +2261,7 @@
       applyTheme(currentTheme, false);
       if (typeof updateRunButtonLabel === 'function') updateRunButtonLabel();
       if (typeof updateAlbumExportLabel === 'function') updateAlbumExportLabel();
+      if (typeof renderLayoutAll === 'function') renderLayoutAll();
       if (statusLeft.textContent === 'Ready' || statusLeft.textContent === 'Siap') {
         statusLeft.textContent = currentLang === 'id' ? 'Siap' : 'Ready';
       }
@@ -1779,21 +2328,28 @@
     let activeMode = 'client';
     const clientLeft = document.getElementById('clientLeft');
     const albumLeft = document.getElementById('albumLeft');
+    const layoutLeft = document.getElementById('layoutLeft');
     const clientRight = document.getElementById('clientRight');
     const albumRight = document.getElementById('albumRight');
+    const layoutRight = document.getElementById('layoutRight');
+
+    function switchMode(mode) {
+      if (mode === activeMode) return;
+      activeMode = mode;
+      document.querySelectorAll('#modeSwitcher .mode-tab').forEach((t) => {
+        t.classList.toggle('active', t.getAttribute('data-mode') === mode);
+      });
+      clientLeft.classList.toggle('hidden', mode !== 'client');
+      clientRight.classList.toggle('hidden', mode !== 'client');
+      albumLeft.classList.toggle('hidden', mode !== 'album');
+      albumRight.classList.toggle('hidden', mode !== 'album');
+      layoutLeft.classList.toggle('hidden', mode !== 'layout');
+      layoutRight.classList.toggle('hidden', mode !== 'layout');
+      if (mode === 'layout') renderLayoutAll();
+    }
 
     document.querySelectorAll('#modeSwitcher .mode-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const mode = tab.getAttribute('data-mode');
-        if (mode === activeMode) return;
-        activeMode = mode;
-        document.querySelectorAll('#modeSwitcher .mode-tab').forEach((t) => t.classList.remove('active'));
-        tab.classList.add('active');
-        clientLeft.classList.toggle('hidden', mode !== 'client');
-        clientRight.classList.toggle('hidden', mode !== 'client');
-        albumLeft.classList.toggle('hidden', mode !== 'album');
-        albumRight.classList.toggle('hidden', mode !== 'album');
-      });
+      tab.addEventListener('click', () => switchMode(tab.getAttribute('data-mode')));
     });
 
     // ==================== HELPERS ====================
@@ -2170,6 +2726,7 @@
       cntAll: document.getElementById('cntAll'),
       cntApproved: document.getElementById('cntApproved'),
       cntRejected: document.getElementById('cntRejected'),
+      btnSendToLayout: document.getElementById('btnSendToLayout'),
       btnOpenFolder: document.getElementById('btnAlbumOpenFolder'),
       btnReset: document.getElementById('btnAlbumReset'),
       resultStrip: document.getElementById('albumResultStrip'),
@@ -2603,6 +3160,7 @@
       aEls.cntAll.textContent = albumPhotos.length;
       aEls.cntApproved.textContent = approved;
       aEls.cntRejected.textContent = rejected;
+      if (aEls.btnSendToLayout) aEls.btnSendToLayout.classList.toggle('hidden', approved === 0);
       updateAlbumExportLabel();
     }
 
@@ -3050,6 +3608,16 @@
           <li>Export Modes: Approved exports only approved photos; Both creates separate <code>APPROVED</code> and <code>REJECTED</code> subfolders.</li>
         </ul>
       `,
+      layout: `
+        <h3>Album Layout</h3>
+        <p>Design print-ready album pages at 300 DPI with default or custom sizes, free-form magnetic snapping, and saved custom templates.</p>
+        <ul>
+          <li>Units &amp; Sizes: Supports <code>cm</code>, <code>mm</code>, <code>in</code>, <code>px</code>, <code>pt</code>, <code>pc</code> and custom DPI just like Photoshop.</li>
+          <li>Free-Form Editing: Drag any photo box to move it and drag the gold corner to resize. Pink smart guides snap edges cleanly to other boxes and the center fold.</li>
+          <li>Save Custom Templates: Click + Save Layout (or <code>Ctrl+S</code>) to permanently save your custom arrangement for future pages and clients.</li>
+          <li>Keyboard Shortcuts (File Menu): <code>Ctrl+N</code> New Page, <code>Ctrl+O</code> Open Photo Folder, <code>Ctrl+S</code> Save Template, <code>Ctrl+E</code> Export All Pages, <code>Ctrl+Shift+E</code> Export Current Page, <code>Delete</code> remove selected slot.</li>
+        </ul>
+      `,
       criteria: `
         <h3>Quality Criteria</h3>
         <p>All 12 checks run 100% locally on your computer with zero cloud uploads.</p>
@@ -3122,6 +3690,16 @@
           <li>Mode Ekspor: Lolos hanya menyalin foto yang lolos; Keduanya membuat dua subfolder terpisah <code>APPROVED</code> dan <code>REJECTED</code>.</li>
         </ul>
       `,
+      layout: `
+        <h3>Album Layout</h3>
+        <p>Susun halaman album siap cetak 300 DPI dengan ukuran default maupun custom, hentakan magnet (smart guides), dan simpan template custom.</p>
+        <ul>
+          <li>Satuan ala Photoshop: Mendukung <code>cm</code>, <code>mm</code>, <code>in</code>, <code>px</code>, <code>pt</code>, <code>pc</code> dan pengaturan DPI custom.</li>
+          <li>Susunan Bebas &amp; Magnet: Geser kotak foto ke mana saja dan tarik sudut emas untuk ubah ukuran. Garis magnet pink otomatis meratakan posisi sejajar dengan kotak lain dan lipatan tengah.</li>
+          <li>Simpan Template Custom: Klik + Simpan Susunan (atau <code>Ctrl+S</code>) agar susunan buatan Anda tersimpan permanen dan bisa dipakai ulang kapan saja.</li>
+          <li>Shortcut Keyboard (Menu File): <code>Ctrl+N</code> Halaman Baru, <code>Ctrl+O</code> Buka Folder Foto, <code>Ctrl+S</code> Simpan Template, <code>Ctrl+E</code> Ekspor Semua Halaman, <code>Ctrl+Shift+E</code> Ekspor Halaman Ini, <code>Delete</code> hapus kotak terpilih.</li>
+        </ul>
+      `,
       criteria: `
         <h3>Kriteria Kualitas</h3>
         <p>Seluruh 12 pengecekan berjalan 100% lokal di komputer Anda tanpa upload ke internet.</p>
@@ -3167,7 +3745,7 @@
         infoModal.classList.remove('hidden');
         return;
       }
-      const key = (sectionKey === 'client' || sectionKey === 'album') ? sectionKey : 'quickstart';
+      const key = (sectionKey === 'client' || sectionKey === 'album' || sectionKey === 'layout') ? sectionKey : 'quickstart';
       guideNav.querySelectorAll('.guide-nav-btn').forEach((b) => {
         b.classList.toggle('active', b.getAttribute('data-sec') === key);
       });
@@ -3189,6 +3767,707 @@
       if (e.key === 'Escape' && !guideModal.classList.contains('hidden')) guideModal.classList.add('hidden');
       if (e.key === 'Escape' && !infoModal.classList.contains('hidden')) infoModal.classList.add('hidden');
     });
+
+    // ==================== ALBUM LAYOUT LOGIC ====================
+    const lEls = {
+      preset: document.getElementById('layoutPreset'),
+      inpW: document.getElementById('layoutW'),
+      inpH: document.getElementById('layoutH'),
+      unit: document.getElementById('layoutUnit'),
+      inpDPI: document.getElementById('layoutDPI'),
+      orientGroup: document.getElementById('layoutOrientGroup'),
+      pxReadout: document.getElementById('layoutPxReadout'),
+      tplGrid: document.getElementById('layoutTplGrid'),
+      btnSaveTpl: document.getElementById('btnLayoutSaveTpl'),
+      saveRow: document.getElementById('layoutSaveRow'),
+      inpTplName: document.getElementById('inpLayoutTplName'),
+      btnConfirmTpl: document.getElementById('btnConfirmLayoutTpl'),
+      savedList: document.getElementById('layoutSavedList'),
+      swatches: document.getElementById('layoutSwatches'),
+      chkFold: document.getElementById('layoutChkFold'),
+      chkSafe: document.getElementById('layoutChkSafe'),
+      errorBox: document.getElementById('layoutErrorBox'),
+      progressBox: document.getElementById('layoutProgressBox'),
+      progressSpinner: document.getElementById('layoutProgressSpinner'),
+      progressText: document.getElementById('layoutProgressText'),
+      progressPct: document.getElementById('layoutProgressPct'),
+      progressFill: document.getElementById('layoutProgressFill'),
+      progressSub: document.getElementById('layoutProgressSub'),
+      btnCancel: document.getElementById('btnLayoutCancel'),
+      pageTitle: document.getElementById('layoutPageTitle'),
+      btnMoveL: document.getElementById('btnLayoutMoveL'),
+      btnMoveR: document.getElementById('btnLayoutMoveR'),
+      btnDelPage: document.getElementById('btnLayoutDelPage'),
+      btnAutoFill: document.getElementById('btnLayoutAutoFill'),
+      btnAddSlot: document.getElementById('btnLayoutAddSlot'),
+      btnDelSlot: document.getElementById('btnLayoutDelSlot'),
+      btnOpenExport: document.getElementById('btnLayoutOpenExport'),
+      resultStrip: document.getElementById('layoutResultStrip'),
+      resultTitle: document.getElementById('layoutResultTitle'),
+      resultPath: document.getElementById('layoutResultPath'),
+      paper: document.getElementById('layoutPaper'),
+      guideFold: document.getElementById('layoutGuideFold'),
+      guideFoldLbl: document.getElementById('layoutGuideFoldLbl'),
+      guideSafe: document.getElementById('layoutGuideSafe'),
+      photoTray: document.getElementById('layoutPhotoTray'),
+      pageStrip: document.getElementById('layoutPageStrip'),
+    };
+
+    const LAYOUT_PRESETS_CM = {
+      '40x30': [40, 30], '20x30': [20, 30], '40x20': [40, 20],
+      '20x20': [20, 20], '60x30': [60, 30], '30x30': [30, 30], '21x29.7': [21, 29.7],
+    };
+
+    const LAYOUT_BUILTIN_TPLS = {
+      '1': [{ x: 4, y: 5, w: 92, h: 90, photo_id: '' }],
+      '2': [{ x: 4, y: 6, w: 44, h: 88, photo_id: '' }, { x: 52, y: 6, w: 44, h: 88, photo_id: '' }],
+      '3': [{ x: 4, y: 6, w: 46, h: 88, photo_id: '' }, { x: 53, y: 6, w: 43, h: 42, photo_id: '' }, { x: 53, y: 52, w: 43, h: 42, photo_id: '' }],
+      '4': [{ x: 4, y: 6, w: 44, h: 42, photo_id: '' }, { x: 52, y: 6, w: 44, h: 42, photo_id: '' }, { x: 4, y: 52, w: 44, h: 42, photo_id: '' }, { x: 52, y: 52, w: 44, h: 42, photo_id: '' }],
+    };
+
+    let layoutWIn = 40 / 2.54;
+    let layoutHIn = 30 / 2.54;
+    let layoutDPI = 300;
+    let layoutUnit = 'cm';
+    let layoutBg = '#ffffff';
+    let layoutPages = [
+      { slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['3'])) },
+      { slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['2'])) },
+    ];
+    let layoutActivePage = 0;
+    let layoutSelectedSlot = -1;
+    let layoutPhotos = [];
+    let layoutSavedTpls = [];
+    let layoutExporting = false;
+    let layoutAbortCtrl = null;
+    let layoutLastExportPath = '';
+
+    function showLayoutError(msg) {
+      if (!msg) { lEls.errorBox.classList.add('hidden'); lEls.errorBox.textContent = ''; return; }
+      lEls.errorBox.textContent = msg;
+      lEls.errorBox.classList.remove('hidden');
+    }
+
+    function lFromIn(v, u) {
+      if (u === 'cm') return +(v * 2.54).toFixed(2);
+      if (u === 'mm') return +(v * 25.4).toFixed(1);
+      if (u === 'in') return +v.toFixed(2);
+      if (u === 'px') return Math.round(v * layoutDPI);
+      if (u === 'pt') return +(v * 72).toFixed(1);
+      if (u === 'pc') return +(v * 6).toFixed(2);
+      return v;
+    }
+
+    function lToIn(v, u) {
+      if (u === 'cm') return v / 2.54;
+      if (u === 'mm') return v / 25.4;
+      if (u === 'in') return v;
+      if (u === 'px') return v / layoutDPI;
+      if (u === 'pt') return v / 72;
+      if (u === 'pc') return v / 6;
+      return v;
+    }
+
+    function syncLayoutDimInputs() {
+      lEls.inpW.value = lFromIn(layoutWIn, layoutUnit);
+      lEls.inpH.value = lFromIn(layoutHIn, layoutUnit);
+      renderLayoutCanvas();
+    }
+
+    function getUsedLayoutPhotoIDs() {
+      const set = new Set();
+      for (const p of layoutPages) {
+        for (const s of p.slots) {
+          if (s.photo_id) set.add(s.photo_id);
+        }
+      }
+      return set;
+    }
+
+    function renderLayoutPhotoTray() {
+      const btnText = currentLang === 'id' ? '+ Muat Foto...' : '+ Load Photos...';
+      if (layoutPhotos.length === 0) {
+        const hint = currentLang === 'id'
+          ? 'Buka folder foto (Ctrl+O) atau kirim foto lolos dari Album Select.'
+          : 'Open a photo folder (Ctrl+O) or send approved photos from Album Select.';
+        lEls.photoTray.innerHTML = `<button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="height:52px; padding:0 14px;">${btnText}</button><span style="font-size:11.5px; color:var(--muted);">${hint}</span>`;
+        return;
+      }
+      const used = getUsedLayoutPhotoIDs();
+      lEls.photoTray.innerHTML = `<button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="height:62px; padding:0 10px; font-size:11px; flex-shrink:0;">${btnText}</button>` +
+        layoutPhotos.map((p) => `
+          <div class="tray-item" draggable="true" data-tray-id="${escapeHtml(p.id)}" title="${escapeHtml(p.name)}">
+            <img src="/api/layout/thumb?id=${encodeURIComponent(p.id)}" loading="lazy" alt="${escapeHtml(p.name)}" />
+            ${used.has(p.id) ? '<span class="tray-used">✓</span>' : ''}
+          </div>
+        `).join('');
+    }
+
+    function renderLayoutSavedTpls() {
+      if (layoutSavedTpls.length === 0) {
+        lEls.savedList.innerHTML = `<div style="font-size:11px; color:var(--muted);">${currentLang === 'id' ? 'Belum ada template tersimpan.' : 'No saved templates yet.'}</div>`;
+        return;
+      }
+      lEls.savedList.innerHTML = layoutSavedTpls.map((t, idx) => `
+        <div class="saved-item" data-load-tpl="${idx}">
+          <span>${escapeHtml(t.name)} <span style="color:var(--muted);">(${t.slots.length})</span></span>
+          <button type="button" class="saved-del" data-del-tpl="${idx}" title="Delete">×</button>
+        </div>
+      `).join('');
+    }
+
+    function renderLayoutPageStrip() {
+      const pWord = currentLang === 'id' ? 'Halaman' : 'Page';
+      const sWord = currentLang === 'id' ? 'kotak' : 'slots';
+      const addLbl = currentLang === 'id' ? '+ Halaman' : '+ Add Page';
+      lEls.pageStrip.innerHTML = layoutPages.map((p, idx) => `
+        <div class="page-thumb ${idx === layoutActivePage ? 'active' : ''}" data-lpg="${idx}">
+          ${layoutPages.length > 1 ? `<button type="button" class="page-del-x" data-del-lpg="${idx}" title="Delete">×</button>` : ''}
+          <span>${pWord} ${idx + 1}</span>
+          <span style="font-size:9.5px;">${p.slots.length} ${sWord}</span>
+        </div>
+      `).join('') + `<div class="page-thumb page-thumb-add" id="btnLayoutAddPage">${addLbl}</div>`;
+    }
+
+    function renderLayoutCanvas() {
+      const pxW = Math.max(100, Math.round(layoutWIn * layoutDPI));
+      const pxH = Math.max(100, Math.round(layoutHIn * layoutDPI));
+      lEls.pxReadout.innerHTML = `<span>${pxW} × ${pxH} px</span><span>${layoutDPI} DPI</span>`;
+
+      const pWord = currentLang === 'id' ? 'Halaman' : 'Page';
+      const ofWord = currentLang === 'id' ? 'dari' : 'of';
+      lEls.pageTitle.textContent = `${pWord} ${layoutActivePage + 1} ${ofWord} ${layoutPages.length}`;
+      lEls.btnDelPage.disabled = layoutPages.length <= 1;
+      lEls.btnMoveL.disabled = layoutActivePage === 0;
+      lEls.btnMoveR.disabled = layoutActivePage === layoutPages.length - 1;
+      lEls.btnDelSlot.disabled = layoutSelectedSlot < 0;
+
+      const stage = lEls.paper.parentElement;
+      const maxW = Math.max(280, (stage ? stage.clientWidth - 48 : 540));
+      const maxH = Math.max(200, (stage ? stage.clientHeight - 36 : 360));
+      const aspect = layoutWIn / Math.max(0.1, layoutHIn);
+      let cw = maxW, ch = maxW / aspect;
+      if (ch > maxH) { ch = maxH; cw = maxH * aspect; }
+
+      lEls.paper.style.width = Math.round(cw) + 'px';
+      lEls.paper.style.height = Math.round(ch) + 'px';
+      lEls.paper.style.background = layoutBg;
+
+      lEls.paper.querySelectorAll('.free-slot, .snap-line-v, .snap-line-h').forEach((el) => el.remove());
+      const curSlots = layoutPages[layoutActivePage].slots;
+
+      const drawSnapLines = (vxList, hyList) => {
+        lEls.paper.querySelectorAll('.snap-line-v, .snap-line-h').forEach((el) => el.remove());
+        vxList.forEach((x) => {
+          const l = document.createElement('div'); l.className = 'snap-line-v'; l.style.left = x + '%'; lEls.paper.appendChild(l);
+        });
+        hyList.forEach((y) => {
+          const l = document.createElement('div'); l.className = 'snap-line-h'; l.style.top = y + '%'; lEls.paper.appendChild(l);
+        });
+      };
+
+      const getSnapTargets = (ignoreIdx) => {
+        const xs = [4, 50, 96], ys = [6, 50, 94];
+        curSlots.forEach((o, idx) => {
+          if (idx === ignoreIdx) return;
+          xs.push(o.x, o.x + o.w, o.x + o.w / 2);
+          ys.push(o.y, o.y + o.h, o.y + o.h / 2);
+        });
+        return { xs, ys };
+      };
+
+      const SNAP_TOL = 1.6;
+
+      curSlots.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'free-slot' + (s.photo_id ? ' has-photo' : '') + (i === layoutSelectedSlot ? ' selected' : '');
+        div.style.left = s.x + '%';
+        div.style.top = s.y + '%';
+        div.style.width = s.w + '%';
+        div.style.height = s.h + '%';
+
+        if (s.photo_id) {
+          div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" /><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
+        } else {
+          div.innerHTML = `<span>${currentLang === 'id' ? 'Kotak' : 'Slot'} ${i + 1}</span><span style="font-size:9.5px; opacity:0.65;">${currentLang === 'id' ? 'Tarik foto ke sini' : 'Drop photo here'}</span><div class="resize-handle"></div>`;
+        }
+
+        // Drag & drop photo from tray onto slot
+        div.addEventListener('dragover', (e) => { e.preventDefault(); div.classList.add('drag-over'); });
+        div.addEventListener('dragleave', () => div.classList.remove('drag-over'));
+        div.addEventListener('drop', (e) => {
+          e.preventDefault();
+          div.classList.remove('drag-over');
+          const pid = e.dataTransfer.getData('text/plain');
+          if (pid) {
+            curSlots[i].photo_id = pid;
+            layoutSelectedSlot = i;
+            renderLayoutAll();
+          }
+        });
+
+        div.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          if (e.target.classList.contains('slot-clear-btn')) {
+            curSlots[i].photo_id = '';
+            renderLayoutAll();
+            return;
+          }
+          layoutSelectedSlot = i;
+          const isResize = e.target.classList.contains('resize-handle');
+          renderLayoutCanvas();
+
+          const rect = lEls.paper.getBoundingClientRect();
+          const startX = e.clientX, startY = e.clientY;
+          const orig = { ...curSlots[i] };
+          const targets = getSnapTargets(i);
+
+          const onMove = (ev) => {
+            const dxPct = ((ev.clientX - startX) / rect.width) * 100;
+            const dyPct = ((ev.clientY - startY) / rect.height) * 100;
+            const activeVX = [], activeHY = [];
+            if (isResize) {
+              let nextW = Math.max(10, Math.min(100 - orig.x, orig.w + dxPct));
+              let nextH = Math.max(10, Math.min(100 - orig.y, orig.h + dyPct));
+              for (const tx of targets.xs) {
+                if (Math.abs((orig.x + nextW) - tx) <= SNAP_TOL) { nextW = Math.max(10, tx - orig.x); activeVX.push(tx); break; }
+              }
+              for (const ty of targets.ys) {
+                if (Math.abs((orig.y + nextH) - ty) <= SNAP_TOL) { nextH = Math.max(10, ty - orig.y); activeHY.push(ty); break; }
+              }
+              curSlots[i].w = nextW; curSlots[i].h = nextH;
+            } else {
+              let nextX = Math.max(0, Math.min(100 - orig.w, orig.x + dxPct));
+              let nextY = Math.max(0, Math.min(100 - orig.h, orig.y + dyPct));
+              for (const tx of targets.xs) {
+                if (Math.abs(nextX - tx) <= SNAP_TOL) { nextX = tx; activeVX.push(tx); break; }
+                if (Math.abs((nextX + orig.w) - tx) <= SNAP_TOL) { nextX = tx - orig.w; activeVX.push(tx); break; }
+                if (Math.abs((nextX + orig.w / 2) - tx) <= SNAP_TOL) { nextX = tx - orig.w / 2; activeVX.push(tx); break; }
+              }
+              for (const ty of targets.ys) {
+                if (Math.abs(nextY - ty) <= SNAP_TOL) { nextY = ty; activeHY.push(ty); break; }
+                if (Math.abs((nextY + orig.h) - ty) <= SNAP_TOL) { nextY = ty - orig.h; activeHY.push(ty); break; }
+                if (Math.abs((nextY + orig.h / 2) - ty) <= SNAP_TOL) { nextY = ty - orig.h / 2; activeHY.push(ty); break; }
+              }
+              curSlots[i].x = Math.max(0, Math.min(100 - orig.w, nextX));
+              curSlots[i].y = Math.max(0, Math.min(100 - orig.h, nextY));
+            }
+            renderLayoutCanvas();
+            drawSnapLines(activeVX, activeHY);
+          };
+          const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+            drawSnapLines([], []);
+          };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        });
+
+        lEls.paper.appendChild(div);
+      });
+
+      lEls.guideFold.classList.toggle('hidden', !lEls.chkFold.checked);
+      lEls.guideFoldLbl.classList.toggle('hidden', !lEls.chkFold.checked);
+      lEls.guideSafe.classList.toggle('hidden', !lEls.chkSafe.checked);
+    }
+
+    function renderLayoutAll() {
+      renderLayoutSavedTpls();
+      renderLayoutPhotoTray();
+      renderLayoutPageStrip();
+      renderLayoutCanvas();
+    }
+
+    async function persistLayoutTemplates() {
+      await fetch('/api/layout/templates', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templates: layoutSavedTpls }),
+      }).catch(() => {});
+    }
+
+    async function openLayoutPhotoFolder() {
+      showLayoutError('');
+      const dir = await browseFolder('', currentLang === 'id' ? 'Pilih Folder Foto untuk Layout Album' : 'Select Photo Folder for Album Layout');
+      if (!dir) return;
+      statusLeft.textContent = currentLang === 'id' ? 'Memuat foto ke Album Layout...' : 'Loading photos into Album Layout...';
+      try {
+        const res = await fetch('/api/layout/load-folder', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source_dir: dir, include_subfolders: true }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load folder');
+        layoutPhotos = data.photos || [];
+        renderLayoutPhotoTray();
+        statusLeft.textContent = `${layoutPhotos.length} photos loaded`;
+      } catch (e) {
+        showLayoutError(e.message || 'Failed to load photos.');
+      }
+    }
+
+    async function exportLayoutPages(onlyCurrentPage) {
+      showLayoutError('');
+      if (layoutExporting) return;
+      const pagesToExport = onlyCurrentPage ? [layoutPages[layoutActivePage]] : layoutPages;
+      const outDir = await browseFolder('', currentLang === 'id' ? 'Pilih Folder Tujuan Ekspor Halaman' : 'Select Export Destination Folder');
+      if (!outDir) return;
+
+      layoutExporting = true;
+      layoutAbortCtrl = new AbortController();
+      lEls.resultStrip.classList.add('hidden');
+      lEls.btnOpenExport.classList.add('hidden');
+      lEls.progressBox.classList.remove('hidden');
+      lEls.progressSpinner.classList.remove('hidden');
+      lEls.btnCancel.classList.remove('hidden');
+      lEls.progressFill.style.width = '0%';
+      lEls.progressPct.textContent = '0%';
+      lEls.progressText.textContent = 'Rendering...';
+      lEls.progressSub.textContent = `0 / ${pagesToExport.length} pages`;
+      statusLeft.textContent = currentLang === 'id' ? 'Mengekspor halaman album...' : 'Exporting album pages...';
+
+      const pxW = Math.max(100, Math.round(layoutWIn * layoutDPI));
+      const pxH = Math.max(100, Math.round(layoutHIn * layoutDPI));
+
+      try {
+        const res = await fetch('/api/layout/export-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: layoutAbortCtrl.signal,
+          body: JSON.stringify({
+            output_dir: outDir,
+            folder_name: 'ALBUM - Print Ready',
+            width_px: pxW,
+            height_px: pxH,
+            dpi: layoutDPI,
+            bg_color: layoutBg,
+            pages: pagesToExport,
+          }),
+        });
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'Export failed.'); }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n'); buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === 'error') throw new Error(ev.error || 'Export error.');
+            if (ev.type === 'page') {
+              lEls.progressFill.style.width = ev.percent + '%';
+              lEls.progressPct.textContent = ev.percent + '%';
+              lEls.progressText.textContent = `Rendering ${ev.file_name}`;
+              lEls.progressSub.textContent = `${ev.index} / ${ev.total} pages`;
+            }
+            if (ev.type === 'done') {
+              lEls.progressFill.style.width = '100%';
+              lEls.progressPct.textContent = '100%';
+              lEls.progressSpinner.classList.add('hidden');
+              lEls.progressText.textContent = currentLang === 'id' ? 'Ekspor selesai' : 'Export completed';
+              layoutLastExportPath = ev.target_path || '';
+              lEls.resultTitle.textContent = `${ev.total} ${currentLang === 'id' ? 'halaman berhasil diekspor' : 'pages exported'} (${pxW}×${pxH} px · ${layoutDPI} DPI)`;
+              lEls.resultPath.textContent = layoutLastExportPath;
+              lEls.resultStrip.classList.remove('hidden');
+              if (layoutLastExportPath) lEls.btnOpenExport.classList.remove('hidden');
+              statusLeft.textContent = `Done · ${layoutLastExportPath}`;
+            }
+          }
+        }
+      } catch (e) {
+        lEls.progressSpinner.classList.add('hidden');
+        if (e && e.name === 'AbortError') {
+          lEls.progressText.textContent = 'Cancelled';
+          statusLeft.textContent = 'Export cancelled';
+        } else {
+          showLayoutError(e.message || 'Export failed.');
+          lEls.progressText.textContent = 'Stopped';
+        }
+      } finally {
+        layoutExporting = false;
+        layoutAbortCtrl = null;
+        lEls.btnCancel.classList.add('hidden');
+      }
+    }
+
+    // Layout Controls Wiring
+    lEls.paper.addEventListener('mousedown', () => { layoutSelectedSlot = -1; renderLayoutCanvas(); });
+    lEls.btnCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
+    lEls.btnOpenExport.addEventListener('click', () => openExplorer(layoutLastExportPath));
+
+    lEls.preset.addEventListener('change', () => {
+      const p = LAYOUT_PRESETS_CM[lEls.preset.value];
+      if (p) { layoutWIn = p[0] / 2.54; layoutHIn = p[1] / 2.54; syncLayoutDimInputs(); }
+    });
+    lEls.unit.addEventListener('change', () => { layoutUnit = lEls.unit.value; syncLayoutDimInputs(); });
+    lEls.inpW.addEventListener('input', () => { const v = parseFloat(lEls.inpW.value); if (v > 0) { layoutWIn = lToIn(v, layoutUnit); lEls.preset.value = 'custom'; renderLayoutCanvas(); } });
+    lEls.inpH.addEventListener('input', () => { const v = parseFloat(lEls.inpH.value); if (v > 0) { layoutHIn = lToIn(v, layoutUnit); lEls.preset.value = 'custom'; renderLayoutCanvas(); } });
+    lEls.inpDPI.addEventListener('input', () => { const v = parseInt(lEls.inpDPI.value, 10); if (v >= 72 && v <= 1200) { layoutDPI = v; if (layoutUnit === 'px') syncLayoutDimInputs(); else renderLayoutCanvas(); } });
+
+    lEls.orientGroup.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lEls.orientGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const o = btn.getAttribute('data-orient');
+        if ((o === 'land' && layoutHIn > layoutWIn) || (o === 'port' && layoutWIn > layoutHIn)) {
+          [layoutWIn, layoutHIn] = [layoutHIn, layoutWIn];
+          syncLayoutDimInputs();
+        }
+      });
+    });
+
+    lEls.tplGrid.querySelectorAll('.tpl-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lEls.tplGrid.querySelectorAll('.tpl-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const key = btn.getAttribute('data-tpl');
+        const oldIDs = layoutPages[layoutActivePage].slots.map((s) => s.photo_id).filter(Boolean);
+        const fresh = JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS[key]));
+        fresh.forEach((s, idx) => { if (oldIDs[idx]) s.photo_id = oldIDs[idx]; });
+        layoutPages[layoutActivePage].slots = fresh;
+        layoutSelectedSlot = -1;
+        renderLayoutAll();
+      });
+    });
+
+    lEls.swatches.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        lEls.swatches.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        layoutBg = sw.getAttribute('data-bg');
+        renderLayoutCanvas();
+      });
+    });
+    lEls.chkFold.addEventListener('change', renderLayoutCanvas);
+    lEls.chkSafe.addEventListener('change', renderLayoutCanvas);
+
+    // Save & Load Custom Templates
+    lEls.btnSaveTpl.addEventListener('click', () => {
+      lEls.saveRow.classList.toggle('hidden');
+      if (!lEls.saveRow.classList.contains('hidden')) {
+        lEls.inpTplName.value = `Custom ${layoutSavedTpls.length + 1}`;
+        lEls.inpTplName.focus();
+        lEls.inpTplName.select();
+      }
+    });
+    function commitSaveLayoutTpl() {
+      const name = lEls.inpTplName.value.trim();
+      if (!name) return;
+      const cleanSlots = layoutPages[layoutActivePage].slots.map(({ x, y, w, h }) => ({ x, y, w, h, photo_id: '' }));
+      layoutSavedTpls.push({ name, slots: cleanSlots });
+      lEls.saveRow.classList.add('hidden');
+      renderLayoutSavedTpls();
+      persistLayoutTemplates();
+    }
+    lEls.btnConfirmTpl.addEventListener('click', commitSaveLayoutTpl);
+    lEls.inpTplName.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') commitSaveLayoutTpl();
+      if (e.key === 'Escape') lEls.saveRow.classList.add('hidden');
+    });
+    lEls.savedList.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del-tpl]');
+      if (del) {
+        e.stopPropagation();
+        layoutSavedTpls.splice(parseInt(del.getAttribute('data-del-tpl'), 10), 1);
+        renderLayoutSavedTpls();
+        persistLayoutTemplates();
+        return;
+      }
+      const item = e.target.closest('[data-load-tpl]');
+      if (item) {
+        const tpl = layoutSavedTpls[parseInt(item.getAttribute('data-load-tpl'), 10)];
+        if (tpl) {
+          const oldIDs = layoutPages[layoutActivePage].slots.map((s) => s.photo_id).filter(Boolean);
+          const fresh = JSON.parse(JSON.stringify(tpl.slots));
+          fresh.forEach((s, idx) => { s.photo_id = oldIDs[idx] || ''; });
+          layoutPages[layoutActivePage].slots = fresh;
+          layoutSelectedSlot = -1;
+          renderLayoutAll();
+        }
+      }
+    });
+
+    // Photo Tray Drag & Click-to-Assign
+    lEls.photoTray.addEventListener('click', (e) => {
+      if (e.target.closest('#btnLayoutLoadPhotos')) { openLayoutPhotoFolder(); return; }
+      const item = e.target.closest('[data-tray-id]');
+      if (item) {
+        const pid = item.getAttribute('data-tray-id');
+        const curSlots = layoutPages[layoutActivePage].slots;
+        if (layoutSelectedSlot >= 0 && curSlots[layoutSelectedSlot]) {
+          curSlots[layoutSelectedSlot].photo_id = pid;
+        } else {
+          const emptyIdx = curSlots.findIndex((s) => !s.photo_id);
+          if (emptyIdx >= 0) curSlots[emptyIdx].photo_id = pid;
+        }
+        renderLayoutAll();
+      }
+    });
+    lEls.photoTray.addEventListener('dragstart', (e) => {
+      const item = e.target.closest('[data-tray-id]');
+      if (item) e.dataTransfer.setData('text/plain', item.getAttribute('data-tray-id'));
+    });
+
+    // Page Strip & Toolbar Actions
+    lEls.pageStrip.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del-lpg]');
+      if (del) {
+        e.stopPropagation();
+        const idx = parseInt(del.getAttribute('data-del-lpg'), 10);
+        if (layoutPages.length > 1) {
+          layoutPages.splice(idx, 1);
+          layoutActivePage = Math.min(layoutActivePage, layoutPages.length - 1);
+          layoutSelectedSlot = -1;
+          renderLayoutAll();
+        }
+        return;
+      }
+      if (e.target.closest('#btnLayoutAddPage')) {
+        layoutPages.push({ slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['2'])) });
+        layoutActivePage = layoutPages.length - 1;
+        layoutSelectedSlot = -1;
+        renderLayoutAll();
+        return;
+      }
+      const pg = e.target.closest('[data-lpg]');
+      if (pg) {
+        layoutActivePage = parseInt(pg.getAttribute('data-lpg'), 10);
+        layoutSelectedSlot = -1;
+        renderLayoutAll();
+      }
+    });
+
+    lEls.btnDelPage.addEventListener('click', () => {
+      if (layoutPages.length <= 1) return;
+      layoutPages.splice(layoutActivePage, 1);
+      layoutActivePage = Math.min(layoutActivePage, layoutPages.length - 1);
+      layoutSelectedSlot = -1;
+      renderLayoutAll();
+    });
+    lEls.btnMoveL.addEventListener('click', () => {
+      if (layoutActivePage <= 0) return;
+      [layoutPages[layoutActivePage - 1], layoutPages[layoutActivePage]] = [layoutPages[layoutActivePage], layoutPages[layoutActivePage - 1]];
+      layoutActivePage--;
+      renderLayoutAll();
+    });
+    lEls.btnMoveR.addEventListener('click', () => {
+      if (layoutActivePage >= layoutPages.length - 1) return;
+      [layoutPages[layoutActivePage + 1], layoutPages[layoutActivePage]] = [layoutPages[layoutActivePage], layoutPages[layoutActivePage + 1]];
+      layoutActivePage++;
+      renderLayoutAll();
+    });
+    lEls.btnAddSlot.addEventListener('click', () => {
+      layoutPages[layoutActivePage].slots.push({ x: 30, y: 24, w: 38, h: 50, photo_id: '' });
+      layoutSelectedSlot = layoutPages[layoutActivePage].slots.length - 1;
+      renderLayoutAll();
+    });
+    lEls.btnDelSlot.addEventListener('click', () => {
+      if (layoutSelectedSlot < 0) return;
+      layoutPages[layoutActivePage].slots.splice(layoutSelectedSlot, 1);
+      layoutSelectedSlot = -1;
+      renderLayoutAll();
+    });
+    lEls.btnAutoFill.addEventListener('click', () => {
+      if (layoutPhotos.length === 0) { openLayoutPhotoFolder(); return; }
+      const used = getUsedLayoutPhotoIDs();
+      const unused = layoutPhotos.filter((p) => !used.has(p.id));
+      let ptr = 0;
+      for (const page of layoutPages) {
+        for (const slot of page.slots) {
+          if (!slot.photo_id && ptr < unused.length) {
+            slot.photo_id = unused[ptr++].id;
+          }
+        }
+      }
+      renderLayoutAll();
+    });
+
+    // Send Approved from Album Select -> Album Layout
+    if (aEls.btnSendToLayout) {
+      aEls.btnSendToLayout.addEventListener('click', async () => {
+        const ids = albumPhotos.filter((p) => p.finalApproved).map((p) => p.id);
+        if (ids.length === 0) return;
+        try {
+          const res = await fetch('/api/layout/import-album', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids }),
+          });
+          const data = await res.json();
+          if (res.ok && data.photos) {
+            layoutPhotos = data.photos;
+            switchMode('layout');
+            renderLayoutAll();
+            statusLeft.textContent = `${layoutPhotos.length} approved photos loaded into Album Layout`;
+          }
+        } catch {}
+      });
+    }
+
+    // ==================== FILE DROPDOWN MENU & KEYBOARD SHORTCUTS ====================
+    const btnFileMenu = document.getElementById('btnFileMenu');
+    const fileDropdown = document.getElementById('fileDropdown');
+
+    function closeFileMenu() {
+      fileDropdown.classList.add('hidden');
+    }
+
+    function runFileCommand(cmd) {
+      closeFileMenu();
+      if (activeMode !== 'layout') switchMode('layout');
+      if (cmd === 'new-page') {
+        layoutPages.push({ slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['2'])) });
+        layoutActivePage = layoutPages.length - 1;
+        layoutSelectedSlot = -1;
+        renderLayoutAll();
+      } else if (cmd === 'open-folder') {
+        openLayoutPhotoFolder();
+      } else if (cmd === 'save-tpl') {
+        lEls.saveRow.classList.remove('hidden');
+        lEls.inpTplName.value = `Custom ${layoutSavedTpls.length + 1}`;
+        lEls.inpTplName.focus();
+        lEls.inpTplName.select();
+      } else if (cmd === 'export-all') {
+        exportLayoutPages(false);
+      } else if (cmd === 'export-one') {
+        exportLayoutPages(true);
+      } else if (cmd === 'del-page') {
+        lEls.btnDelPage.click();
+      }
+    }
+
+    btnFileMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileDropdown.classList.toggle('hidden');
+    });
+    fileDropdown.addEventListener('click', (e) => {
+      const item = e.target.closest('[data-cmd]');
+      if (item) runFileCommand(item.getAttribute('data-cmd'));
+    });
+    window.addEventListener('click', closeFileMenu);
+
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'n') { e.preventDefault(); runFileCommand('new-page'); }
+      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); runFileCommand('open-folder'); }
+      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); runFileCommand('save-tpl'); }
+      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); runFileCommand('export-all'); }
+      else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); runFileCommand('export-one'); }
+      else if (e.ctrlKey && e.key === 'Backspace' && activeMode === 'layout') { e.preventDefault(); runFileCommand('del-page'); }
+      else if (e.key === 'Delete' && activeMode === 'layout' && layoutSelectedSlot >= 0) { e.preventDefault(); lEls.btnDelSlot.click(); }
+      else if (e.key === 'Escape') { closeFileMenu(); }
+    });
+
+    window.addEventListener('resize', () => { if (activeMode === 'layout') renderLayoutCanvas(); });
+
+    // Load persisted custom templates
+    fetch('/api/layout/templates')
+      .then((r) => r.json())
+      .then((d) => { if (d.templates) { layoutSavedTpls = d.templates; renderLayoutSavedTpls(); } })
+      .catch(() => {});
 
     // Load persisted settings from %APPDATA%\KleioraFlow\settings.json
     fetch('/api/settings')
