@@ -1590,7 +1590,7 @@
         <button id="btnFileMenu" type="button" class="menu-btn" data-i18n="menuFile">File</button>
         <div id="fileDropdown" class="file-dropdown hidden">
           <button type="button" class="dd-item" data-cmd="new-page"><span data-i18n="cmdNewPage">New Page</span><span class="dd-kbd">Ctrl+N</span></button>
-          <button type="button" class="dd-item" data-cmd="open-folder"><span data-i18n="cmdOpenFolder">Open Photo Folder...</span><span class="dd-kbd">Ctrl+O</span></button>
+          <button type="button" class="dd-item" data-cmd="open-folder"><span data-i18n="cmdOpenFolder">Add Photos...</span><span class="dd-kbd">Ctrl+O</span></button>
           <div class="dd-sep"></div>
           <button type="button" class="dd-item" data-cmd="save-tpl"><span data-i18n="cmdSaveTpl">Save Layout Template...</span><span class="dd-kbd">Ctrl+S</span></button>
           <div class="dd-sep"></div>
@@ -2022,8 +2022,8 @@
           </div>
 
           <div class="photo-tray" id="layoutPhotoTray">
-            <button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="height:52px; padding:0 14px;" data-i18n="loadPhotos">+ Load Photos...</button>
-            <span style="font-size:11.5px; color:var(--muted);" data-i18n="trayHint">Open a photo folder (Ctrl+O) or send approved photos from Album Select.</span>
+            <button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="height:52px; padding:0 14px;" data-i18n="loadPhotos">+ Add Photos...</button>
+            <span style="font-size:11.5px; color:var(--muted);" data-i18n="trayHint">Select one or more photos (Ctrl+O), double-click any slot, or send approved photos from Album Select.</span>
           </div>
 
           <div class="page-strip" id="layoutPageStrip"></div>
@@ -2149,13 +2149,13 @@
     const I18N = {
       en: {
         menuFile: 'File', menuGuide: 'Guide', menuCriteria: 'Criteria', menuAbout: 'About',
-        cmdNewPage: 'New Page', cmdOpenFolder: 'Open Photo Folder...', cmdSaveTpl: 'Save Layout Template...',
+        cmdNewPage: 'New Page', cmdOpenFolder: 'Add Photos...', cmdSaveTpl: 'Save Layout Template...',
         cmdExportAll: 'Export All Pages', cmdExportOne: 'Export Current Page', cmdDelPage: 'Delete Current Page',
         sizePreset: 'Page Size Preset', dimUnit: 'Dimensions & Unit', width: 'Width', height: 'Height', unit: 'Unit',
         orient: 'Orientation', pageTpl: 'Page Templates', savedTpl: 'Saved Custom Templates', saveTpl: '+ Save Layout',
         bgGuides: 'Background & Guides', fold: 'Center Fold', safe: 'Safe Margin',
         delPage: 'Delete Page', autoFill: 'Auto-Fill', addSlot: '+ Add Slot', delSlot: 'Delete Slot',
-        loadPhotos: '+ Load Photos...', trayHint: 'Open a photo folder (Ctrl+O) or send approved photos from Album Select.',
+        loadPhotos: '+ Add Photos...', trayHint: 'Select one or more photos (Ctrl+O), double-click any slot, or send approved photos from Album Select.',
         sendToLayout: 'Send to Layout',
         fileList: 'File List', clear: 'Clear', sourceFolder: 'Source Folder',
         sourceRawJpg: 'Source Folder (RAW / JPG)', destination: 'Destination',
@@ -2182,13 +2182,13 @@
       },
       id: {
         menuFile: 'File', menuGuide: 'Panduan', menuCriteria: 'Kriteria', menuAbout: 'Tentang',
-        cmdNewPage: 'Halaman Baru', cmdOpenFolder: 'Buka Folder Foto...', cmdSaveTpl: 'Simpan Template Layout...',
+        cmdNewPage: 'Halaman Baru', cmdOpenFolder: 'Tambah Foto...', cmdSaveTpl: 'Simpan Template Layout...',
         cmdExportAll: 'Ekspor Semua Halaman', cmdExportOne: 'Ekspor Halaman Ini', cmdDelPage: 'Hapus Halaman Ini',
         sizePreset: 'Preset Ukuran Halaman', dimUnit: 'Dimensi & Satuan', width: 'Lebar', height: 'Tinggi', unit: 'Satuan',
         orient: 'Orientasi', pageTpl: 'Template Halaman', savedTpl: 'Template Custom Tersimpan', saveTpl: '+ Simpan Susunan',
         bgGuides: 'Background & Garis Pandu', fold: 'Lipatan Tengah', safe: 'Batas Aman',
         delPage: 'Hapus Halaman', autoFill: 'Isi Otomatis', addSlot: '+ Tambah Kotak', delSlot: 'Hapus Kotak',
-        loadPhotos: '+ Muat Foto...', trayHint: 'Buka folder foto (Ctrl+O) atau kirim foto lolos dari Album Select.',
+        loadPhotos: '+ Tambah Foto...', trayHint: 'Pilih 1 atau banyak foto sekaligus (Ctrl+O), klik 2x kotak, atau kirim dari Album Select.',
         sendToLayout: 'Kirim ke Layout',
         fileList: 'Daftar File', clear: 'Bersihkan', sourceFolder: 'Folder Sumber',
         sourceRawJpg: 'Folder Sumber (RAW / JPG)', destination: 'Folder Tujuan',
@@ -3885,16 +3885,17 @@
     }
 
     function renderLayoutPhotoTray() {
-      const btnText = currentLang === 'id' ? '+ Muat Foto...' : '+ Load Photos...';
+      const btnText = currentLang === 'id' ? '+ Tambah Foto...' : '+ Add Photos...';
+      const clearText = currentLang === 'id' ? 'Bersihkan' : 'Clear';
       if (layoutPhotos.length === 0) {
         const hint = currentLang === 'id'
-          ? 'Buka folder foto (Ctrl+O) atau kirim foto lolos dari Album Select.'
-          : 'Open a photo folder (Ctrl+O) or send approved photos from Album Select.';
+          ? 'Pilih 1 atau banyak foto sekaligus (Ctrl+O), klik 2x kotak, atau kirim dari Album Select.'
+          : 'Select one or more photos (Ctrl+O), double-click any slot, or send approved photos from Album Select.';
         lEls.photoTray.innerHTML = `<button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="height:52px; padding:0 14px;">${btnText}</button><span style="font-size:11.5px; color:var(--muted);">${hint}</span>`;
         return;
       }
       const used = getUsedLayoutPhotoIDs();
-      lEls.photoTray.innerHTML = `<button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="height:62px; padding:0 10px; font-size:11px; flex-shrink:0;">${btnText}</button>` +
+      lEls.photoTray.innerHTML = `<div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;"><button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="padding:5px 9px; font-size:11px;">${btnText}</button><button id="btnLayoutClearTray" type="button" class="btn-sec" style="padding:3px 9px; font-size:10.5px; color:var(--muted);">${clearText}</button></div>` +
         layoutPhotos.map((p) => `
           <div class="tray-item" draggable="true" data-tray-id="${escapeHtml(p.id)}" title="${escapeHtml(p.name)}">
             <img src="/api/layout/thumb?id=${encodeURIComponent(p.id)}" loading="lazy" alt="${escapeHtml(p.name)}" />
@@ -3989,8 +3990,14 @@
         if (s.photo_id) {
           div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" /><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
         } else {
-          div.innerHTML = `<span>${currentLang === 'id' ? 'Kotak' : 'Slot'} ${i + 1}</span><span style="font-size:9.5px; opacity:0.65;">${currentLang === 'id' ? 'Tarik foto ke sini' : 'Drop photo here'}</span><div class="resize-handle"></div>`;
+          div.innerHTML = `<span>${currentLang === 'id' ? 'Kotak' : 'Slot'} ${i + 1}</span><span style="font-size:9.5px; opacity:0.65;">${currentLang === 'id' ? 'Klik 2x / tarik foto' : 'Double-click or drop photo'}</span><div class="resize-handle"></div>`;
         }
+
+        // Double-click slot to pick a single photo directly (SCRL-style)
+        div.addEventListener('dblclick', async (e) => {
+          e.stopPropagation();
+          await pickPhotosForLayout(false, i);
+        });
 
         // Drag & drop photo from tray onto slot
         div.addEventListener('dragover', (e) => { e.preventDefault(); div.classList.add('drag-over'); });
@@ -4086,24 +4093,35 @@
       }).catch(() => {});
     }
 
-    async function openLayoutPhotoFolder() {
+    async function pickPhotosForLayout(multi = true, assignSlotIdx = -1) {
       showLayoutError('');
-      const dir = await browseFolder('', currentLang === 'id' ? 'Pilih Folder Foto untuk Layout Album' : 'Select Photo Folder for Album Layout');
-      if (!dir) return;
-      statusLeft.textContent = currentLang === 'id' ? 'Memuat foto ke Album Layout...' : 'Loading photos into Album Layout...';
+      const title = currentLang === 'id'
+        ? (multi ? 'Pilih Foto untuk Album Layout' : 'Pilih 1 Foto untuk Kotak Ini')
+        : (multi ? 'Select Photos for Album Layout' : 'Select Photo for Slot');
+      statusLeft.textContent = currentLang === 'id' ? 'Memilih foto...' : 'Selecting photos...';
       try {
-        const res = await fetch('/api/layout/load-folder', {
+        const res = await fetch('/api/layout/pick-files', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ source_dir: dir, include_subfolders: true }),
+          body: JSON.stringify({ multi, title }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to load folder');
-        layoutPhotos = data.photos || [];
-        renderLayoutPhotoTray();
-        statusLeft.textContent = `${layoutPhotos.length} photos loaded`;
+        if (!res.ok) throw new Error(data.error || 'Failed to pick photos');
+        const added = data.added || [];
+        layoutPhotos = data.photos || layoutPhotos;
+        if (assignSlotIdx >= 0 && added.length > 0 && layoutPages[layoutActivePage].slots[assignSlotIdx]) {
+          layoutPages[layoutActivePage].slots[assignSlotIdx].photo_id = added[0].id;
+        }
+        renderLayoutAll();
+        statusLeft.textContent = added.length > 0
+          ? `${added.length} ${currentLang === 'id' ? 'foto ditambahkan' : 'photo(s) added'} · ${layoutPhotos.length} total`
+          : (currentLang === 'id' ? 'Siap' : 'Ready');
       } catch (e) {
         showLayoutError(e.message || 'Failed to load photos.');
       }
+    }
+
+    async function openLayoutPhotoFolder() {
+      await pickPhotosForLayout(true, -1);
     }
 
     async function exportLayoutPages(onlyCurrentPage) {
@@ -4291,8 +4309,17 @@
     });
 
     // Photo Tray Drag & Click-to-Assign
-    lEls.photoTray.addEventListener('click', (e) => {
+    lEls.photoTray.addEventListener('click', async (e) => {
       if (e.target.closest('#btnLayoutLoadPhotos')) { openLayoutPhotoFolder(); return; }
+      if (e.target.closest('#btnLayoutClearTray')) {
+        layoutPhotos = [];
+        for (const pg of layoutPages) {
+          for (const sl of pg.slots) sl.photo_id = '';
+        }
+        await fetch('/api/layout/clear-photos', { method: 'POST' }).catch(() => {});
+        renderLayoutAll();
+        return;
+      }
       const item = e.target.closest('[data-tray-id]');
       if (item) {
         const pid = item.getAttribute('data-tray-id');

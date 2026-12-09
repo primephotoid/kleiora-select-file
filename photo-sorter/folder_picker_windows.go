@@ -38,10 +38,17 @@ const (
 	clsctxInprocServer      = 0x1
 	fosPickFolders          = 0x00000020
 	fosForceFileSystem      = 0x00000040
+	fosAllowMultiSelect     = 0x00000200
 	fosPathMustExist        = 0x00000800
+	fosFileMustExist        = 0x00001000
 	sigdnFileSysPath        = 0x80058000
 	hrCancelled             = 0x800704C7
 )
+
+type comDlgFilterSpec struct {
+	Name *uint16
+	Spec *uint16
+}
 
 type comObject struct {
 	vtbl *uintptr
@@ -182,4 +189,139 @@ func utf16PtrToString(p *uint16) string {
 		chars = append(chars, c)
 	}
 	return syscall.UTF16ToString(chars)
+}
+
+// pickPhotoFilesWindows opens the native modern Windows Explorer file picker
+// filtered to JPG, PNG, and all major camera RAW formats (single or multi-select).
+func pickPhotoFilesWindows(title string, allowMulti bool) ([]string, error) {
+	type result struct {
+		paths []string
+		err   error
+	}
+	ch := make(chan result, 1)
+
+	go func() {
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+
+		hr, _, _ := procCoInitializeEx.Call(0, coinitApartmentThreaded)
+		if hr == 0 || hr == 1 {
+			defer procCoUninitialize.Call()
+		}
+
+		var dialog *comObject
+		hr, _, _ = procCoCreateInstance.Call(
+			uintptr(unsafe.Pointer(&clsidFileOpenDialog)),
+			0,
+			clsctxInprocServer,
+			uintptr(unsafe.Pointer(&iidIFileOpenDialog)),
+			uintptr(unsafe.Pointer(&dialog)),
+		)
+		if int32(hr) < 0 || dialog == nil {
+			ch <- result{err: fmt.Errorf("failed to create file dialog (0x%x)", uint32(hr))}
+			return
+		}
+		defer dialog.release()
+
+		// SetFileTypes (vtable index 4)
+		name1, _ := syscall.UTF16PtrFromString("Photos (JPG, PNG, RAW)")
+		spec1, _ := syscall.UTF16PtrFromString("*.jpg;*.jpeg;*.png;*.arw;*.cr2;*.cr3;*.nef;*.raf;*.dng;*.orf;*.rw2;*.pef;*.srw;*.3fr;*.iiq")
+		name2, _ := syscall.UTF16PtrFromString("All Files (*.*)")
+		spec2, _ := syscall.UTF16PtrFromString("*.*")
+		filters := []comDlgFilterSpec{
+			{Name: name1, Spec: spec1},
+			{Name: name2, Spec: spec2},
+		}
+		_, _, _ = syscall.SyscallN(dialog.vtblEntry(4), uintptr(unsafe.Pointer(dialog)), uintptr(len(filters)), uintptr(unsafe.Pointer(&filters[0])))
+
+		// GetOptions (10) & SetOptions (9)
+		var opts uint32
+		_, _, _ = syscall.SyscallN(dialog.vtblEntry(10), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(&opts)))
+		opts |= fosForceFileSystem | fosFileMustExist | fosPathMustExist
+		if allowMulti {
+			opts |= fosAllowMultiSelect
+		}
+		_, _, _ = syscall.SyscallN(dialog.vtblEntry(9), uintptr(unsafe.Pointer(dialog)), uintptr(opts))
+
+		// SetTitle (17)
+		dialogTitle := strings.TrimSpace(title)
+		if dialogTitle == "" {
+			dialogTitle = "Select Photos"
+		}
+		if titlePtr, err := syscall.UTF16PtrFromString(dialogTitle); err == nil {
+			_, _, _ = syscall.SyscallN(dialog.vtblEntry(17), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(titlePtr)))
+		}
+
+		// Show (3)
+		hwnd, _, _ := procGetForegroundWindow.Call()
+		hr, _, _ = syscall.SyscallN(dialog.vtblEntry(3), uintptr(unsafe.Pointer(dialog)), hwnd)
+		if uint32(hr) == hrCancelled {
+			ch <- result{paths: nil, err: nil}
+			return
+		}
+		if int32(hr) < 0 {
+			ch <- result{err: fmt.Errorf("file dialog cancelled/error (0x%x)", uint32(hr))}
+			return
+		}
+
+		if allowMulti {
+			// IFileOpenDialog::GetResults (vtable index 27) -> IShellItemArray
+			var arr *comObject
+			hr, _, _ = syscall.SyscallN(dialog.vtblEntry(27), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(&arr)))
+			if int32(hr) < 0 || arr == nil {
+				ch <- result{err: fmt.Errorf("failed to read selected files")}
+				return
+			}
+			defer arr.release()
+
+			// IShellItemArray::GetCount (vtable index 7)
+			var count uint32
+			hr, _, _ = syscall.SyscallN(arr.vtblEntry(7), uintptr(unsafe.Pointer(arr)), uintptr(unsafe.Pointer(&count)))
+			if int32(hr) < 0 {
+				ch <- result{err: fmt.Errorf("failed to count selected files")}
+				return
+			}
+
+			out := make([]string, 0, count)
+			for i := uint32(0); i < count; i++ {
+				// IShellItemArray::GetItemAt (vtable index 8)
+				var item *comObject
+				hr, _, _ = syscall.SyscallN(arr.vtblEntry(8), uintptr(unsafe.Pointer(arr)), uintptr(i), uintptr(unsafe.Pointer(&item)))
+				if int32(hr) < 0 || item == nil {
+					continue
+				}
+				var pszName *uint16
+				hrName, _, _ := syscall.SyscallN(item.vtblEntry(5), uintptr(unsafe.Pointer(item)), sigdnFileSysPath, uintptr(unsafe.Pointer(&pszName)))
+				if int32(hrName) >= 0 && pszName != nil {
+					out = append(out, utf16PtrToString(pszName))
+					procCoTaskMemFree.Call(uintptr(unsafe.Pointer(pszName)))
+				}
+				item.release()
+			}
+			ch <- result{paths: out, err: nil}
+			return
+		}
+
+		// Single-file GetResult (vtable index 20)
+		var item *comObject
+		hr, _, _ = syscall.SyscallN(dialog.vtblEntry(20), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(&item)))
+		if int32(hr) < 0 || item == nil {
+			ch <- result{err: fmt.Errorf("failed to read selected file")}
+			return
+		}
+		defer item.release()
+
+		var pszName *uint16
+		hr, _, _ = syscall.SyscallN(item.vtblEntry(5), uintptr(unsafe.Pointer(item)), sigdnFileSysPath, uintptr(unsafe.Pointer(&pszName)))
+		if int32(hr) < 0 || pszName == nil {
+			ch <- result{err: fmt.Errorf("failed to read file path")}
+			return
+		}
+		defer procCoTaskMemFree.Call(uintptr(unsafe.Pointer(pszName)))
+
+		ch <- result{paths: []string{utf16PtrToString(pszName)}, err: nil}
+	}()
+
+	res := <-ch
+	return res.paths, res.err
 }

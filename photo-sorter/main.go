@@ -370,6 +370,34 @@ func main() {
 	})
 
 	// ==================== ALBUM LAYOUT API ====================
+	mux.HandleFunc("/api/layout/pick-files", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Multi bool   `json:"multi"`
+			Title string `json:"title"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		paths, err := pickPhotoFilesWindows(body.Title, body.Multi)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if len(paths) == 0 {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"photos": layoutStore.ListAll(), "added": []LayoutPhotoItem{}})
+			return
+		}
+		all, added := layoutStore.AddFiles(paths)
+		writeJSON(w, http.StatusOK, map[string]interface{}{"photos": all, "added": added})
+	})
+
+	mux.HandleFunc("/api/layout/clear-photos", func(w http.ResponseWriter, r *http.Request) {
+		layoutStore.Reset()
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	})
+
 	mux.HandleFunc("/api/layout/load-folder", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			writeError(w, http.StatusMethodNotAllowed, "method not allowed")

@@ -74,6 +74,7 @@ type LayoutStore struct {
 	mu      sync.RWMutex
 	records map[string]*layoutPhotoRecord
 	order   []string
+	nextSeq int
 }
 
 func NewLayoutStore() *LayoutStore {
@@ -85,6 +86,62 @@ func (s *LayoutStore) Reset() {
 	defer s.mu.Unlock()
 	s.records = make(map[string]*layoutPhotoRecord)
 	s.order = nil
+	s.nextSeq = 0
+}
+
+func (s *LayoutStore) ListAll() []LayoutPhotoItem {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	items := make([]LayoutPhotoItem, 0, len(s.order))
+	for _, id := range s.order {
+		if rec, ok := s.records[id]; ok {
+			items = append(items, rec.Item)
+		}
+	}
+	return items
+}
+
+// AddFiles appends selected photo files (SCRL-style) into the Photo Tray without overwriting existing ones.
+func (s *LayoutStore) AddFiles(paths []string) (all []LayoutPhotoItem, added []LayoutPhotoItem) {
+	s.mu.RLock()
+	existingPaths := make(map[string]string, len(s.records))
+	for id, rec := range s.records {
+		existingPaths[strings.ToLower(filepath.Clean(rec.FullPath))] = id
+	}
+	s.mu.RUnlock()
+
+	added = make([]LayoutPhotoItem, 0, len(paths))
+	for _, p := range paths {
+		clean := filepath.Clean(strings.TrimSpace(p))
+		if clean == "" {
+			continue
+		}
+		if existingID, exists := existingPaths[strings.ToLower(clean)]; exists {
+			if rec, ok := s.Get(existingID); ok {
+				added = append(added, rec.Item)
+			}
+			continue
+		}
+		if !albumSupportedExts[extUpper(filepath.Base(clean))] {
+			continue
+		}
+		s.mu.Lock()
+		s.nextSeq++
+		seq := s.nextSeq
+		s.mu.Unlock()
+
+		rec, err := loadLayoutPhotoRecord(filepath.Dir(clean), clean, seq)
+		if err != nil {
+			continue
+		}
+		s.mu.Lock()
+		s.records[rec.Item.ID] = rec
+		s.order = append(s.order, rec.Item.ID)
+		s.mu.Unlock()
+		existingPaths[strings.ToLower(clean)] = rec.Item.ID
+		added = append(added, rec.Item)
+	}
+	return s.ListAll(), added
 }
 
 func (s *LayoutStore) Get(id string) (*layoutPhotoRecord, bool) {
