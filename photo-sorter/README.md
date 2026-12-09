@@ -18,4 +18,10 @@ go build -ldflags="-H=windowsgui" -o KleioraSelect.exe .
 ## Rencana Berikutnya (Roadmap)
 - [ ] Buat Windows Setup Installer (`KleioraSelect-Setup.exe`) menggunakan **Inno Setup** (wizard Next → Install, otomatis masuk Start Menu, Desktop shortcut, dan Installed Apps + Uninstaller).
 - [ ] Pisahkan ke repository GitHub khusus `kleiora-select` + GitHub Releases saat siap rilis publik untuk fotografer global.
+- [ ] Pertimbangkan model monetisasi untuk rilis publik:
+  - **One-time purchase + License Key** (via Gumroad / Lemon Squeezy / Mayar, aktivasi online 1x lalu tetap bisa offline).
+  - **Freemium** (versi gratis dibatasi misal 15–20 foto per sortir; versi Pro unlimited + fitur tambahan).
+  - **Microsoft Store** (distribusi resmi Windows tanpa peringatan SmartScreen).
+  - **Bundling** dengan web galeri pilihan foto klien Kleiora.
+
 
