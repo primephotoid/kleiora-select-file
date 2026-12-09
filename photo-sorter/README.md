@@ -14,3 +14,8 @@ Aplikasi desktop 100% offline untuk menyortir foto pilihan klien dari pesan bot 
 cd c:\web-form\photo-sorter
 go build -ldflags="-H=windowsgui" -o KleioraSelect.exe .
 ```
+
+## Rencana Berikutnya (Roadmap)
+- [ ] Buat Windows Setup Installer (`KleioraSelect-Setup.exe`) menggunakan **Inno Setup** (wizard Next → Install, otomatis masuk Start Menu, Desktop shortcut, dan Installed Apps + Uninstaller).
+- [ ] Pisahkan ke repository GitHub khusus `kleiora-select` + GitHub Releases saat siap rilis publik untuk fotografer global.
+
