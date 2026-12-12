@@ -4,6 +4,7 @@ Aplikasi desktop 100% offline untuk alur kerja fotografer:
 - **Client Select**: Sortir foto RAW/JPG berdasarkan daftar nama file pilihan klien.
 - **Album Select**: Tinjau & sortir kualitas foto untuk cetak album (12 kriteria toggle ON/OFF, dukungan semua merek kamera RAW & JPG, Face-Priority Exposure untuk strobist, deteksi mata tertutup/senyum/duplicate 100% offline).
 - **Album Layout**: Susun halaman album siap cetak (300 DPI JPG) dengan satuan ala Photoshop (`cm / mm / in / px / pt / pc`), penempatan foto bebas dengan Magnetic Snap + Smart Guides, simpan template custom permanen, Photo Tray, serta menu `File` + keyboard shortcuts.
+- **Watermark**: Pasang logo teratai Kleiora + teks (`kleiora.grads`) di Tengah Bawah (atau 8 posisi lain + mode Tile berulang) ke banyak foto RAW/JPG sekaligus dengan Live Preview, warna Putih/Emas/Hitam, opsi resize (`Original` / `2048px` / `1600px` / `1200px`), dan support logo PNG custom.
 
 ## Cara Pakai
 1. Klik 2x ikon **Kleiora Flow** di Desktop (atau `c:\web-form\photo-sorter\KleioraFlow.exe`).

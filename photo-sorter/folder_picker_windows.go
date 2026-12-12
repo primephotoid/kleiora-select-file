@@ -194,6 +194,23 @@ func utf16PtrToString(p *uint16) string {
 // pickPhotoFilesWindows opens the native modern Windows Explorer file picker
 // filtered to JPG, PNG, and all major camera RAW formats (single or multi-select).
 func pickPhotoFilesWindows(title string, allowMulti bool) ([]string, error) {
+	return pickFilesWithFilterWindows(
+		title,
+		allowMulti,
+		"Photos (JPG, PNG, RAW)",
+		"*.jpg;*.jpeg;*.png;*.arw;*.cr2;*.cr3;*.nef;*.raf;*.dng;*.orf;*.rw2;*.pef;*.srw;*.3fr;*.iiq",
+	)
+}
+
+func pickLogoFileWindows(title string) (string, error) {
+	paths, err := pickFilesWithFilterWindows(title, false, "PNG Logo (*.png)", "*.png")
+	if err != nil || len(paths) == 0 {
+		return "", err
+	}
+	return paths[0], nil
+}
+
+func pickFilesWithFilterWindows(title string, allowMulti bool, filterName, filterSpec string) ([]string, error) {
 	type result struct {
 		paths []string
 		err   error
@@ -224,8 +241,8 @@ func pickPhotoFilesWindows(title string, allowMulti bool) ([]string, error) {
 		defer dialog.release()
 
 		// SetFileTypes (vtable index 4)
-		name1, _ := syscall.UTF16PtrFromString("Photos (JPG, PNG, RAW)")
-		spec1, _ := syscall.UTF16PtrFromString("*.jpg;*.jpeg;*.png;*.arw;*.cr2;*.cr3;*.nef;*.raf;*.dng;*.orf;*.rw2;*.pef;*.srw;*.3fr;*.iiq")
+		name1, _ := syscall.UTF16PtrFromString(filterName)
+		spec1, _ := syscall.UTF16PtrFromString(filterSpec)
 		name2, _ := syscall.UTF16PtrFromString("All Files (*.*)")
 		spec2, _ := syscall.UTF16PtrFromString("*.*")
 		filters := []comDlgFilterSpec{

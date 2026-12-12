@@ -520,6 +520,167 @@
       color: #fff;
     }
 
+    /* Watermark Module Styles */
+    .wm-range {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .wm-slider-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .wm-slider-val {
+      font-family: Consolas, monospace;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .segmented.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .anchor-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .anchor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 24px);
+      grid-template-rows: repeat(3, 24px);
+      gap: 4px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+
+    .anchor-dot {
+      border: 1px solid var(--border);
+      background: var(--panel-left);
+      border-radius: 3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .anchor-dot::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+      opacity: 0.4;
+    }
+
+    .anchor-dot.active {
+      border-color: var(--gold);
+      background: var(--gold);
+    }
+
+    .anchor-dot.active::after {
+      background: #fff;
+      opacity: 1;
+    }
+
+    .wm-preview-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: auto;
+    }
+
+    .wm-photo-frame {
+      position: relative;
+      display: inline-block;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.24);
+      border-radius: 3px;
+      overflow: hidden;
+      background: #222328;
+    }
+
+    .wm-sample-img {
+      display: block;
+      max-height: calc(100vh - 235px);
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      user-select: none;
+    }
+
+    .wm-placeholder-canvas {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 32px;
+      gap: 10px;
+    }
+
+    .wm-overlay {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .wm-overlay.stack-col { flex-direction: column; gap: 4px; text-align: center; }
+    .wm-overlay.stack-row { flex-direction: row; gap: 8px; text-align: left; }
+
+    .wm-logo-img {
+      display: block;
+      object-fit: contain;
+    }
+
+    .wm-text-lbl {
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.14em;
+      font-weight: 500;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .wm-tile-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+    }
+
+    .wm-tile-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transform: rotate(-22deg);
+    }
+
+    .tray-item.active-wm {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
     .icon-btn {
       display: inline-flex;
       align-items: center;
@@ -1611,11 +1772,12 @@
       </button>
     </div>
 
-    <!-- Row 2: Module Tabs (Client Select | Album Select | Album Layout) -->
+    <!-- Row 2: Module Tabs (Client Select | Album Select | Album Layout | Watermark) -->
     <div class="mode-topbar" id="modeSwitcher">
       <button type="button" class="mode-tab active" data-mode="client">Client Select</button>
       <button type="button" class="mode-tab" data-mode="album">Album Select</button>
       <button type="button" class="mode-tab" data-mode="layout">Album Layout</button>
+      <button type="button" class="mode-tab" data-mode="watermark">Watermark</button>
     </div>
 
     <!-- Main Split Workspace -->
@@ -1910,6 +2072,129 @@
             </div>
           </div>
         </div>
+
+        <!-- ==================== WATERMARK (LEFT) ==================== -->
+        <div id="wmLeft" class="mode-panel hidden">
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="wmTextHead">Watermark Text</span></div>
+            <input id="wmInpText" type="text" value="kleiora.grads" data-i18n-placeholder="phWmText" placeholder="Leave blank for logo only..." />
+          </div>
+
+          <div class="field-group">
+            <div class="field-head">
+              <span data-i18n="wmLogoHead">Logo</span>
+              <button id="btnWmResetLogo" type="button" class="link-btn hidden" data-i18n="wmResetLogo">Reset Kleiora</button>
+            </div>
+            <div class="input-row">
+              <input id="wmLogoName" type="text" value="Kleiora Lotus (Default)" readonly />
+              <button id="btnWmPickLogo" type="button" class="btn-sec" data-i18n="wmPickLogo">Logo PNG...</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="wmArrangeHead">Arrangement</span></div>
+            <div class="segmented" id="wmArrangeGroup">
+              <button type="button" class="seg-btn active" data-val="col" data-i18n="wmArrCol">Logo Above Text</button>
+              <button type="button" class="seg-btn" data-val="row" data-i18n="wmArrRow">Logo Left of Text</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="wmColorHead">Color</span></div>
+            <div class="segmented three" id="wmColorGroup">
+              <button type="button" class="seg-btn active" data-val="white" data-i18n="wmColWhite">White</button>
+              <button type="button" class="seg-btn" data-val="gold" data-i18n="wmColGold">Gold</button>
+              <button type="button" class="seg-btn" data-val="black" data-i18n="wmColBlack">Black</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="wmPosHead">Position</span></div>
+            <div class="anchor-wrap">
+              <div class="anchor-grid" id="wmAnchorGrid">
+                <button type="button" class="anchor-dot" data-pos="tl"></button>
+                <button type="button" class="anchor-dot" data-pos="tc"></button>
+                <button type="button" class="anchor-dot" data-pos="tr"></button>
+                <button type="button" class="anchor-dot" data-pos="ml"></button>
+                <button type="button" class="anchor-dot" data-pos="mc"></button>
+                <button type="button" class="anchor-dot" data-pos="mr"></button>
+                <button type="button" class="anchor-dot" data-pos="bl"></button>
+                <button type="button" class="anchor-dot active" data-pos="bc"></button>
+                <button type="button" class="anchor-dot" data-pos="br"></button>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+                <div id="wmPosLabel" style="font-size:12px; font-weight:600;">Bottom Center</div>
+                <label class="check-row" style="margin-top:0;">
+                  <input id="wmChkTile" type="checkbox" />
+                  <span data-i18n="wmTileMode">Tile Mode</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="wm-slider-row"><span data-i18n="wmSizeLbl">Size</span><span class="wm-slider-val" id="wmValSize">18%</span></div>
+            <input id="wmRngSize" class="wm-range" type="range" min="8" max="40" value="18" />
+
+            <div class="wm-slider-row"><span data-i18n="wmOpacityLbl">Opacity</span><span class="wm-slider-val" id="wmValOpacity">88%</span></div>
+            <input id="wmRngOpacity" class="wm-range" type="range" min="15" max="100" value="88" />
+
+            <div class="wm-slider-row"><span data-i18n="wmMarginLbl">Margin</span><span class="wm-slider-val" id="wmValMargin">4%</span></div>
+            <input id="wmRngMargin" class="wm-range" type="range" min="1" max="15" value="4" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-head"><span data-i18n="destination">Destination</span></div>
+            <div class="input-row">
+              <input id="wmDestDir" type="text" data-i18n-placeholder="phDest" placeholder="Select destination directory..." />
+              <button id="btnWmBrowseDst" type="button" class="btn-sec" data-i18n="browse">Browse...</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <div class="field-head"><span data-i18n="outputFolder">Output Folder</span></div>
+              <input id="wmTargetFolder" type="text" value="WATERMARK - kleiora.grads" />
+            </div>
+            <div class="field-group">
+              <div class="field-head"><span data-i18n="wmResizeHead">Export Size</span></div>
+              <select id="wmSelResize" class="layout-select">
+                <option value="0" data-i18n="wmOrig">Original</option>
+                <option value="2048" selected>2048 px</option>
+                <option value="1600">1600 px</option>
+                <option value="1200">1200 px</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="wmErrorBox" class="error-banner hidden"></div>
+
+          <div class="action-area">
+            <div id="wmProgressBox" class="progress-box hidden">
+              <div class="progress-top">
+                <span class="progress-label">
+                  <span class="spinner" id="wmProgressSpinner"></span>
+                  <span id="wmProgressText">Processing...</span>
+                </span>
+                <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                  <span class="progress-pct" id="wmProgressPct">0%</span>
+                  <button id="btnWmCancel" type="button" class="btn-cancel hidden">Cancel</button>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="wmProgressFill"></div>
+              </div>
+              <div class="progress-sub">
+                <span id="wmProgressSub">0 / 0 photos</span>
+                <span></span>
+              </div>
+            </div>
+
+            <button id="btnWmExport" type="button" class="btn-primary" disabled>
+              <span id="btnWmExportText">Export Watermarked</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Draggable Divider -->
@@ -1968,6 +2253,7 @@
             </div>
             <div class="toolbar-actions">
               <button id="btnSendToLayout" type="button" class="btn-sec hidden" data-i18n="sendToLayout">Send to Layout</button>
+              <button id="btnSendToWm" type="button" class="btn-sec hidden" data-i18n="sendToWm">Send to Watermark</button>
               <button id="btnAlbumOpenFolder" type="button" class="btn-primary btn-primary-sm hidden" data-i18n="openFolder">Open Folder</button>
               <button id="btnAlbumReset" type="button" class="btn-sec" data-i18n="reset">Reset</button>
             </div>
@@ -2028,6 +2314,46 @@
 
           <div class="page-strip" id="layoutPageStrip"></div>
         </div>
+
+        <!-- ==================== WATERMARK (RIGHT) ==================== -->
+        <div id="wmRight" class="right-view hidden">
+          <div class="right-toolbar">
+            <div class="metrics">
+              <div class="metric"><strong id="wmPhotoCount">0</strong><span data-i18n="wmPhotosWord">photos</span></div>
+              <span style="font-size:11.5px; color:var(--muted);" id="wmPreviewMeta">kleiora.grads · Bottom Center</span>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btnWmOpenFolder" type="button" class="btn-primary btn-primary-sm hidden" data-i18n="openFolder">Open Folder</button>
+              <button id="btnWmToolbarAdd" type="button" class="btn-sec" data-i18n="loadPhotos">+ Add Photos...</button>
+              <button id="btnWmClearTop" type="button" class="btn-sec" disabled data-i18n="clear">Clear</button>
+              <button id="btnWmReset" type="button" class="btn-sec" data-i18n="reset">Reset</button>
+            </div>
+          </div>
+
+          <div id="wmResultStrip" class="result-strip hidden">
+            <div>
+              <div id="wmResultTitle" class="result-strip-title">Completed</div>
+              <div id="wmResultPath" class="result-strip-path"></div>
+            </div>
+          </div>
+
+          <div class="wm-preview-stage">
+            <div id="wmPlaceholderBox" class="wm-placeholder-canvas">
+              <button id="btnWmCenterAdd" type="button" class="btn-sec" style="padding:8px 16px; font-size:12.5px; font-weight:600;" data-i18n="loadPhotos">+ Add Photos...</button>
+              <span data-i18n="wmPreviewHint" style="max-width:340px;">Select one or more photos (JPG, PNG, RAW) to preview watermark live</span>
+            </div>
+            <div class="wm-photo-frame hidden" id="wmPhotoFrame">
+              <img id="wmPreviewImg" class="wm-sample-img" src="" alt="Watermark Preview" />
+              <div id="wmOverlaySingle" class="wm-overlay stack-col">
+                <img id="wmOverlayLogo" class="wm-logo-img" src="/kleiora-mark.png" alt="Kleiora" />
+                <div id="wmOverlayText" class="wm-text-lbl">kleiora.grads</div>
+              </div>
+              <div id="wmTileLayer" class="wm-tile-layer hidden"></div>
+            </div>
+          </div>
+
+          <div class="photo-tray hidden" id="wmPhotoTray"></div>
+        </div>
       </div>
     </div>
 
@@ -2086,6 +2412,7 @@
           <button type="button" class="guide-nav-btn" data-sec="client">Client Select</button>
           <button type="button" class="guide-nav-btn" data-sec="album">Album Select</button>
           <button type="button" class="guide-nav-btn" data-sec="layout">Album Layout</button>
+          <button type="button" class="guide-nav-btn" data-sec="watermark">Watermark</button>
         </div>
         <div class="guide-content" id="guideContent"></div>
       </div>
@@ -2156,7 +2483,16 @@
         bgGuides: 'Background & Guides', fold: 'Center Fold', safe: 'Safe Margin',
         delPage: 'Delete Page', autoFill: 'Auto-Fill', addSlot: '+ Add Slot', delSlot: 'Delete Slot',
         loadPhotos: '+ Add Photos...', trayHint: 'Select one or more photos (Ctrl+O), double-click any slot, or send approved photos from Album Select.',
-        sendToLayout: 'Send to Layout',
+        sendToLayout: 'Send to Layout', sendToWm: 'Send to Watermark',
+        wmTextHead: 'Watermark Text', phWmText: 'Leave blank for logo only...',
+        wmLogoHead: 'Logo', wmResetLogo: 'Reset Kleiora', wmPickLogo: 'Logo PNG...',
+        wmArrangeHead: 'Arrangement', wmArrCol: 'Logo Above Text', wmArrRow: 'Logo Left of Text',
+        wmColorHead: 'Color', wmColWhite: 'White', wmColGold: 'Gold', wmColBlack: 'Black',
+        wmPosHead: 'Position', wmTileMode: 'Tile Mode',
+        wmSizeLbl: 'Size', wmOpacityLbl: 'Opacity', wmMarginLbl: 'Margin',
+        wmResizeHead: 'Export Size', wmOrig: 'Original', wmPhotosWord: 'photos',
+        wmPreviewHint: 'Select one or more photos (JPG, PNG, RAW) or send approved photos from Album Select.',
+        wmTrayHint: 'Select one or more photos (JPG, PNG, RAW) or send approved photos from Album Select.',
         fileList: 'File List', clear: 'Clear', sourceFolder: 'Source Folder',
         sourceRawJpg: 'Source Folder (RAW / JPG)', destination: 'Destination',
         outputFolder: 'Output Folder', format: 'Format', action: 'Action', export: 'Export',
@@ -2189,7 +2525,16 @@
         bgGuides: 'Background & Garis Pandu', fold: 'Lipatan Tengah', safe: 'Batas Aman',
         delPage: 'Hapus Halaman', autoFill: 'Isi Otomatis', addSlot: '+ Tambah Kotak', delSlot: 'Hapus Kotak',
         loadPhotos: '+ Tambah Foto...', trayHint: 'Pilih 1 atau banyak foto sekaligus (Ctrl+O), klik 2x kotak, atau kirim dari Album Select.',
-        sendToLayout: 'Kirim ke Layout',
+        sendToLayout: 'Kirim ke Layout', sendToWm: 'Kirim ke Watermark',
+        wmTextHead: 'Teks Watermark', phWmText: 'Kosongkan jika logo saja...',
+        wmLogoHead: 'Logo', wmResetLogo: 'Reset Kleiora', wmPickLogo: 'Logo PNG...',
+        wmArrangeHead: 'Susunan', wmArrCol: 'Logo di Atas Teks', wmArrRow: 'Logo di Kiri Teks',
+        wmColorHead: 'Warna', wmColWhite: 'Putih', wmColGold: 'Emas', wmColBlack: 'Hitam',
+        wmPosHead: 'Posisi', wmTileMode: 'Mode Tile (Berulang)',
+        wmSizeLbl: 'Ukuran', wmOpacityLbl: 'Transparansi', wmMarginLbl: 'Margin',
+        wmResizeHead: 'Resolusi Ekspor', wmOrig: 'Asli (Original)', wmPhotosWord: 'foto',
+        wmPreviewHint: 'Pilih 1 atau banyak foto (JPG, PNG, RAW) sekaligus, atau kirim foto lolos dari Album Select.',
+        wmTrayHint: 'Pilih 1 atau banyak foto (JPG, PNG, RAW) atau kirim foto lolos dari Album Select.',
         fileList: 'Daftar File', clear: 'Bersihkan', sourceFolder: 'Folder Sumber',
         sourceRawJpg: 'Folder Sumber (RAW / JPG)', destination: 'Folder Tujuan',
         outputFolder: 'Nama Folder', format: 'Format', action: 'Aksi', export: 'Ekspor',
@@ -2262,6 +2607,7 @@
       if (typeof updateRunButtonLabel === 'function') updateRunButtonLabel();
       if (typeof updateAlbumExportLabel === 'function') updateAlbumExportLabel();
       if (typeof renderLayoutAll === 'function') renderLayoutAll();
+      if (typeof renderWatermarkAll === 'function') renderWatermarkAll();
       if (statusLeft.textContent === 'Ready' || statusLeft.textContent === 'Siap') {
         statusLeft.textContent = currentLang === 'id' ? 'Siap' : 'Ready';
       }
@@ -2329,9 +2675,11 @@
     const clientLeft = document.getElementById('clientLeft');
     const albumLeft = document.getElementById('albumLeft');
     const layoutLeft = document.getElementById('layoutLeft');
+    const wmLeft = document.getElementById('wmLeft');
     const clientRight = document.getElementById('clientRight');
     const albumRight = document.getElementById('albumRight');
     const layoutRight = document.getElementById('layoutRight');
+    const wmRight = document.getElementById('wmRight');
 
     function switchMode(mode) {
       if (mode === activeMode) return;
@@ -2345,7 +2693,10 @@
       albumRight.classList.toggle('hidden', mode !== 'album');
       layoutLeft.classList.toggle('hidden', mode !== 'layout');
       layoutRight.classList.toggle('hidden', mode !== 'layout');
+      wmLeft.classList.toggle('hidden', mode !== 'watermark');
+      wmRight.classList.toggle('hidden', mode !== 'watermark');
       if (mode === 'layout') renderLayoutAll();
+      if (mode === 'watermark') renderWatermarkAll();
     }
 
     document.querySelectorAll('#modeSwitcher .mode-tab').forEach((tab) => {
@@ -2727,6 +3078,7 @@
       cntApproved: document.getElementById('cntApproved'),
       cntRejected: document.getElementById('cntRejected'),
       btnSendToLayout: document.getElementById('btnSendToLayout'),
+      btnSendToWm: document.getElementById('btnSendToWm'),
       btnOpenFolder: document.getElementById('btnAlbumOpenFolder'),
       btnReset: document.getElementById('btnAlbumReset'),
       resultStrip: document.getElementById('albumResultStrip'),
@@ -3161,6 +3513,7 @@
       aEls.cntApproved.textContent = approved;
       aEls.cntRejected.textContent = rejected;
       if (aEls.btnSendToLayout) aEls.btnSendToLayout.classList.toggle('hidden', approved === 0);
+      if (aEls.btnSendToWm) aEls.btnSendToWm.classList.toggle('hidden', approved === 0);
       updateAlbumExportLabel();
     }
 
@@ -3618,6 +3971,15 @@
           <li>Keyboard Shortcuts (File Menu): <code>Ctrl+N</code> New Page, <code>Ctrl+O</code> Open Photo Folder, <code>Ctrl+S</code> Save Template, <code>Ctrl+E</code> Export All Pages, <code>Ctrl+Shift+E</code> Export Current Page, <code>Delete</code> remove selected slot.</li>
         </ul>
       `,
+      watermark: `
+        <h3>Watermark</h3>
+        <p>Stamp photos in bulk with the Kleiora lotus mark and custom text (default: <code>kleiora.grads</code> at Bottom Center) with optional resizing for fast client preview delivery.</p>
+        <ul>
+          <li>Flexible Placement: Pick any of the 9 anchor positions (default Bottom Center) or enable Tile Mode for repeated diagonal preview protection.</li>
+          <li>Logo &amp; Styling: Uses the built-in Kleiora lotus mark or any custom transparent PNG logo, arranged above or left of the text in White, Gold, or Black.</li>
+          <li>Fast Resize Export: Keep Original resolution or export lighter <code>2048px</code> / <code>1600px</code> / <code>1200px</code> JPGs.</li>
+        </ul>
+      `,
       criteria: `
         <h3>Quality Criteria</h3>
         <p>All 12 checks run 100% locally on your computer with zero cloud uploads.</p>
@@ -3700,6 +4062,15 @@
           <li>Shortcut Keyboard (Menu File): <code>Ctrl+N</code> Halaman Baru, <code>Ctrl+O</code> Buka Folder Foto, <code>Ctrl+S</code> Simpan Template, <code>Ctrl+E</code> Ekspor Semua Halaman, <code>Ctrl+Shift+E</code> Ekspor Halaman Ini, <code>Delete</code> hapus kotak terpilih.</li>
         </ul>
       `,
+      watermark: `
+        <h3>Watermark</h3>
+        <p>Pasang logo teratai Kleiora dan tulisan (default: <code>kleiora.grads</code> di Tengah Bawah) ke banyak foto sekaligus secara 100% offline.</p>
+        <ul>
+          <li>Posisi Fleksibel: Pilih salah satu dari 9 posisi (default Tengah Bawah) atau aktifkan Mode Tile untuk watermark berulang diagonal anti-curi.</li>
+          <li>Logo &amp; Warna: Memakai logo teratai Kleiora bawaan atau logo PNG transparan lain, tersusun di atas atau di kiri teks dengan pilihan warna Putih, Emas, atau Hitam.</li>
+          <li>Resize Sekalian: Pilih ukuran Asli (Original) atau perkecil otomatis ke <code>2048px</code> / <code>1600px</code> / <code>1200px</code> agar upload Google Drive lebih cepat.</li>
+        </ul>
+      `,
       criteria: `
         <h3>Kriteria Kualitas</h3>
         <p>Seluruh 12 pengecekan berjalan 100% lokal di komputer Anda tanpa upload ke internet.</p>
@@ -3745,7 +4116,7 @@
         infoModal.classList.remove('hidden');
         return;
       }
-      const key = (sectionKey === 'client' || sectionKey === 'album' || sectionKey === 'layout') ? sectionKey : 'quickstart';
+      const key = (sectionKey === 'client' || sectionKey === 'album' || sectionKey === 'layout' || sectionKey === 'watermark') ? sectionKey : 'quickstart';
       guideNav.querySelectorAll('.guide-nav-btn').forEach((b) => {
         b.classList.toggle('active', b.getAttribute('data-sec') === key);
       });
@@ -4443,6 +4814,10 @@
 
     function runFileCommand(cmd) {
       closeFileMenu();
+      if (activeMode === 'watermark' && cmd === 'open-folder') {
+        pickPhotosForWatermark();
+        return;
+      }
       if (activeMode !== 'layout') switchMode('layout');
       if (cmd === 'new-page') {
         layoutPages.push({ slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['2'])) });
@@ -4488,7 +4863,665 @@
       else if (e.key === 'Escape') { closeFileMenu(); }
     });
 
-    window.addEventListener('resize', () => { if (activeMode === 'layout') renderLayoutCanvas(); });
+    window.addEventListener('resize', () => {
+      if (activeMode === 'layout') renderLayoutCanvas();
+      if (activeMode === 'watermark') renderWmPreviewOverlay();
+    });
+
+    // ==================== WATERMARK LOGIC ====================
+    const wEls = {
+      inpText: document.getElementById('wmInpText'),
+      logoName: document.getElementById('wmLogoName'),
+      btnPickLogo: document.getElementById('btnWmPickLogo'),
+      btnResetLogo: document.getElementById('btnWmResetLogo'),
+      arrangeGroup: document.getElementById('wmArrangeGroup'),
+      colorGroup: document.getElementById('wmColorGroup'),
+      anchorGrid: document.getElementById('wmAnchorGrid'),
+      posLabel: document.getElementById('wmPosLabel'),
+      chkTile: document.getElementById('wmChkTile'),
+      rngSize: document.getElementById('wmRngSize'),
+      rngOpacity: document.getElementById('wmRngOpacity'),
+      rngMargin: document.getElementById('wmRngMargin'),
+      valSize: document.getElementById('wmValSize'),
+      valOpacity: document.getElementById('wmValOpacity'),
+      valMargin: document.getElementById('wmValMargin'),
+      destDir: document.getElementById('wmDestDir'),
+      btnBrowseDst: document.getElementById('btnWmBrowseDst'),
+      targetFolder: document.getElementById('wmTargetFolder'),
+      selResize: document.getElementById('wmSelResize'),
+      errorBox: document.getElementById('wmErrorBox'),
+      progressBox: document.getElementById('wmProgressBox'),
+      progressSpinner: document.getElementById('wmProgressSpinner'),
+      progressText: document.getElementById('wmProgressText'),
+      progressPct: document.getElementById('wmProgressPct'),
+      progressFill: document.getElementById('wmProgressFill'),
+      progressSub: document.getElementById('wmProgressSub'),
+      btnCancel: document.getElementById('btnWmCancel'),
+      btnExport: document.getElementById('btnWmExport'),
+      btnExportText: document.getElementById('btnWmExportText'),
+      photoCount: document.getElementById('wmPhotoCount'),
+      previewMeta: document.getElementById('wmPreviewMeta'),
+      btnOpenFolder: document.getElementById('btnWmOpenFolder'),
+      btnToolbarAdd: document.getElementById('btnWmToolbarAdd'),
+      btnClearTop: document.getElementById('btnWmClearTop'),
+      btnReset: document.getElementById('btnWmReset'),
+      resultStrip: document.getElementById('wmResultStrip'),
+      resultTitle: document.getElementById('wmResultTitle'),
+      resultPath: document.getElementById('wmResultPath'),
+      photoFrame: document.getElementById('wmPhotoFrame'),
+      previewImg: document.getElementById('wmPreviewImg'),
+      placeholderBox: document.getElementById('wmPlaceholderBox'),
+      overlaySingle: document.getElementById('wmOverlaySingle'),
+      overlayLogo: document.getElementById('wmOverlayLogo'),
+      overlayText: document.getElementById('wmOverlayText'),
+      tileLayer: document.getElementById('wmTileLayer'),
+      photoTray: document.getElementById('wmPhotoTray'),
+    };
+
+    const WM_POS_NAMES = {
+      en: { tl: 'Top Left', tc: 'Top Center', tr: 'Top Right', ml: 'Middle Left', mc: 'Center', mr: 'Middle Right', bl: 'Bottom Left', bc: 'Bottom Center', br: 'Bottom Right' },
+      id: { tl: 'Kiri Atas', tc: 'Tengah Atas', tr: 'Kanan Atas', ml: 'Kiri Tengah', mc: 'Tengah', mr: 'Kanan Tengah', bl: 'Kiri Bawah', bc: 'Tengah Bawah', br: 'Kanan Bawah' },
+    };
+
+    let wmConfig = {
+      text: 'kleiora.grads',
+      arrangement: 'col',
+      color_mode: 'white',
+      position: 'bc',
+      tile_mode: false,
+      size_pct: 18,
+      opacity_pct: 88,
+      margin_pct: 4,
+      resize_max_px: 2048,
+    };
+    let wmCustomLogoDataURL = '';
+    let wmPhotos = [];
+    let wmActivePhotoIdx = 0;
+    let wmBusy = false;
+    let wmAbortCtrl = null;
+    let wmLastExportPath = '';
+    let wmConfigTimer = null;
+
+    function showWmError(msg) {
+      if (!msg) { wEls.errorBox.classList.add('hidden'); wEls.errorBox.textContent = ''; return; }
+      wEls.errorBox.textContent = msg;
+      wEls.errorBox.classList.remove('hidden');
+    }
+
+    function persistWmConfig() {
+      clearTimeout(wmConfigTimer);
+      wmConfigTimer = setTimeout(() => {
+        fetch('/api/watermark/config', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(wmConfig),
+        }).catch(() => {});
+      }, 250);
+    }
+
+    function getWmLogoSrc() {
+      return wmCustomLogoDataURL || '/kleiora-mark.png';
+    }
+
+    function updateWmExportButtonLabel() {
+      if (wmBusy) return;
+      const n = wmPhotos.length;
+      if (currentLang === 'id') {
+        wEls.btnExportText.textContent = n > 0 ? `Ekspor ${n} Foto Ber-Watermark` : 'Ekspor Ber-Watermark';
+      } else {
+        wEls.btnExportText.textContent = n > 0 ? `Export ${n} Watermarked` : 'Export Watermarked';
+      }
+      wEls.btnExport.disabled = wmBusy || n === 0;
+    }
+
+    function renderWmTray() {
+      wEls.photoCount.textContent = wmPhotos.length;
+      wEls.btnClearTop.disabled = wmBusy || wmPhotos.length === 0;
+      if (wmPhotos.length === 0) {
+        wEls.photoTray.innerHTML = '';
+        wEls.photoTray.classList.add('hidden');
+        wEls.photoFrame.classList.add('hidden');
+        wEls.placeholderBox.classList.remove('hidden');
+      } else {
+        const active = wmPhotos[wmActivePhotoIdx] || wmPhotos[0];
+        wEls.previewImg.src = `/api/watermark/preview?id=${encodeURIComponent(active.id)}`;
+        wEls.photoFrame.classList.remove('hidden');
+        wEls.placeholderBox.classList.add('hidden');
+        wEls.photoTray.classList.remove('hidden');
+
+        wEls.photoTray.innerHTML = wmPhotos.map((p, idx) => `
+          <div class="tray-item ${idx === wmActivePhotoIdx ? 'active-wm' : ''}" data-wm-idx="${idx}" title="${escapeHtml(p.name)}">
+            <img src="/api/watermark/preview?id=${encodeURIComponent(p.id)}" loading="lazy" alt="${escapeHtml(p.name)}" />
+          </div>
+        `).join('');
+      }
+      updateWmExportButtonLabel();
+    }
+
+    function renderWmPreviewOverlay() {
+      const txt = wmConfig.text.trim();
+      const sizePct = wmConfig.size_pct;
+      const opacity = wmConfig.opacity_pct / 100;
+      const marginPct = wmConfig.margin_pct;
+      const isTile = wmConfig.tile_mode;
+      const posNames = WM_POS_NAMES[currentLang] || WM_POS_NAMES.en;
+
+      wEls.valSize.textContent = sizePct + '%';
+      wEls.valOpacity.textContent = wmConfig.opacity_pct + '%';
+      wEls.valMargin.textContent = marginPct + '%';
+      wEls.posLabel.textContent = isTile ? (currentLang === 'id' ? 'Tile (Berulang)' : 'Tile Mode') : (posNames[wmConfig.position] || posNames.bc);
+
+      const frameW = wEls.photoFrame.clientWidth || 440;
+      const logoW = Math.max(24, Math.round(frameW * (sizePct / 100)));
+      const fontSize = Math.max(9, Math.round(logoW * 0.24));
+
+      let textColor = '#ffffff';
+      let logoFilter = 'brightness(0) invert(1) drop-shadow(0 1px 3px rgba(0,0,0,0.55))';
+      let textShadow = '0 1px 4px rgba(0,0,0,0.65)';
+      if (wmConfig.color_mode === 'gold') {
+        textColor = '#f4d394';
+        logoFilter = 'drop-shadow(0 1px 4px rgba(0,0,0,0.65))';
+        textShadow = '0 1px 4px rgba(0,0,0,0.7)';
+      } else if (wmConfig.color_mode === 'black') {
+        textColor = '#111111';
+        logoFilter = 'brightness(0) drop-shadow(0 1px 2px rgba(255,255,255,0.45))';
+        textShadow = '0 1px 3px rgba(255,255,255,0.55)';
+      }
+
+      const logoSrc = getWmLogoSrc();
+      if (isTile) {
+        wEls.overlaySingle.classList.add('hidden');
+        wEls.tileLayer.classList.remove('hidden');
+        wEls.tileLayer.style.opacity = opacity;
+        const tileLogoW = Math.max(20, Math.round(logoW * 0.72));
+        const tileFont = Math.max(8, Math.round(tileLogoW * 0.23));
+        let html = '';
+        for (let i = 0; i < 9; i++) {
+          html += `<div class="wm-tile-item">
+            <img src="${logoSrc}" style="width:${tileLogoW}px; filter:${logoFilter};" />
+            ${txt ? `<span class="wm-text-lbl" style="font-size:${tileFont}px; color:${textColor}; text-shadow:${textShadow};">${escapeHtml(txt)}</span>` : ''}
+          </div>`;
+        }
+        wEls.tileLayer.innerHTML = html;
+        wEls.previewMeta.textContent = `${txt || 'Logo'} · ${currentLang === 'id' ? 'Tile' : 'Tile'}`;
+        return;
+      }
+
+      wEls.tileLayer.classList.add('hidden');
+      wEls.overlaySingle.classList.remove('hidden');
+      wEls.overlaySingle.className = 'wm-overlay ' + (wmConfig.arrangement === 'row' ? 'stack-row' : 'stack-col');
+      wEls.overlaySingle.style.opacity = opacity;
+
+      wEls.overlayLogo.src = logoSrc;
+      wEls.overlayLogo.style.width = (wmConfig.arrangement === 'row' ? Math.round(logoW * 0.65) : logoW) + 'px';
+      wEls.overlayLogo.style.filter = logoFilter;
+      wEls.overlayText.textContent = txt;
+      wEls.overlayText.classList.toggle('hidden', !txt);
+      wEls.overlayText.style.fontSize = fontSize + 'px';
+      wEls.overlayText.style.color = textColor;
+      wEls.overlayText.style.textShadow = textShadow;
+
+      const st = wEls.overlaySingle.style;
+      st.top = st.bottom = st.left = st.right = 'auto';
+      st.transform = 'none';
+      const m = marginPct + '%';
+      const pos = wmConfig.position || 'bc';
+      let tx = '0%', ty = '0%';
+      if (pos[0] === 't') st.top = m;
+      else if (pos[0] === 'm') { st.top = '50%'; ty = '-50%'; }
+      else st.bottom = m;
+
+      if (pos[1] === 'l') st.left = m;
+      else if (pos[1] === 'c') { st.left = '50%'; tx = '-50%'; }
+      else st.right = m;
+
+      if (tx !== '0%' || ty !== '0%') st.transform = `translate(${tx}, ${ty})`;
+      wEls.previewMeta.textContent = `${txt || 'Logo'} · ${posNames[pos] || posNames.bc}`;
+    }
+
+    function renderWatermarkAll() {
+      renderWmTray();
+      renderWmPreviewOverlay();
+    }
+
+    function syncWmControlsFromConfig() {
+      wEls.inpText.value = wmConfig.text;
+      wEls.chkTile.checked = !!wmConfig.tile_mode;
+      wEls.rngSize.value = wmConfig.size_pct;
+      wEls.rngOpacity.value = wmConfig.opacity_pct;
+      wEls.rngMargin.value = wmConfig.margin_pct;
+      wEls.selResize.value = String(wmConfig.resize_max_px);
+      wEls.arrangeGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-val') === wmConfig.arrangement));
+      wEls.colorGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-val') === wmConfig.color_mode));
+      wEls.anchorGrid.querySelectorAll('.anchor-dot').forEach((d) => d.classList.toggle('active', d.getAttribute('data-pos') === wmConfig.position));
+    }
+
+    // Build crisp transparent PNG stamp on an offscreen canvas (100% WYSIWYG for Go compositor)
+    async function renderWatermarkStampDataURL() {
+      const logoImg = await loadImageEl(getWmLogoSrc());
+      const txt = wmConfig.text.trim();
+      const baseLogoW = 560;
+      const logoRatio = (logoImg.naturalHeight || 1) / (logoImg.naturalWidth || 1);
+      const isRow = wmConfig.arrangement === 'row' && !wmConfig.tile_mode;
+
+      // Tint logo on a tiny temp canvas for crisp color without CSS filter dependencies
+      const tintLogo = (lw, lh) => {
+        const lc = document.createElement('canvas');
+        lc.width = lw;
+        lc.height = lh;
+        const lctx = lc.getContext('2d');
+        lctx.drawImage(logoImg, 0, 0, lw, lh);
+        if (wmConfig.color_mode === 'white' || wmConfig.color_mode === 'black') {
+          lctx.globalCompositeOperation = 'source-in';
+          lctx.fillStyle = wmConfig.color_mode === 'white' ? '#ffffff' : '#111111';
+          lctx.fillRect(0, 0, lw, lh);
+        }
+        return lc;
+      };
+
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d');
+      const fontSize = Math.round(baseLogoW * 0.23);
+      const fontSpec = `500 ${fontSize}px Georgia, "Times New Roman", serif`;
+
+      ctx.font = fontSpec;
+      const textWidth = txt ? Math.ceil(ctx.measureText(txt.split('').join('\u200A')).width * 1.18) + 32 : 0;
+      const textHeight = txt ? Math.ceil(fontSize * 1.35) : 0;
+
+      const drawLogoW = isRow ? Math.round(baseLogoW * 0.65) : baseLogoW;
+      const drawLogoH = Math.max(20, Math.round(drawLogoW * logoRatio));
+      const pad = 28;
+
+      let contentW, contentH;
+      if (!txt) {
+        contentW = drawLogoW + pad * 2;
+        contentH = drawLogoH + pad * 2;
+      } else if (isRow) {
+        contentW = drawLogoW + 32 + textWidth + pad * 2;
+        contentH = Math.max(drawLogoH, textHeight) + pad * 2;
+      } else {
+        contentW = Math.max(drawLogoW, textWidth) + pad * 2;
+        contentH = drawLogoH + 20 + textHeight + pad * 2;
+      }
+
+      if (wmConfig.tile_mode) {
+        // Pre-rotate -22 deg onto a slightly larger canvas so tile grid matches preview
+        const angle = (-22 * Math.PI) / 180;
+        const diag = Math.ceil(Math.sqrt(contentW * contentW + contentH * contentH)) + 20;
+        c.width = diag;
+        c.height = diag;
+        ctx.translate(diag / 2, diag / 2);
+        ctx.rotate(angle);
+        ctx.translate(-contentW / 2, -contentH / 2);
+      } else {
+        c.width = contentW;
+        c.height = contentH;
+      }
+
+      const tinted = tintLogo(drawLogoW, drawLogoH);
+      ctx.shadowColor = wmConfig.color_mode === 'black' ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.68)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 3;
+
+      if (!txt) {
+        ctx.drawImage(tinted, pad, pad);
+      } else if (isRow) {
+        ctx.drawImage(tinted, pad, (contentH - drawLogoH) / 2);
+        ctx.font = fontSpec;
+        ctx.fillStyle = wmConfig.color_mode === 'gold' ? '#f4d394' : (wmConfig.color_mode === 'black' ? '#111111' : '#ffffff');
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        drawTrackedText(ctx, txt, pad + drawLogoW + 28, contentH / 2, fontSize * 0.14);
+      } else {
+        ctx.drawImage(tinted, (contentW - drawLogoW) / 2, pad);
+        ctx.font = fontSpec;
+        ctx.fillStyle = wmConfig.color_mode === 'gold' ? '#f4d394' : (wmConfig.color_mode === 'black' ? '#111111' : '#ffffff');
+        ctx.textBaseline = 'top';
+        ctx.textAlign = 'center';
+        drawTrackedText(ctx, txt, contentW / 2, pad + drawLogoH + 18, fontSize * 0.14);
+      }
+
+      return c.toDataURL('image/png');
+    }
+
+    function drawTrackedText(ctx, text, x, y, trackingPx) {
+      const chars = Array.from(text);
+      if (chars.length === 0) return;
+      const widths = chars.map((ch) => ctx.measureText(ch).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + trackingPx * Math.max(0, chars.length - 1);
+      let curX = ctx.textAlign === 'center' ? x - totalW / 2 : x;
+      const prevAlign = ctx.textAlign;
+      ctx.textAlign = 'left';
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], curX, y);
+        curX += widths[i] + trackingPx;
+      }
+      ctx.textAlign = prevAlign;
+    }
+
+    async function pickPhotosForWatermark() {
+      showWmError('');
+      if (wmBusy) return;
+      statusLeft.textContent = currentLang === 'id' ? 'Memilih foto...' : 'Selecting photos...';
+      try {
+        const pickRes = await fetch('/api/watermark/pick-paths', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: currentLang === 'id' ? 'Pilih Foto untuk Watermark' : 'Select Photos to Watermark' }),
+        });
+        const pickData = await pickRes.json();
+        if (!pickRes.ok) throw new Error(pickData.error || 'Failed to pick photos');
+        const paths = pickData.paths || [];
+        if (paths.length === 0) {
+          statusLeft.textContent = currentLang === 'id' ? 'Siap' : 'Ready';
+          return;
+        }
+
+        wmBusy = true;
+        wmAbortCtrl = new AbortController();
+        wEls.btnToolbarAdd.disabled = true;
+        wEls.btnClearTop.disabled = true;
+        wEls.btnExport.disabled = true;
+        const centerBtn = document.getElementById('btnWmCenterAdd');
+        if (centerBtn) {
+          centerBtn.disabled = true;
+          centerBtn.innerHTML = '<span class="spinner"></span> ' + (currentLang === 'id' ? 'Memuat foto...' : 'Loading photos...');
+        }
+
+        wEls.progressBox.classList.remove('hidden');
+        wEls.progressSpinner.classList.remove('hidden');
+        wEls.btnCancel.classList.remove('hidden');
+        wEls.progressFill.style.width = '0%';
+        wEls.progressPct.textContent = '0%';
+        wEls.progressText.textContent = currentLang === 'id' ? 'Memuat foto...' : 'Loading photos...';
+        wEls.progressSub.textContent = `0 / ${paths.length}`;
+        statusLeft.textContent = currentLang === 'id' ? 'Memuat foto ke Watermark...' : 'Loading photos into Watermark...';
+
+        const res = await fetch('/api/watermark/load-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: wmAbortCtrl.signal,
+          body: JSON.stringify({ paths }),
+        });
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'Failed to load photos.'); }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let loadedAdded = [];
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n'); buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === 'file') {
+              wEls.progressFill.style.width = ev.percent + '%';
+              wEls.progressPct.textContent = ev.percent + '%';
+              wEls.progressText.textContent = (currentLang === 'id' ? 'Memuat ' : 'Loading ') + ev.file_name;
+              wEls.progressSub.textContent = `${ev.index} / ${ev.total}`;
+            }
+            if (ev.type === 'done') {
+              wEls.progressFill.style.width = '100%';
+              wEls.progressPct.textContent = '100%';
+              wEls.progressSpinner.classList.add('hidden');
+              wEls.progressText.textContent = currentLang === 'id' ? 'Foto siap' : 'Photos loaded';
+              wmPhotos = ev.photos || wmPhotos;
+              loadedAdded = ev.added || [];
+              if (wmPhotos.length > 0 && wmActivePhotoIdx >= wmPhotos.length) wmActivePhotoIdx = 0;
+              renderWatermarkAll();
+              statusLeft.textContent = `${loadedAdded.length} ${currentLang === 'id' ? 'foto ditambahkan' : 'photo(s) added'} · ${wmPhotos.length} total`;
+            }
+          }
+        }
+      } catch (e) {
+        wEls.progressSpinner.classList.add('hidden');
+        if (e && e.name === 'AbortError') {
+          wEls.progressText.textContent = currentLang === 'id' ? 'Dibatalkan' : 'Cancelled';
+          statusLeft.textContent = currentLang === 'id' ? 'Muat foto dibatalkan' : 'Photo loading cancelled';
+        } else {
+          showWmError(e.message || 'Failed to load photos.');
+          wEls.progressText.textContent = 'Stopped';
+        }
+      } finally {
+        wmBusy = false;
+        wmAbortCtrl = null;
+        wEls.btnCancel.classList.add('hidden');
+        wEls.btnToolbarAdd.disabled = false;
+        const centerBtn = document.getElementById('btnWmCenterAdd');
+        if (centerBtn) {
+          centerBtn.disabled = false;
+          centerBtn.textContent = currentLang === 'id' ? '+ Tambah Foto...' : '+ Add Photos...';
+        }
+        renderWmTray();
+      }
+    }
+
+    // Wiring Watermark Controls
+    setupSegmented(wEls.arrangeGroup, () => wmBusy, (val) => {
+      wmConfig.arrangement = val; renderWmPreviewOverlay(); persistWmConfig();
+    });
+    setupSegmented(wEls.colorGroup, () => wmBusy, (val) => {
+      wmConfig.color_mode = val; renderWmPreviewOverlay(); persistWmConfig();
+    });
+    wEls.anchorGrid.querySelectorAll('.anchor-dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        if (wmBusy) return;
+        wEls.anchorGrid.querySelectorAll('.anchor-dot').forEach((d) => d.classList.remove('active'));
+        dot.classList.add('active');
+        wmConfig.position = dot.getAttribute('data-pos');
+        wmConfig.tile_mode = false;
+        wEls.chkTile.checked = false;
+        renderWmPreviewOverlay();
+        persistWmConfig();
+      });
+    });
+
+    wEls.inpText.addEventListener('input', () => { wmConfig.text = wEls.inpText.value; renderWmPreviewOverlay(); persistWmConfig(); });
+    wEls.chkTile.addEventListener('change', () => { wmConfig.tile_mode = wEls.chkTile.checked; renderWmPreviewOverlay(); persistWmConfig(); });
+    wEls.rngSize.addEventListener('input', () => { wmConfig.size_pct = parseInt(wEls.rngSize.value, 10); renderWmPreviewOverlay(); persistWmConfig(); });
+    wEls.rngOpacity.addEventListener('input', () => { wmConfig.opacity_pct = parseInt(wEls.rngOpacity.value, 10); renderWmPreviewOverlay(); persistWmConfig(); });
+    wEls.rngMargin.addEventListener('input', () => { wmConfig.margin_pct = parseInt(wEls.rngMargin.value, 10); renderWmPreviewOverlay(); persistWmConfig(); });
+    wEls.selResize.addEventListener('change', () => { wmConfig.resize_max_px = parseInt(wEls.selResize.value, 10) || 0; persistWmConfig(); });
+
+    wEls.btnPickLogo.addEventListener('click', async () => {
+      if (wmBusy) return;
+      try {
+        const res = await fetch('/api/watermark/pick-logo', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok && data.data_url) {
+          wmCustomLogoDataURL = data.data_url;
+          wEls.logoName.value = data.name || 'Custom Logo.png';
+          wEls.btnResetLogo.classList.remove('hidden');
+          renderWmPreviewOverlay();
+        }
+      } catch {}
+    });
+    wEls.btnResetLogo.addEventListener('click', () => {
+      wmCustomLogoDataURL = '';
+      wEls.logoName.value = 'Kleiora Lotus (Default)';
+      wEls.btnResetLogo.classList.add('hidden');
+      renderWmPreviewOverlay();
+    });
+
+    wEls.btnBrowseDst.addEventListener('click', async () => {
+      if (wmBusy) return;
+      const dir = await browseFolder(wEls.destDir.value.trim(), currentLang === 'id' ? 'Pilih Folder Tujuan Watermark' : 'Select Watermark Destination Folder');
+      if (dir) wEls.destDir.value = dir;
+    });
+    wEls.btnOpenFolder.addEventListener('click', () => openExplorer(wmLastExportPath));
+    wEls.btnCancel.addEventListener('click', () => { if (wmAbortCtrl) wmAbortCtrl.abort(); });
+
+    async function clearWmPhotosOnly() {
+      if (wmBusy) return;
+      wmPhotos = [];
+      wmActivePhotoIdx = 0;
+      wEls.resultStrip.classList.add('hidden');
+      wEls.progressBox.classList.add('hidden');
+      wEls.btnOpenFolder.classList.add('hidden');
+      showWmError('');
+      await fetch('/api/watermark/clear-photos', { method: 'POST' }).catch(() => {});
+      renderWatermarkAll();
+      statusLeft.textContent = currentLang === 'id' ? 'Siap' : 'Ready';
+    }
+
+    wEls.btnClearTop.addEventListener('click', clearWmPhotosOnly);
+    wEls.btnToolbarAdd.addEventListener('click', () => { if (!wmBusy) pickPhotosForWatermark(); });
+
+    wEls.btnReset.addEventListener('click', async () => {
+      if (wmBusy) return;
+      wmLastExportPath = '';
+      wEls.destDir.value = '';
+      wEls.targetFolder.value = 'WATERMARK - kleiora.grads';
+      await clearWmPhotosOnly();
+    });
+
+    document.getElementById('btnWmCenterAdd').addEventListener('click', () => {
+      if (!wmBusy) pickPhotosForWatermark();
+    });
+
+    wEls.photoTray.addEventListener('click', (e) => {
+      const item = e.target.closest('[data-wm-idx]');
+      if (item) {
+        wmActivePhotoIdx = parseInt(item.getAttribute('data-wm-idx'), 10) || 0;
+        renderWmTray();
+      }
+    });
+
+    wEls.previewImg.addEventListener('load', renderWmPreviewOverlay);
+
+    wEls.btnExport.addEventListener('click', async () => {
+      showWmError('');
+      const dstBase = wEls.destDir.value.trim();
+      if (!dstBase) {
+        showWmError(currentLang === 'id' ? 'Silakan pilih folder tujuan terlebih dahulu.' : 'Please select a destination folder first.');
+        wEls.destDir.focus();
+        return;
+      }
+      if (wmPhotos.length === 0) {
+        showWmError(currentLang === 'id' ? 'Silakan tambahkan foto terlebih dahulu.' : 'Please add photos first.');
+        return;
+      }
+
+      wmBusy = true;
+      wmAbortCtrl = new AbortController();
+      wEls.btnExport.disabled = true;
+      wEls.btnExportText.innerHTML = '<span class="spinner"></span> ' + (currentLang === 'id' ? 'Memproses...' : 'Processing...');
+      wEls.resultStrip.classList.add('hidden');
+      wEls.btnOpenFolder.classList.add('hidden');
+      wEls.progressBox.classList.remove('hidden');
+      wEls.progressSpinner.classList.remove('hidden');
+      wEls.btnCancel.classList.remove('hidden');
+      wEls.progressFill.style.width = '0%';
+      wEls.progressPct.textContent = '0%';
+      wEls.progressText.textContent = currentLang === 'id' ? 'Menyiapkan watermark...' : 'Preparing watermark...';
+      wEls.progressSub.textContent = `0 / ${wmPhotos.length}`;
+      statusLeft.textContent = currentLang === 'id' ? 'Memasang watermark...' : 'Applying watermark...';
+
+      try {
+        const stampDataURL = await renderWatermarkStampDataURL();
+        const res = await fetch('/api/watermark/export-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: wmAbortCtrl.signal,
+          body: JSON.stringify({
+            output_base_dir: dstBase,
+            target_folder_name: wEls.targetFolder.value.trim(),
+            position: wmConfig.position,
+            tile_mode: wmConfig.tile_mode,
+            size_pct: wmConfig.size_pct,
+            opacity_pct: wmConfig.opacity_pct,
+            margin_pct: wmConfig.margin_pct,
+            resize_max_px: wmConfig.resize_max_px,
+            stamp_png_data_url: stampDataURL,
+          }),
+        });
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'Export failed.'); }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n'); buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === 'error') throw new Error(ev.error || 'Watermark export error.');
+            if (ev.type === 'file') {
+              wEls.progressFill.style.width = ev.percent + '%';
+              wEls.progressPct.textContent = ev.percent + '%';
+              wEls.progressText.textContent = ev.file_name;
+              wEls.progressSub.textContent = `${ev.index} / ${ev.total}`;
+            }
+            if (ev.type === 'done') {
+              wEls.progressFill.style.width = '100%';
+              wEls.progressPct.textContent = '100%';
+              wEls.progressSpinner.classList.add('hidden');
+              wEls.progressText.textContent = currentLang === 'id' ? 'Selesai' : 'Completed';
+              wmLastExportPath = ev.target_path || '';
+              let msg = `${ev.exported} ${currentLang === 'id' ? 'foto selesai' : 'photos exported'}`;
+              if (ev.skipped && ev.skipped.length > 0) msg += ` · ${ev.skipped.length} skipped`;
+              if (ev.failed && ev.failed.length > 0) msg += ` · ${ev.failed.length} failed`;
+              wEls.resultTitle.textContent = msg;
+              wEls.resultPath.textContent = wmLastExportPath;
+              wEls.resultStrip.classList.remove('hidden');
+              if (wmLastExportPath) wEls.btnOpenFolder.classList.remove('hidden');
+              statusLeft.textContent = `Done · ${wmLastExportPath}`;
+            }
+          }
+        }
+      } catch (e) {
+        wEls.progressSpinner.classList.add('hidden');
+        if (e && e.name === 'AbortError') {
+          wEls.progressText.textContent = currentLang === 'id' ? 'Dibatalkan' : 'Cancelled';
+          statusLeft.textContent = 'Watermark cancelled';
+        } else {
+          showWmError(e.message || 'Export failed.');
+          wEls.progressText.textContent = 'Stopped';
+        }
+      } finally {
+        wmBusy = false;
+        wmAbortCtrl = null;
+        wEls.btnCancel.classList.add('hidden');
+        updateWmExportButtonLabel();
+      }
+    });
+
+    if (aEls.btnSendToWm) {
+      aEls.btnSendToWm.addEventListener('click', async () => {
+        const ids = albumPhotos.filter((p) => p.finalApproved).map((p) => p.id);
+        if (ids.length === 0) return;
+        try {
+          const res = await fetch('/api/watermark/import-album', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids }),
+          });
+          const data = await res.json();
+          if (res.ok && data.photos) {
+            wmPhotos = data.photos;
+            wmActivePhotoIdx = 0;
+            switchMode('watermark');
+            renderWatermarkAll();
+            statusLeft.textContent = `${wmPhotos.length} approved photos loaded into Watermark`;
+          }
+        } catch {}
+      });
+    }
+
+    fetch('/api/watermark/config')
+      .then((r) => r.json())
+      .then((cfg) => {
+        if (cfg && typeof cfg.size_pct === 'number') {
+          wmConfig = cfg;
+          syncWmControlsFromConfig();
+          renderWmPreviewOverlay();
+        }
+      })
+      .catch(() => {});
 
     // Load persisted custom templates
     fetch('/api/layout/templates')

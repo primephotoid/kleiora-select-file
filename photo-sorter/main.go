@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"encoding/base64"
 	"encoding/json"
 	"io/fs"
 	"log"
@@ -24,6 +25,9 @@ var iconICO []byte
 
 //go:embed icon.png
 var iconPNG []byte
+
+//go:embed kleiora-mark.png
+var kleioraMarkPNG []byte
 
 //go:embed vendor
 var vendorFS embed.FS
@@ -67,6 +71,7 @@ func main() {
 	mux := http.NewServeMux()
 	albumStore := NewAlbumStore()
 	layoutStore := NewLayoutStore()
+	watermarkStore := NewWatermarkStore()
 
 	// Serve embedded offline MediaPipe assets at /vendor/
 	if sub, err := fs.Sub(vendorFS, "vendor"); err == nil {
@@ -98,6 +103,12 @@ func main() {
 		w.Header().Set("Content-Type", "image/png")
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write(iconPNG)
+	})
+
+	mux.HandleFunc("/kleiora-mark.png", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(kleioraMarkPNG)
 	})
 
 	mux.HandleFunc("/api/ping", func(w http.ResponseWriter, r *http.Request) {
@@ -500,6 +511,204 @@ func main() {
 		if _, err := layoutStore.ExportPagesWithProgress(r.Context(), req, sendEv); err != nil {
 			if r.Context().Err() == nil {
 				sendEv(LayoutExportEvent{Type: "error", Error: err.Error()})
+			}
+		}
+	})
+
+	// ==================== WATERMARK API ====================
+	mux.HandleFunc("/api/watermark/config", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			writeJSON(w, http.StatusOK, loadWatermarkConfig())
+			return
+		}
+		if r.Method == http.MethodPost {
+			var cfg WatermarkConfig
+			if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
+				writeError(w, http.StatusBadRequest, "invalid watermark config")
+				return
+			}
+			_ = saveWatermarkConfig(cfg)
+			writeJSON(w, http.StatusOK, cfg)
+			return
+		}
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+	})
+
+	mux.HandleFunc("/api/watermark/pick-paths", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Title string `json:"title"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		paths, err := pickPhotoFilesWindows(body.Title, true)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if paths == nil {
+			paths = []string{}
+		}
+		writeJSON(w, http.StatusOK, map[string]interface{}{"paths": paths})
+	})
+
+	mux.HandleFunc("/api/watermark/load-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Paths []string `json:"paths"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendEv := func(ev interface{}) {
+			b, err := json.Marshal(ev)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		all, added := watermarkStore.AddFilesWithProgress(r.Context(), body.Paths, func(ev WatermarkExportEvent) {
+			if ev.Type != "done" {
+				sendEv(ev)
+			}
+		})
+		if r.Context().Err() == nil {
+			sendEv(map[string]interface{}{
+				"type":    "done",
+				"percent": 100,
+				"photos":  all,
+				"added":   added,
+			})
+		}
+	})
+
+	mux.HandleFunc("/api/watermark/pick-files", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Title string `json:"title"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		paths, err := pickPhotoFilesWindows(body.Title, true)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if len(paths) == 0 {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"photos": watermarkStore.ListAll(), "added": []WatermarkPhotoItem{}})
+			return
+		}
+		all, added := watermarkStore.AddFiles(paths)
+		writeJSON(w, http.StatusOK, map[string]interface{}{"photos": all, "added": added})
+	})
+
+	mux.HandleFunc("/api/watermark/pick-logo", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		p, err := pickLogoFileWindows("Select Watermark Logo (PNG)")
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if p == "" {
+			writeJSON(w, http.StatusOK, map[string]string{"data_url": ""})
+			return
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "failed to read logo PNG")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{
+			"data_url": "data:image/png;base64," + base64.StdEncoding.EncodeToString(b),
+			"name":     filepath.Base(p),
+		})
+	})
+
+	mux.HandleFunc("/api/watermark/import-album", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			IDs []string `json:"ids"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+		items := watermarkStore.ImportFromAlbumStore(albumStore, body.IDs)
+		writeJSON(w, http.StatusOK, map[string]interface{}{"photos": items})
+	})
+
+	mux.HandleFunc("/api/watermark/clear-photos", func(w http.ResponseWriter, r *http.Request) {
+		watermarkStore.Reset()
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	})
+
+	mux.HandleFunc("/api/watermark/preview", func(w http.ResponseWriter, r *http.Request) {
+		id := r.URL.Query().Get("id")
+		rec, ok := watermarkStore.Get(id)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(rec.PreviewJPEG)
+	})
+
+	mux.HandleFunc("/api/watermark/export-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var req WatermarkExportRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendEv := func(ev WatermarkExportEvent) {
+			b, err := json.Marshal(ev)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		if _, err := watermarkStore.ExportWatermarkedWithProgress(r.Context(), req, sendEv); err != nil {
+			if r.Context().Err() == nil {
+				sendEv(WatermarkExportEvent{Type: "error", Error: err.Error()})
 			}
 		}
 	})
