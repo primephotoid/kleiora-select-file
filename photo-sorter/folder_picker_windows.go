@@ -210,6 +210,14 @@ func pickLogoFileWindows(title string) (string, error) {
 	return paths[0], nil
 }
 
+func pickFramePNGWindows(title string) (string, error) {
+	paths, err := pickFilesWithFilterWindows(title, false, "PNG Frame (*.png)", "*.png")
+	if err != nil || len(paths) == 0 {
+		return "", err
+	}
+	return paths[0], nil
+}
+
 func pickFilesWithFilterWindows(title string, allowMulti bool, filterName, filterSpec string) ([]string, error) {
 	type result struct {
 		paths []string

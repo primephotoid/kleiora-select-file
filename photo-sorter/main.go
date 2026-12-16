@@ -72,6 +72,14 @@ func main() {
 	albumStore := NewAlbumStore()
 	layoutStore := NewLayoutStore()
 	watermarkStore := NewWatermarkStore()
+	frameStore := NewFrameStore()
+	initFrameCfg := loadFrameConfig()
+	if initFrameCfg.PortraitPath != "" {
+		_, _ = frameStore.LoadFrameFromPath("portrait", initFrameCfg.PortraitPath)
+	}
+	if initFrameCfg.LandscapePath != "" {
+		_, _ = frameStore.LoadFrameFromPath("landscape", initFrameCfg.LandscapePath)
+	}
 
 	// Serve embedded offline MediaPipe assets at /vendor/
 	if sub, err := fs.Sub(vendorFS, "vendor"); err == nil {
@@ -709,6 +717,252 @@ func main() {
 		if _, err := watermarkStore.ExportWatermarkedWithProgress(r.Context(), req, sendEv); err != nil {
 			if r.Context().Err() == nil {
 				sendEv(WatermarkExportEvent{Type: "error", Error: err.Error()})
+			}
+		}
+	})
+
+	// ==================== PHOTO FRAME API ====================
+	mux.HandleFunc("/api/frame/config", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			cfg := loadFrameConfig()
+			portInfo, landInfo := frameStore.GetTemplateInfos()
+			writeJSON(w, http.StatusOK, map[string]interface{}{
+				"config":          cfg,
+				"portrait_frame":  portInfo,
+				"landscape_frame": landInfo,
+			})
+			return
+		}
+		if r.Method == http.MethodPost {
+			var cfg FrameConfig
+			if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
+				writeError(w, http.StatusBadRequest, "invalid frame config")
+				return
+			}
+			// Preserve frame paths stored on disk when only print/fit settings change
+			cur := loadFrameConfig()
+			if cfg.PortraitPath == "" {
+				if pInfo, _ := frameStore.GetTemplateInfos(); pInfo != nil {
+					cfg.PortraitPath = pInfo.Path
+				} else {
+					cfg.PortraitPath = cur.PortraitPath
+				}
+			}
+			if cfg.LandscapePath == "" {
+				if _, lInfo := frameStore.GetTemplateInfos(); lInfo != nil {
+					cfg.LandscapePath = lInfo.Path
+				} else {
+					cfg.LandscapePath = cur.LandscapePath
+				}
+			}
+			_ = saveFrameConfig(cfg)
+			writeJSON(w, http.StatusOK, normalizeFrameConfig(cfg))
+			return
+		}
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+	})
+
+	mux.HandleFunc("/api/frame/pick-frame", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Orient string `json:"orient"`
+			Title  string `json:"title"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		title := strings.TrimSpace(body.Title)
+		if title == "" {
+			if strings.EqualFold(body.Orient, "landscape") {
+				title = "Select Frame Landscape (PNG)"
+			} else {
+				title = "Select Frame Portrait (PNG)"
+			}
+		}
+		p, err := pickFramePNGWindows(title)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if p == "" {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"cancelled": true})
+			return
+		}
+		info, err := frameStore.LoadFrameFromPath(body.Orient, p)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		cfg := loadFrameConfig()
+		if info.Orient == "landscape" {
+			cfg.LandscapePath = info.Path
+		} else {
+			cfg.PortraitPath = info.Path
+		}
+		_ = saveFrameConfig(cfg)
+		writeJSON(w, http.StatusOK, map[string]interface{}{"frame": info})
+	})
+
+	mux.HandleFunc("/api/frame/clear-frame", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Orient string `json:"orient"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		frameStore.ClearFrame(body.Orient)
+		cfg := loadFrameConfig()
+		if strings.EqualFold(body.Orient, "landscape") {
+			cfg.LandscapePath = ""
+		} else {
+			cfg.PortraitPath = ""
+		}
+		_ = saveFrameConfig(cfg)
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	})
+
+	mux.HandleFunc("/api/frame/frame-image", func(w http.ResponseWriter, r *http.Request) {
+		orient := r.URL.Query().Get("orient")
+		rec, ok := frameStore.GetFrame(orient)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(rec.PNGBytes)
+	})
+
+	mux.HandleFunc("/api/frame/pick-paths", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Title string `json:"title"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		paths, err := pickPhotoFilesWindows(body.Title, true)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if paths == nil {
+			paths = []string{}
+		}
+		writeJSON(w, http.StatusOK, map[string]interface{}{"paths": paths})
+	})
+
+	mux.HandleFunc("/api/frame/load-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Paths []string `json:"paths"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendEv := func(ev interface{}) {
+			b, err := json.Marshal(ev)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		all, added := frameStore.AddFilesWithProgress(r.Context(), body.Paths, func(ev FrameExportEvent) {
+			if ev.Type != "done" {
+				sendEv(ev)
+			}
+		})
+		if r.Context().Err() == nil {
+			sendEv(map[string]interface{}{
+				"type":    "done",
+				"percent": 100,
+				"photos":  all,
+				"added":   added,
+			})
+		}
+	})
+
+	mux.HandleFunc("/api/frame/import-album", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			IDs []string `json:"ids"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+		items := frameStore.ImportFromAlbumStore(albumStore, body.IDs)
+		writeJSON(w, http.StatusOK, map[string]interface{}{"photos": items})
+	})
+
+	mux.HandleFunc("/api/frame/clear-photos", func(w http.ResponseWriter, r *http.Request) {
+		frameStore.Reset()
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	})
+
+	mux.HandleFunc("/api/frame/preview", func(w http.ResponseWriter, r *http.Request) {
+		id := r.URL.Query().Get("id")
+		rec, ok := frameStore.Get(id)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(rec.PreviewJPEG)
+	})
+
+	mux.HandleFunc("/api/frame/export-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var req FrameExportRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request")
+			return
+		}
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendEv := func(ev FrameExportEvent) {
+			b, err := json.Marshal(ev)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		if _, err := frameStore.ExportFramedWithProgress(r.Context(), req, sendEv); err != nil {
+			if r.Context().Err() == nil {
+				sendEv(FrameExportEvent{Type: "error", Error: err.Error()})
 			}
 		}
 	})
