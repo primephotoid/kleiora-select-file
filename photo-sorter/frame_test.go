@@ -97,7 +97,8 @@ func TestComposeFramedPhoto(t *testing.T) {
 		}
 	}
 
-	out := composeFramedPhoto(photo, frame, hole, 200, 200, "cover", FrameCropAdjust{Zoom: 100, PanX: 0, PanY: 0})
+	defFrame := FrameLayerAdjust{Zoom: 100, PanX: 0, PanY: 0}
+	out := composeFramedPhoto(photo, frame, hole, 200, 200, "fit", FrameCropAdjust{Zoom: 100, PanX: 0, PanY: 0}, defFrame)
 
 	// Center inside hole should show red photo
 	center := out.RGBAAt(100, 100)
@@ -111,10 +112,16 @@ func TestComposeFramedPhoto(t *testing.T) {
 	}
 
 	// Zoomed out (<100%) should reveal white background inside cutout edges without leaking into border
-	outZoomedOut := composeFramedPhoto(photo, frame, hole, 200, 200, "cover", FrameCropAdjust{Zoom: 50, PanX: 0, PanY: 0})
+	outZoomedOut := composeFramedPhoto(photo, frame, hole, 200, 200, "fit", FrameCropAdjust{Zoom: 50, PanX: 0, PanY: 0}, defFrame)
 	holeEdge := outZoomedOut.RGBAAt(45, 45)
 	if holeEdge.R < 245 || holeEdge.G < 245 || holeEdge.B < 245 {
 		t.Fatalf("expected white margin inside cutout when zoomed out to 50%%, got %+v", holeEdge)
+	}
+	// Frame zoomed out to 70% should show white paper at outer edges (10,10)
+	outFrameShrink := composeFramedPhoto(photo, frame, hole, 200, 200, "fit", FrameCropAdjust{Zoom: 100}, FrameLayerAdjust{Zoom: 70})
+	outerEdge := outFrameShrink.RGBAAt(10, 10)
+	if outerEdge.R < 245 || outerEdge.G < 245 || outerEdge.B < 245 {
+		t.Fatalf("expected white paper outside shrunken frame at 70%%, got %+v", outerEdge)
 	}
 	// Positive exposure should brighten dark pixels cleanly without affecting border
 	darkPhoto := image.NewRGBA(image.Rect(0, 0, 120, 120))
@@ -123,7 +130,7 @@ func TestComposeFramedPhoto(t *testing.T) {
 			darkPhoto.SetRGBA(x, y, color.RGBA{R: 50, G: 50, B: 50, A: 255})
 		}
 	}
-	outBright := composeFramedPhoto(darkPhoto, frame, hole, 200, 200, "cover", FrameCropAdjust{Zoom: 100, Exposure: 80, Contrast: 20, Shadows: 60})
+	outBright := composeFramedPhoto(darkPhoto, frame, hole, 200, 200, "fit", FrameCropAdjust{Zoom: 100, Exposure: 80, Contrast: 20, Shadows: 60}, defFrame)
 	brightCenter := outBright.RGBAAt(100, 100)
 	if brightCenter.R <= 90 {
 		t.Fatalf("expected lighting adjustments to brighten dark center pixel (>90), got %+v", brightCenter)

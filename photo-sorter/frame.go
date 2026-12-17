@@ -58,15 +58,25 @@ type framePhotoRecord struct {
 	PreviewJPEG []byte
 }
 
-// FrameConfig persists the user's selected PNG frame paths and print preferences.
+// FrameLayerAdjust stores zoom (%) and pan offsets (% of paper dimensions) for a frame PNG overlay.
+type FrameLayerAdjust struct {
+	Zoom int     `json:"zoom"`  // 50..200 (100 = default)
+	PanX float64 `json:"pan_x"` // -50..50
+	PanY float64 `json:"pan_y"` // -50..50
+}
+
+// FrameConfig persists the user's selected PNG frame paths, print preferences, and frame layer adjustments.
 type FrameConfig struct {
-	PortraitPath  string  `json:"portrait_path"`
-	LandscapePath string  `json:"landscape_path"`
-	PrintPreset   string  `json:"print_preset"`   // "frame", "4R", "5R", "8R", "8RS", "10R", "10RS", "12R", "A4", "custom"
-	PrintShortIn  float64 `json:"print_short_in"` // canonical short edge in inches
-	PrintLongIn   float64 `json:"print_long_in"`  // canonical long edge in inches
-	PrintDPI      int     `json:"print_dpi"`
-	FrameFitMode  string  `json:"frame_fit_mode"` // "cover" (Penuh) or "fit" (Utuh)
+	ConfigVersion int              `json:"config_version"` // 2 = defaults FrameFitMode to "fit" (Utuh)
+	PortraitPath  string           `json:"portrait_path"`
+	LandscapePath string           `json:"landscape_path"`
+	PrintPreset   string           `json:"print_preset"`   // "frame", "4R", "5R", "8R", "8RS", "10R", "10RS", "12R", "A4", "custom"
+	PrintShortIn  float64          `json:"print_short_in"` // canonical short edge in inches
+	PrintLongIn   float64          `json:"print_long_in"`  // canonical long edge in inches
+	PrintDPI      int              `json:"print_dpi"`
+	FrameFitMode  string           `json:"frame_fit_mode"` // "fit" (Utuh, default) or "cover" (Penuh)
+	FrameAdjustP  FrameLayerAdjust `json:"frame_adj_p"`
+	FrameAdjustL  FrameLayerAdjust `json:"frame_adj_l"`
 }
 
 // FrameCropAdjust stores per-photo crop zoom (%), pan offsets (% of hole dimensions),
@@ -89,6 +99,8 @@ type FrameExportRequest struct {
 	PrintLongIn  float64                    `json:"print_long_in"`
 	PrintDPI     int                        `json:"print_dpi"`
 	FrameFitMode string                     `json:"frame_fit_mode"`
+	FrameAdjustP FrameLayerAdjust           `json:"frame_adj_p"`
+	FrameAdjustL FrameLayerAdjust           `json:"frame_adj_l"`
 	Adjustments  map[string]FrameCropAdjust `json:"adjustments"`
 }
 
@@ -383,17 +395,33 @@ func frameConfigPath() string {
 	return filepath.Join(dir, "KleioraFlow", "frame_config.json")
 }
 
+func normalizeFrameLayerAdjust(adj FrameLayerAdjust) FrameLayerAdjust {
+	if adj.Zoom < 50 || adj.Zoom > 200 {
+		adj.Zoom = 100
+	}
+	adj.PanX = math.Max(-50, math.Min(50, adj.PanX))
+	adj.PanY = math.Max(-50, math.Min(50, adj.PanY))
+	return adj
+}
+
 func defaultFrameConfig() FrameConfig {
 	return FrameConfig{
-		PrintPreset:  "10R",
-		PrintShortIn: 10,
-		PrintLongIn:  12,
-		PrintDPI:     300,
-		FrameFitMode: "cover",
+		ConfigVersion: 2,
+		PrintPreset:   "10R",
+		PrintShortIn:  10,
+		PrintLongIn:   12,
+		PrintDPI:      300,
+		FrameFitMode:  "fit",
+		FrameAdjustP:  FrameLayerAdjust{Zoom: 100},
+		FrameAdjustL:  FrameLayerAdjust{Zoom: 100},
 	}
 }
 
 func normalizeFrameConfig(cfg FrameConfig) FrameConfig {
+	if cfg.ConfigVersion < 2 {
+		cfg.FrameFitMode = "fit"
+		cfg.ConfigVersion = 2
+	}
 	if cfg.PrintPreset == "" {
 		cfg.PrintPreset = "10R"
 	}
@@ -411,9 +439,11 @@ func normalizeFrameConfig(cfg FrameConfig) FrameConfig {
 	if cfg.PrintDPI < 72 || cfg.PrintDPI > 1200 {
 		cfg.PrintDPI = 300
 	}
-	if cfg.FrameFitMode != "fit" {
-		cfg.FrameFitMode = "cover"
+	if cfg.FrameFitMode != "cover" {
+		cfg.FrameFitMode = "fit"
 	}
+	cfg.FrameAdjustP = normalizeFrameLayerAdjust(cfg.FrameAdjustP)
+	cfg.FrameAdjustL = normalizeFrameLayerAdjust(cfg.FrameAdjustL)
 	return cfg
 }
 
@@ -869,8 +899,9 @@ func compositeFramePNG(dst *image.RGBA, frame *image.NRGBA, fx, fy, fw, fh float
 }
 
 // composeFramedPhoto renders a print-ready framed image combining paper background,
-// Cover-placed photo inside the mapped cutout hole, and the transparent PNG frame on top.
-func composeFramedPhoto(photo image.Image, frame *image.NRGBA, hole FrameHole, targetW, targetH int, frameFitMode string, adj FrameCropAdjust) *image.RGBA {
+// Cover-placed photo inside the mapped cutout hole, and the transparent PNG frame on top
+// with optional frame zoom/pan adjustment.
+func composeFramedPhoto(photo image.Image, frame *image.NRGBA, hole FrameHole, targetW, targetH int, frameFitMode string, adj FrameCropAdjust, frameAdj FrameLayerAdjust) *image.RGBA {
 	if targetW < 10 {
 		targetW = 10
 	}
@@ -897,27 +928,34 @@ func composeFramedPhoto(photo image.Image, frame *image.NRGBA, hole FrameHole, t
 	frameAspect := srcFw / srcFh
 
 	var fDrawW, fDrawH float64
-	if frameFitMode == "fit" {
+	if frameFitMode == "cover" {
 		if frameAspect > paperAspect {
-			fDrawW = paperW
-			fDrawH = fDrawW / frameAspect
-		} else {
 			fDrawH = paperH
 			fDrawW = fDrawH * frameAspect
+		} else {
+			fDrawW = paperW
+			fDrawH = fDrawW / frameAspect
 		}
 	} else {
-		// "cover" (Penuh) default
+		// "fit" (Utuh) default — keeps 100% of frame border & text intact
 		if frameAspect > paperAspect {
-			fDrawH = paperH
-			fDrawW = fDrawH * frameAspect
-		} else {
 			fDrawW = paperW
 			fDrawH = fDrawW / frameAspect
+		} else {
+			fDrawH = paperH
+			fDrawW = fDrawH * frameAspect
 		}
 	}
 
-	fDrawX := (paperW - fDrawW) / 2.0
-	fDrawY := (paperH - fDrawH) / 2.0
+	fa := normalizeFrameLayerAdjust(frameAdj)
+	fZoom := float64(fa.Zoom) / 100.0
+	fDrawW *= fZoom
+	fDrawH *= fZoom
+
+	fCenterX := paperW/2.0 + (fa.PanX/100.0)*paperW
+	fCenterY := paperH/2.0 + (fa.PanY/100.0)*paperH
+	fDrawX := fCenterX - fDrawW/2.0
+	fDrawY := fCenterY - fDrawH/2.0
 	fScaleX := fDrawW / srcFw
 	fScaleY := fDrawH / srcFh
 
@@ -984,9 +1022,11 @@ func (s *FrameStore) ExportFramedWithProgress(ctx context.Context, req FrameExpo
 		dpi = 300
 	}
 	frameFitMode := req.FrameFitMode
-	if frameFitMode != "fit" {
-		frameFitMode = "cover"
+	if frameFitMode != "cover" {
+		frameFitMode = "fit"
 	}
+	frameAdjP := normalizeFrameLayerAdjust(req.FrameAdjustP)
+	frameAdjL := normalizeFrameLayerAdjust(req.FrameAdjustL)
 
 	safeFolder := SanitizeFolderName(req.FolderName)
 	if strings.TrimSpace(req.FolderName) == "" {
@@ -1073,7 +1113,14 @@ func (s *FrameStore) ExportFramedWithProgress(ctx context.Context, req FrameExpo
 			}
 		}
 
-		composed := composeFramedPhoto(srcImg, tpl.Image, tpl.Info.Hole, targetW, targetH, frameFitMode, adj)
+		var frameAdj FrameLayerAdjust
+		if isPort {
+			frameAdj = frameAdjP
+		} else {
+			frameAdj = frameAdjL
+		}
+
+		composed := composeFramedPhoto(srcImg, tpl.Image, tpl.Info.Hole, targetW, targetH, frameFitMode, adj, frameAdj)
 
 		var buf bytes.Buffer
 		if err := jpeg.Encode(&buf, composed, &jpeg.Options{Quality: 95}); err != nil {

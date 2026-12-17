@@ -1801,6 +1801,24 @@
     .frame-crop-handle.ne { top: -6px; right: -6px; cursor: nesw-resize; }
     .frame-crop-handle.sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
     .frame-crop-handle.se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+    .frame-crop-box.frame-mode {
+      border-color: rgba(59, 130, 246, 0.85);
+    }
+    .frame-canvas-box:hover .frame-crop-box.frame-mode,
+    .frame-crop-box.frame-mode.active {
+      border-color: #2563eb;
+    }
+    .frame-crop-box.frame-mode .frame-crop-handle {
+      border-color: #2563eb;
+    }
+    .frame-edit-switch {
+      display: inline-flex;
+      background: var(--seg-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2px; gap: 2px;
+    }
+    .frame-edit-switch .seg-btn {
+      padding: 3px 9px; font-size: 11px; white-space: nowrap;
+    }
     .frame-zoom-bar {
       display: inline-flex; align-items: center; gap: 4px;
       background: var(--input-bg); border: 1px solid var(--border);
@@ -2367,8 +2385,8 @@
               <div>
                 <span class="frame-mini-lbl" data-i18n="frFitPaperLbl">Fit Frame</span>
                 <div class="segmented" id="frFrameFitGroup">
-                  <button type="button" class="seg-btn active" data-val="cover" data-i18n="frFitCover">Cover</button>
-                  <button type="button" class="seg-btn" data-val="fit" data-i18n="frFitWhole">Contain</button>
+                  <button type="button" class="seg-btn active" data-val="fit" data-i18n="frFitWhole">Contain</button>
+                  <button type="button" class="seg-btn" data-val="cover" data-i18n="frFitCover">Cover</button>
                 </div>
               </div>
             </div>
@@ -2377,6 +2395,19 @@
               <span>3000 × 3600 px</span>
               <span>300 DPI · Auto P/L</span>
             </div>
+          </div>
+
+          <div class="frame-card" style="gap:4px;">
+            <div class="field-head" style="margin-bottom:2px;">
+              <span data-i18n="frFrameAdjHead">Frame Adjustment</span>
+              <button id="btnFrLayerReset" type="button" class="link-btn" data-i18n="frResetLight">Reset</button>
+            </div>
+            <div class="wm-slider-row"><span data-i18n="frFZoomLbl">Frame Zoom</span><span class="wm-slider-val" id="frValFZoom">100%</span></div>
+            <input id="frRngFZoom" class="wm-range" type="range" min="50" max="200" value="100" />
+            <div class="wm-slider-row"><span data-i18n="frFPanXLbl">Shift Left / Right</span><span class="wm-slider-val" id="frValFPanX">0%</span></div>
+            <input id="frRngFPanX" class="wm-range" type="range" min="-50" max="50" value="0" />
+            <div class="wm-slider-row"><span data-i18n="frFPanYLbl">Shift Up / Down</span><span class="wm-slider-val" id="frValFPanY">0%</span></div>
+            <input id="frRngFPanY" class="wm-range" type="range" min="-50" max="50" value="0" />
           </div>
 
           <div class="frame-card" style="gap:4px;">
@@ -2597,6 +2628,10 @@
               <button id="btnFrOpenFolder" type="button" class="btn-primary btn-primary-sm hidden" data-i18n="openFolder">Open Folder</button>
               <button id="btnFrToolbarAdd" type="button" class="btn-sec" data-i18n="loadPhotos">+ Add Photos...</button>
               <button id="btnFrClearTop" type="button" class="btn-sec" disabled data-i18n="clear">Clear</button>
+              <div class="frame-edit-switch" id="frEditLayerGroup">
+                <button type="button" class="seg-btn active" data-layer="photo" data-i18n="frEditPhoto">Edit: Photo</button>
+                <button type="button" class="seg-btn" data-layer="frame" data-i18n="frEditFrame">Edit: Frame</button>
+              </div>
               <div class="frame-zoom-bar" id="frZoomBar">
                 <button id="btnFrZoomOut" type="button" class="frame-zoom-btn" title="-10%">-</button>
                 <span id="frZoomBadge" class="frame-zoom-readout">100%</span>
@@ -2771,6 +2806,8 @@
         frMatchPng: 'Match PNG Frame Size', frCustomIn: 'Custom (inch)...',
         frShortIn: 'Width (in)', frLongIn: 'Height (in)', frDpiLbl: 'Print DPI',
         frFitPaperLbl: 'Fit Frame', frFitCover: 'Cover', frFitWhole: 'Contain',
+        frFrameAdjHead: 'Frame Adjustment', frFZoomLbl: 'Frame Zoom', frFPanXLbl: 'Shift Left / Right', frFPanYLbl: 'Shift Up / Down',
+        frEditPhoto: 'Edit: Photo', frEditFrame: 'Edit: Frame',
         frLightHead: 'Photo Lighting', frResetLight: 'Reset', frApplyAll: 'Apply to All',
         frExpLbl: 'Exposure', frConLbl: 'Contrast', frShdLbl: 'Shadows',
         frPreviewHint: 'Select one or more photos (JPG, PNG, RAW) or send approved photos from Album Select to batch-mount into Portrait & Landscape frames.',
@@ -2822,6 +2859,8 @@
         frMatchPng: 'Sesuai Ukuran Frame PNG', frCustomIn: 'Custom (inch)...',
         frShortIn: 'Lebar (in)', frLongIn: 'Tinggi (in)', frDpiLbl: 'DPI Cetak',
         frFitPaperLbl: 'Sesuaikan Frame', frFitCover: 'Penuh', frFitWhole: 'Utuh',
+        frFrameAdjHead: 'Penyesuaian Bingkai', frFZoomLbl: 'Zoom Bingkai', frFPanXLbl: 'Geser Kiri / Kanan', frFPanYLbl: 'Geser Atas / Bawah',
+        frEditPhoto: 'Atur: Foto', frEditFrame: 'Atur: Bingkai',
         frLightHead: 'Cahaya Foto', frResetLight: 'Reset', frApplyAll: 'Terapkan ke Semua',
         frExpLbl: 'Exposure', frConLbl: 'Contrast', frShdLbl: 'Shadows',
         frPreviewHint: 'Pilih 1 atau banyak foto (JPG, PNG, RAW) sekaligus, atau kirim foto lolos dari Album Select untuk dipasang ke frame Portrait & Landscape.',
@@ -4232,7 +4271,7 @@
     const GUIDE_SECTIONS_EN = {
       quickstart: `
         <h3>Quick Start</h3>
-        <p>Kleiora Flow (v1.6) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
+        <p>Kleiora Flow (v1.7) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
         <h4>1. Client Select (Sort by Filename List)</h4>
         <ol>
           <li>Paste your client's selected filenames into File List and choose your Source Folder + Destination folder.</li>
@@ -4253,7 +4292,7 @@
         </ol>
         <h4>5. Photo Frame (Batch Print Framing)</h4>
         <ol>
-          <li>Pick your transparent Portrait &amp; Landscape PNG frames, select inch print size (e.g. <code>10R</code> @ 300 DPI), add photos, fine-tune lighting (Exposure, Contrast, Shadows) and framing with 4 corner handles, and click Export.</li>
+          <li>Pick your transparent Portrait &amp; Landscape PNG frames, select inch print size (e.g. <code>10R</code> @ 300 DPI), add photos, fine-tune photo or frame position/zoom (<code>Edit: Photo | Frame</code>), lighting (Exposure, Contrast, Shadows), and click Export.</li>
         </ol>
       `,
       client: `
@@ -4302,7 +4341,7 @@
         <p>Batch-mount photos directly into transparent Portrait and Landscape PNG frames at exact print dimensions (4R, 5R, 8R, 10R, 12R, A4, or Custom inches @ 300 DPI) without needing external cropping.</p>
         <ul>
           <li>Auto Orientation Pairing: Load mixed Portrait and Landscape photos in one batch — Kleiora Flow automatically pairs each photo with your Portrait or Landscape PNG frame and rotates print dimensions accordingly.</li>
-          <li>Direct Lightroom-Style Crop &amp; Lighting: Drag inside the preview to move your subject, drag any of the 4 golden corner handles (or scroll / <code>-</code> <code>+</code>) to resize <code>50%–300%</code>, and adjust <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per photo (or click <strong>Apply to All</strong>).</li>
+          <li>Direct Photo &amp; Frame Adjustment + Lighting: Switch between <code>Edit: Photo</code> and <code>Edit: Frame</code> to pan directly or drag 4 corner handles (plus left-panel Frame Adjustment sliders for zoom/shift), and adjust <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per photo (or click <strong>Apply to All</strong>).</li>
           <li>Clean Print Export: Click <code>Export</code> to choose your destination folder and generate 300 DPI <code>.jpg</code> files keeping original filenames cleanly.</li>
         </ul>
       `,
@@ -4336,20 +4375,20 @@
         <ul>
           <li>Auto P/L Pairing: Mixed Portrait and Landscape batches automatically pair Portrait photos to Portrait PNG frames and Landscape photos to Landscape PNG frames.</li>
           <li>Cutout &amp; Fit Rule: Automatic transparent cutout detection in PNG frames with fixed <strong>Cover (Full)</strong> photo placement (zero white gaps inside the cutout).</li>
-          <li>Print Lab Dimensions (Inches @ 300 DPI): Presets (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Match PNG Frame</code>, <code>Custom inch</code>) auto-oriented per photo, plus <code>Cover</code> / <code>Contain</code> frame-to-paper fit.</li>
-          <li>Direct Canvas Control, Lighting &amp; Naming: Pan inside photo, resize <code>50%–300%</code> via 4 corner crop handles / scroll / <code>-</code> <code>+</code>, tune per-photo or batch <strong>Exposure / Contrast / Shadows</strong> (WYSIWYG preview &amp; export), and export 300 DPI <code>.jpg</code> keeping original filenames (skipping existing files).</li>
+          <li>Print Lab Dimensions (Inches @ 300 DPI): Presets (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Match PNG Frame</code>, <code>Custom inch</code>) auto-oriented per photo, defaulting Fit Frame to <code>Contain</code> so PNG frames never crop unintentionally (switchable to <code>Cover</code>).</li>
+          <li>Direct Canvas Control, Frame Adjust, Lighting &amp; Naming: Toggle <code>Edit: Photo</code> / <code>Edit: Frame</code> (plus left-panel Frame Zoom/Shift sliders) to pan and resize photo (<code>50%–300%</code>) or frame PNG (<code>50%–200%</code>), tune per-photo or batch <strong>Exposure / Contrast / Shadows</strong> (WYSIWYG preview &amp; export), and export 300 DPI <code>.jpg</code> keeping original filenames (skipping existing files).</li>
         </ul>
       `,
       about: `
         <h3>About Kleiora Flow</h3>
-        <p><strong>Version 1.6</strong> — 100% Offline Photography Workflow Suite.</p>
+        <p><strong>Version 1.7</strong> — 100% Offline Photography Workflow Suite.</p>
         <h4>Modules Included</h4>
         <ul>
           <li><strong>Client Select</strong>: Batch file sorting by client selection list (RAW + JPG / RAW).</li>
           <li><strong>Album Select</strong>: 12-criterion offline AI &amp; pixel quality review with manual approval and direct handoff to production modules.</li>
           <li><strong>Album Layout</strong>: 300 DPI print album page designer with multi-unit dimensions, magnetic snapping, and saved templates.</li>
           <li><strong>Watermark</strong>: Bulk offline Kleiora lotus / custom PNG watermarker with live preview and optional delivery resizing.</li>
-          <li><strong>Photo Frame</strong>: Batch Portrait/Landscape transparent PNG framing at exact inch print sizes (300 DPI) with direct Lightroom-style corner crop and Exposure/Contrast/Shadows lighting controls.</li>
+          <li><strong>Photo Frame</strong>: Batch Portrait/Landscape transparent PNG framing at exact inch print sizes (300 DPI) with direct Photo/Frame position &amp; corner zoom controls, Contain/Cover fit, and Exposure/Contrast/Shadows lighting.</li>
         </ul>
         <h4>Supported Formats</h4>
         <ul>
@@ -4366,7 +4405,7 @@
     const GUIDE_SECTIONS_ID = {
       quickstart: `
         <h3>Mulai Cepat</h3>
-        <p>Kleiora Flow (v1.6) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
+        <p>Kleiora Flow (v1.7) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
         <h4>1. Client Select (Sortir dari Daftar Nama File)</h4>
         <ol>
           <li>Ketik/paste daftar nama file pilihan klien ke Daftar File, lalu pilih Folder Sumber dan Folder Tujuan.</li>
@@ -4387,7 +4426,7 @@
         </ol>
         <h4>5. Photo Frame (Pasang Frame Siap Cetak)</h4>
         <ol>
-          <li>Pilih template Frame Portrait &amp; Landscape PNG, tentukan ukuran cetak inch (misal <code>10R</code> @ 300 DPI), tambahkan foto, atur cahaya (Exposure, Contrast, Shadows) serta posisi/zoom lewat 4 titik sudut preview, lalu klik Ekspor.</li>
+          <li>Pilih template Frame Portrait &amp; Landscape PNG, tentukan ukuran cetak inch (misal <code>10R</code> @ 300 DPI), tambahkan foto, atur posisi/zoom foto maupun bingkai (<code>Atur: Foto | Bingkai</code>) &amp; cahaya (Exposure, Contrast, Shadows), lalu klik Ekspor.</li>
         </ol>
       `,
       client: `
@@ -4436,7 +4475,7 @@
         <p>Pasang frame PNG transparan ke banyak foto sekaligus siap cetak (4R, 5R, 8R, 10R, 12R, A4, atau Custom inci @ 300 DPI) tanpa perlu cropping manual di aplikasi lain.</p>
         <ul>
           <li>Otomatis Portrait &amp; Landscape: Campur foto Portrait dan Landscape dalam satu kali muat — aplikasi otomatis memasangkan Frame Portrait dan Frame Landscape serta memutar sisi kertas cetak.</li>
-          <li>Atur Posisi &amp; Cahaya Langsung: Tarik foto untuk geser objek, tarik 4 titik sudut kotak di preview (atau scroll mouse / tombol <code>-</code> <code>+</code>) untuk zoom <code>50%–300%</code>, serta atur <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per foto atau klik <strong>Terapkan ke Semua</strong>.</li>
+          <li>Atur Foto, Bingkai &amp; Cahaya Langsung: Pilih mode <code>Atur: Foto</code> atau <code>Atur: Bingkai</code> untuk menggeser/zoom lewat preview maupun slider <strong>Penyesuaian Bingkai</strong> di panel kiri, serta atur <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per foto atau klik <strong>Terapkan ke Semua</strong>.</li>
           <li>Ekspor Siap Cetak: Klik <code>Ekspor</code> untuk memilih folder tujuan penyimpanan; nama file asli dipertahankan sebagai <code>.jpg</code> 300 DPI tanpa menimpa file yang sudah ada.</li>
         </ul>
       `,
@@ -4470,20 +4509,20 @@
         <ul>
           <li>Auto-Pair Portrait &amp; Landscape: Foto Portrait otomatis dipasangkan ke Frame Portrait PNG dan foto Landscape ke Frame Landscape PNG dalam satu batch campuran.</li>
           <li>Lubang &amp; Penempatan Foto: Deteksi lubang transparan frame PNG berjalan otomatis dengan penempatan foto selalu <strong>Cover (Penuh)</strong> tanpa celah putih di lubang.</li>
-          <li>Ukuran Cetak Lab (Inch @ 300 DPI): Preset (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Sesuai Frame PNG</code>, <code>Custom inch</code>) memutar sisi kertas otomatis sesuai orientasi foto + opsi <code>Sesuaikan Frame</code> (Penuh / Utuh).</li>
-          <li>Kontrol Preview, Cahaya &amp; Penamaan: Geser posisi foto langsung di canvas, perbesar/perkecil <code>50%–300%</code> via 4 titik sudut / scroll mouse / <code>-</code> <code>+</code>, atur <strong>Exposure / Contrast / Shadows</strong> per foto atau seragam ke seluruh batch (hasil ekspor 100% sama dengan preview), dan ekspor <code>.jpg</code> 300 DPI memakai nama file asli (melewati file yang sudah ada).</li>
+          <li>Ukuran Cetak Lab (Inch @ 300 DPI): Preset (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Sesuai Frame PNG</code>, <code>Custom inch</code>) memutar sisi kertas otomatis; default <code>Sesuaikan Frame</code> di set ke <strong>Utuh</strong> agar desain frame PNG tidak terpotong (tetap bisa diganti ke <code>Penuh</code>).</li>
+          <li>Kontrol Preview, Penyesuaian Bingkai, Cahaya &amp; Penamaan: Switch <code>Atur: Foto</code> / <code>Atur: Bingkai</code> (ditambah slider Zoom &amp; Geser Bingkai di panel kiri) untuk mengatur foto (<code>50%–300%</code>) dan bingkai PNG (<code>50%–200%</code>), atur <strong>Exposure / Contrast / Shadows</strong> per foto atau seragam batch, dan ekspor <code>.jpg</code> 300 DPI memakai nama file asli (melewati file yang sudah ada).</li>
         </ul>
       `,
       about: `
         <h3>Tentang Kleiora Flow</h3>
-        <p><strong>Versi 1.6</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
+        <p><strong>Versi 1.7</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
         <h4>Modul Lengkap Kleiora Flow</h4>
         <ul>
           <li><strong>Client Select</strong>: Sortir cepat file RAW/JPG berdasarkan daftar nama file pilihan klien.</li>
           <li><strong>Album Select</strong>: Tinjau &amp; sortir kualitas foto untuk cetak (12 kriteria + review manual) serta kirim langsung ke modul produksi.</li>
           <li><strong>Album Layout</strong>: Desain halaman album siap cetak 300 DPI dengan satuan fleksibel, hentakan magnet, dan simpan template custom.</li>
           <li><strong>Watermark</strong>: Pasang watermark logo teratai / PNG custom + teks secara massal dengan live preview &amp; opsi resize.</li>
-          <li><strong>Photo Frame</strong>: Pasang frame PNG transparan Portrait &amp; Landscape otomatis siap cetak (ukuran inch @ 300 DPI) dengan kontrol sudut &amp; pencahayaan (Exposure/Contrast/Shadows).</li>
+          <li><strong>Photo Frame</strong>: Pasang frame PNG transparan Portrait &amp; Landscape otomatis siap cetak (ukuran inch @ 300 DPI) dengan penyesuaian foto/bingkai langsung &amp; slider, mode Utuh/Penuh, dan atur cahaya (Exposure/Contrast/Shadows).</li>
         </ul>
         <h4>Format yang Didukung</h4>
         <ul>
@@ -4503,7 +4542,7 @@
         if (sectionKey === 'criteria') {
           infoModalTitle.textContent = currentLang === 'id' ? 'Kleiora Flow — Kriteria & Standar' : 'Kleiora Flow — Criteria & Standards';
         } else {
-          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.6' : 'About Kleiora Flow v1.6';
+          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.7' : 'About Kleiora Flow v1.7';
         }
         infoModalContent.innerHTML = sections[sectionKey];
         infoModal.classList.remove('hidden');
@@ -5946,6 +5985,13 @@
       inpDPI: document.getElementById('inpFrDPI'),
       frameFitGroup: document.getElementById('frFrameFitGroup'),
       printReadout: document.getElementById('frPrintReadout'),
+      btnLayerReset: document.getElementById('btnFrLayerReset'),
+      rngFZoom: document.getElementById('frRngFZoom'),
+      rngFPanX: document.getElementById('frRngFPanX'),
+      rngFPanY: document.getElementById('frRngFPanY'),
+      valFZoom: document.getElementById('frValFZoom'),
+      valFPanX: document.getElementById('frValFPanX'),
+      valFPanY: document.getElementById('frValFPanY'),
       btnLightReset: document.getElementById('btnFrLightReset'),
       btnLightApplyAll: document.getElementById('btnFrLightApplyAll'),
       rngExp: document.getElementById('frRngExp'),
@@ -5971,6 +6017,7 @@
       btnToolbarAdd: document.getElementById('btnFrToolbarAdd'),
       btnCenterAdd: document.getElementById('btnFrCenterAdd'),
       btnClearTop: document.getElementById('btnFrClearTop'),
+      editLayerGroup: document.getElementById('frEditLayerGroup'),
       btnZoomOut: document.getElementById('btnFrZoomOut'),
       zoomBadge: document.getElementById('frZoomBadge'),
       btnZoomIn: document.getElementById('btnFrZoomIn'),
@@ -5997,14 +6044,18 @@
     let frTplPortrait = null; // { info, img }
     let frTplLandscape = null; // { info, img }
     let frConfig = {
+      config_version: 2,
       portrait_path: '',
       landscape_path: '',
       print_preset: '10R',
       print_short_in: 10,
       print_long_in: 12,
       print_dpi: 300,
-      frame_fit_mode: 'cover',
+      frame_fit_mode: 'fit',
+      frame_adj_p: { zoom: 100, pan_x: 0, pan_y: 0 },
+      frame_adj_l: { zoom: 100, pan_x: 0, pan_y: 0 },
     };
+    let frEditLayer = 'photo'; // 'photo' or 'frame'
     let frBusy = false;
     let frAbortCtrl = null;
     let frLastExportPath = '';
@@ -6015,6 +6066,45 @@
         frAdjustments[id] = { zoom: 100, pan_x: 0, pan_y: 0, exposure: 0, contrast: 0, shadows: 0 };
       }
       return frAdjustments[id];
+    }
+
+    function getActiveFrameOrient() {
+      const active = frPhotos[frActiveIdx];
+      if (active) return active.orient === 'portrait' ? 'portrait' : 'landscape';
+      return 'portrait';
+    }
+
+    function getFrLayerAdj(isPort) {
+      const key = isPort ? 'frame_adj_p' : 'frame_adj_l';
+      if (!frConfig[key] || typeof frConfig[key].zoom !== 'number') {
+        frConfig[key] = { zoom: 100, pan_x: 0, pan_y: 0 };
+      }
+      if (frConfig[key].zoom < 50 || frConfig[key].zoom > 200) frConfig[key].zoom = 100;
+      return frConfig[key];
+    }
+
+    function setFrEditLayer(layer) {
+      frEditLayer = layer === 'frame' ? 'frame' : 'photo';
+      frEls.editLayerGroup.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-layer') === frEditLayer);
+      });
+      renderFramePreview();
+    }
+
+    function syncFrFrameSliders() {
+      const isPort = getActiveFrameOrient() === 'portrait';
+      const fa = getFrLayerAdj(isPort);
+      const hasPhotos = frPhotos.length > 0;
+      frEls.rngFZoom.value = fa.zoom || 100;
+      frEls.rngFPanX.value = fa.pan_x || 0;
+      frEls.rngFPanY.value = fa.pan_y || 0;
+      frEls.valFZoom.textContent = (fa.zoom || 100) + '%';
+      frEls.valFPanX.textContent = (fa.pan_x || 0) + '%';
+      frEls.valFPanY.textContent = (fa.pan_y || 0) + '%';
+      frEls.rngFZoom.disabled = !hasPhotos;
+      frEls.rngFPanX.disabled = !hasPhotos;
+      frEls.rngFPanY.disabled = !hasPhotos;
+      frEls.btnLayerReset.disabled = frBusy || !hasPhotos;
     }
 
     function fmtLightVal(v) {
@@ -6156,12 +6246,16 @@
       frEls.inpH.value = frConfig.print_long_in || 12;
       frEls.inpDPI.value = frConfig.print_dpi || 300;
       frEls.frameFitGroup.querySelectorAll('.seg-btn').forEach((b) => {
-        b.classList.toggle('active', b.getAttribute('data-val') === (frConfig.frame_fit_mode || 'cover'));
+        b.classList.toggle('active', b.getAttribute('data-val') === (frConfig.frame_fit_mode || 'fit'));
+      });
+      frEls.editLayerGroup.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-layer') === frEditLayer);
       });
       frEls.inpFrameP.value = frTplPortrait ? frTplPortrait.info.name : '';
       frEls.inpFrameL.value = frTplLandscape ? frTplLandscape.info.name : '';
       frEls.btnClearP.classList.toggle('hidden', !frTplPortrait);
       frEls.btnClearL.classList.toggle('hidden', !frTplLandscape);
+      syncFrFrameSliders();
       syncFrLightSliders();
     }
 
@@ -6189,7 +6283,8 @@
       }
 
       const adj = getFrAdj(active.id);
-      frEls.zoomBadge.textContent = adj.zoom + '%';
+      const frameAdj = getFrLayerAdj(isPort);
+      frEls.zoomBadge.textContent = (frEditLayer === 'frame' ? (frameAdj.zoom || 100) : (adj.zoom || 100)) + '%';
       frEls.activeName.textContent = active.name;
       const sizeText = frConfig.print_preset === 'frame'
         ? (currentLang === 'id' ? 'Ukuran PNG' : 'PNG Size')
@@ -6280,15 +6375,21 @@
       const paperAspect = fw / fh;
       const frameAspect = srcFw / srcFh;
       let fDrawW, fDrawH;
-      if (frConfig.frame_fit_mode === 'fit') {
-        if (frameAspect > paperAspect) { fDrawW = fw; fDrawH = fDrawW / frameAspect; }
-        else { fDrawH = fh; fDrawW = fDrawH * frameAspect; }
-      } else {
+      if (frConfig.frame_fit_mode === 'cover') {
         if (frameAspect > paperAspect) { fDrawH = fh; fDrawW = fDrawH * frameAspect; }
         else { fDrawW = fw; fDrawH = fDrawW / frameAspect; }
+      } else {
+        if (frameAspect > paperAspect) { fDrawW = fw; fDrawH = fDrawW / frameAspect; }
+        else { fDrawH = fh; fDrawW = fDrawH * frameAspect; }
       }
-      const fDrawX = (fw - fDrawW) / 2;
-      const fDrawY = (fh - fDrawH) / 2;
+      const frameAdj = getFrLayerAdj(isPort);
+      const fZoomScale = (frameAdj.zoom || 100) / 100;
+      fDrawW *= fZoomScale;
+      fDrawH *= fZoomScale;
+      const fCenterX = fw / 2 + ((frameAdj.pan_x || 0) / 100) * fw;
+      const fCenterY = fh / 2 + ((frameAdj.pan_y || 0) / 100) * fh;
+      const fDrawX = fCenterX - fDrawW / 2;
+      const fDrawY = fCenterY - fDrawH / 2;
       const fScaleX = fDrawW / srcFw;
       const fScaleY = fDrawH / srcFh;
 
@@ -6327,10 +6428,18 @@
       frCtx.restore();
 
       const dispScale = dispW / fw;
-      frEls.photoCropBox.style.left = Math.round(imgX * dispScale) + 'px';
-      frEls.photoCropBox.style.top = Math.round(imgY * dispScale) + 'px';
-      frEls.photoCropBox.style.width = Math.round(drawW * dispScale) + 'px';
-      frEls.photoCropBox.style.height = Math.round(drawH * dispScale) + 'px';
+      frEls.photoCropBox.classList.toggle('frame-mode', frEditLayer === 'frame');
+      if (frEditLayer === 'frame') {
+        frEls.photoCropBox.style.left = Math.round(fDrawX * dispScale) + 'px';
+        frEls.photoCropBox.style.top = Math.round(fDrawY * dispScale) + 'px';
+        frEls.photoCropBox.style.width = Math.round(fDrawW * dispScale) + 'px';
+        frEls.photoCropBox.style.height = Math.round(fDrawH * dispScale) + 'px';
+      } else {
+        frEls.photoCropBox.style.left = Math.round(imgX * dispScale) + 'px';
+        frEls.photoCropBox.style.top = Math.round(imgY * dispScale) + 'px';
+        frEls.photoCropBox.style.width = Math.round(drawW * dispScale) + 'px';
+        frEls.photoCropBox.style.height = Math.round(drawH * dispScale) + 'px';
+      }
 
       if (hasFrame) {
         frCtx.drawImage(tpl.img, fDrawX, fDrawY, fDrawW, fDrawH);
@@ -6498,12 +6607,13 @@
       }
     }
 
-    // Canvas direct pan & 4-corner resize handles (50% - 300%)
+    // Canvas direct pan & 4-corner resize handles (works for both Edit: Photo and Edit: Frame)
     let frDragState = null;
     frEls.canvasBox.addEventListener('mousedown', (e) => {
       const active = frPhotos[frActiveIdx];
       if (!active) return;
-      const adj = getFrAdj(active.id);
+      const isPort = active.orient === 'portrait';
+      const target = frEditLayer === 'frame' ? getFrLayerAdj(isPort) : getFrAdj(active.id);
       if (e.target.classList.contains('frame-crop-handle')) {
         e.preventDefault();
         e.stopPropagation();
@@ -6512,15 +6622,16 @@
         const centerY = boxRect.top + boxRect.height / 2;
         const startDist = Math.max(12, Math.hypot(e.clientX - centerX, e.clientY - centerY));
         frEls.photoCropBox.classList.add('active');
-        frDragState = { mode: 'zoom', centerX, centerY, startDist, origZoom: adj.zoom || 100 };
+        frDragState = { mode: 'zoom', layer: frEditLayer, centerX, centerY, startDist, origZoom: target.zoom || 100 };
         return;
       }
       frDragState = {
         mode: 'pan',
+        layer: frEditLayer,
         startX: e.clientX,
         startY: e.clientY,
-        origX: adj.pan_x || 0,
-        origY: adj.pan_y || 0,
+        origX: target.pan_x || 0,
+        origY: target.pan_y || 0,
         boxW: frEls.canvasBox.clientWidth || 1,
         boxH: frEls.canvasBox.clientHeight || 1,
       };
@@ -6529,22 +6640,29 @@
       if (!frDragState) return;
       const active = frPhotos[frActiveIdx];
       if (!active) return;
-      const adj = getFrAdj(active.id);
+      const isPort = active.orient === 'portrait';
+      const isFrame = frDragState.layer === 'frame';
+      const target = isFrame ? getFrLayerAdj(isPort) : getFrAdj(active.id);
       if (frDragState.mode === 'zoom') {
         const curDist = Math.max(8, Math.hypot(e.clientX - frDragState.centerX, e.clientY - frDragState.centerY));
-        adj.zoom = Math.max(50, Math.min(300, Math.round(frDragState.origZoom * (curDist / frDragState.startDist))));
+        const maxZ = isFrame ? 200 : 300;
+        target.zoom = Math.max(50, Math.min(maxZ, Math.round(frDragState.origZoom * (curDist / frDragState.startDist))));
       } else {
         const dx = ((e.clientX - frDragState.startX) / frDragState.boxW) * 100;
         const dy = ((e.clientY - frDragState.startY) / frDragState.boxH) * 100;
-        adj.pan_x = Math.max(-80, Math.min(80, Math.round(frDragState.origX + dx)));
-        adj.pan_y = Math.max(-80, Math.min(80, Math.round(frDragState.origY + dy)));
+        const lim = isFrame ? 50 : 80;
+        target.pan_x = Math.max(-lim, Math.min(lim, Math.round(frDragState.origX + dx)));
+        target.pan_y = Math.max(-lim, Math.min(lim, Math.round(frDragState.origY + dy)));
       }
+      if (isFrame) syncFrFrameSliders();
       renderFramePreview();
     });
     window.addEventListener('mouseup', () => {
       if (frDragState) {
+        const wasFrame = frDragState.layer === 'frame';
         frDragState = null;
         frEls.photoCropBox.classList.remove('active');
+        if (wasFrame) persistFrConfig();
       }
     });
 
@@ -6552,6 +6670,14 @@
       const active = frPhotos[frActiveIdx];
       if (!active) return;
       e.preventDefault();
+      if (frEditLayer === 'frame') {
+        const fa = getFrLayerAdj(active.orient === 'portrait');
+        fa.zoom = Math.max(50, Math.min(200, (fa.zoom || 100) + (e.deltaY < 0 ? 5 : -5)));
+        syncFrFrameSliders();
+        renderFramePreview();
+        persistFrConfig();
+        return;
+      }
       const adj = getFrAdj(active.id);
       adj.zoom = Math.max(50, Math.min(300, (adj.zoom || 100) + (e.deltaY < 0 ? 6 : -6)));
       renderFramePreview();
@@ -6559,6 +6685,14 @@
     frEls.canvasBox.addEventListener('dblclick', () => {
       const active = frPhotos[frActiveIdx];
       if (!active) return;
+      if (frEditLayer === 'frame') {
+        const key = active.orient === 'portrait' ? 'frame_adj_p' : 'frame_adj_l';
+        frConfig[key] = { zoom: 100, pan_x: 0, pan_y: 0 };
+        syncFrFrameSliders();
+        renderFramePreview();
+        persistFrConfig();
+        return;
+      }
       const cur = getFrAdj(active.id);
       frAdjustments[active.id] = { ...cur, zoom: 100, pan_x: 0, pan_y: 0 };
       renderFramePreview();
@@ -6643,9 +6777,21 @@
       persistFrConfig();
     });
 
+    frEls.editLayerGroup.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setFrEditLayer(btn.getAttribute('data-layer')));
+    });
+
     frEls.btnZoomOut.addEventListener('click', () => {
       const active = frPhotos[frActiveIdx];
       if (!active) return;
+      if (frEditLayer === 'frame') {
+        const fa = getFrLayerAdj(active.orient === 'portrait');
+        fa.zoom = Math.max(50, (fa.zoom || 100) - 5);
+        syncFrFrameSliders();
+        renderFramePreview();
+        persistFrConfig();
+        return;
+      }
       const adj = getFrAdj(active.id);
       adj.zoom = Math.max(50, (adj.zoom || 100) - 10);
       renderFramePreview();
@@ -6653,6 +6799,14 @@
     frEls.btnZoomIn.addEventListener('click', () => {
       const active = frPhotos[frActiveIdx];
       if (!active) return;
+      if (frEditLayer === 'frame') {
+        const fa = getFrLayerAdj(active.orient === 'portrait');
+        fa.zoom = Math.min(200, (fa.zoom || 100) + 5);
+        syncFrFrameSliders();
+        renderFramePreview();
+        persistFrConfig();
+        return;
+      }
       const adj = getFrAdj(active.id);
       adj.zoom = Math.min(300, (adj.zoom || 100) + 10);
       renderFramePreview();
@@ -6660,9 +6814,51 @@
     frEls.btnResetCrop.addEventListener('click', () => {
       const active = frPhotos[frActiveIdx];
       if (!active) return;
+      if (frEditLayer === 'frame') {
+        const key = active.orient === 'portrait' ? 'frame_adj_p' : 'frame_adj_l';
+        frConfig[key] = { zoom: 100, pan_x: 0, pan_y: 0 };
+        syncFrFrameSliders();
+        renderFramePreview();
+        persistFrConfig();
+        return;
+      }
       const cur = getFrAdj(active.id);
       frAdjustments[active.id] = { ...cur, zoom: 100, pan_x: 0, pan_y: 0 };
       renderFramePreview();
+    });
+
+    // Left-panel Frame Adjustment sliders (Zoom, Shift Left/Right, Shift Up/Down)
+    [
+      [frEls.rngFZoom, 'zoom', 100],
+      [frEls.rngFPanX, 'pan_x', 0],
+      [frEls.rngFPanY, 'pan_y', 0],
+    ].forEach(([rng, key, defVal]) => {
+      rng.addEventListener('input', () => {
+        const isPort = getActiveFrameOrient() === 'portrait';
+        const fa = getFrLayerAdj(isPort);
+        fa[key] = parseInt(rng.value, 10) || defVal;
+        frEditLayer = 'frame';
+        syncFrControls();
+        renderFramePreview();
+        persistFrConfig();
+      });
+      rng.addEventListener('dblclick', () => {
+        const isPort = getActiveFrameOrient() === 'portrait';
+        const fa = getFrLayerAdj(isPort);
+        fa[key] = defVal;
+        syncFrFrameSliders();
+        renderFramePreview();
+        persistFrConfig();
+      });
+    });
+
+    frEls.btnLayerReset.addEventListener('click', () => {
+      if (frBusy) return;
+      const key = getActiveFrameOrient() === 'portrait' ? 'frame_adj_p' : 'frame_adj_l';
+      frConfig[key] = { zoom: 100, pan_x: 0, pan_y: 0 };
+      syncFrFrameSliders();
+      renderFramePreview();
+      persistFrConfig();
     });
 
     // Lighting slider controls (Exposure, Contrast, Shadows)
@@ -6797,7 +6993,9 @@
             print_short_in: parseFloat(frConfig.print_short_in) || 10,
             print_long_in: parseFloat(frConfig.print_long_in) || 12,
             print_dpi: parseInt(frConfig.print_dpi, 10) || 300,
-            frame_fit_mode: frConfig.frame_fit_mode || 'cover',
+            frame_fit_mode: frConfig.frame_fit_mode || 'fit',
+            frame_adj_p: getFrLayerAdj(true),
+            frame_adj_l: getFrLayerAdj(false),
             adjustments: frAdjustments,
           }),
         });
@@ -6885,7 +7083,15 @@
     fetch('/api/frame/config')
       .then((r) => r.json())
       .then(async (data) => {
-        if (data && data.config) frConfig = data.config;
+        if (data && data.config) {
+          frConfig = {
+            ...frConfig,
+            ...data.config,
+            config_version: 2,
+            frame_adj_p: data.config.frame_adj_p || { zoom: 100, pan_x: 0, pan_y: 0 },
+            frame_adj_l: data.config.frame_adj_l || { zoom: 100, pan_x: 0, pan_y: 0 },
+          };
+        }
         if (data && data.portrait_frame) await loadFrameTplImg('portrait', data.portrait_frame);
         if (data && data.landscape_frame) await loadFrameTplImg('landscape', data.landscape_frame);
         renderFrameAll();
