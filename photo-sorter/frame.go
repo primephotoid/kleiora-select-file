@@ -69,11 +69,15 @@ type FrameConfig struct {
 	FrameFitMode  string  `json:"frame_fit_mode"` // "cover" (Penuh) or "fit" (Utuh)
 }
 
-// FrameCropAdjust stores per-photo crop zoom (%) and pan offsets (% of hole dimensions).
+// FrameCropAdjust stores per-photo crop zoom (%), pan offsets (% of hole dimensions),
+// and lighting adjustments (-100..100).
 type FrameCropAdjust struct {
-	Zoom int     `json:"zoom"`  // 50..300 (100 = cover default)
-	PanX float64 `json:"pan_x"` // -80..80
-	PanY float64 `json:"pan_y"` // -80..80
+	Zoom     int     `json:"zoom"`     // 50..300 (100 = cover default)
+	PanX     float64 `json:"pan_x"`    // -80..80
+	PanY     float64 `json:"pan_y"`    // -80..80
+	Exposure int     `json:"exposure"` // -100..100
+	Contrast int     `json:"contrast"` // -100..100
+	Shadows  int     `json:"shadows"`  // -100..100
 }
 
 // FrameExportRequest carries all parameters needed to batch-export framed JPGs.
@@ -563,8 +567,93 @@ func computeFrameTargetDimensions(preset string, shortIn, longIn float64, dpi in
 	return longPx, shortPx
 }
 
+type frameToneLUT struct {
+	active       bool
+	expLUT       [256]float64
+	shadowWeight [256]float64
+	shadows      float64
+	cFactor      float64
+}
+
+func buildFrameToneLUT(adj FrameCropAdjust) frameToneLUT {
+	exp := math.Max(-100, math.Min(100, float64(adj.Exposure)))
+	con := math.Max(-100, math.Min(100, float64(adj.Contrast)))
+	shd := math.Max(-100, math.Min(100, float64(adj.Shadows)))
+
+	var lut frameToneLUT
+	if exp == 0 && con == 0 && shd == 0 {
+		return lut
+	}
+	lut.active = true
+	lut.shadows = shd
+	lut.cFactor = 1.0 + (con/100.0)*0.65
+
+	for i := 0; i < 256; i++ {
+		v := float64(i) / 255.0
+		if exp > 0 {
+			p := 1.0 + (exp/100.0)*1.65
+			v = 1.0 - math.Pow(1.0-v, p)
+		} else if exp < 0 {
+			p := 1.0 + (-exp/100.0)*1.65
+			v = math.Pow(v, p)
+		}
+		lut.expLUT[i] = v
+
+		luma := float64(i) / 255.0
+		t := 1.0 - luma/0.75
+		if t < 0 {
+			t = 0
+		}
+		lut.shadowWeight[i] = math.Pow(t, 1.6)
+	}
+	return lut
+}
+
+func (lut *frameToneLUT) apply(r, g, b float64) (float64, float64, float64) {
+	if !lut.active {
+		return r, g, b
+	}
+	ri := clampUint8(r)
+	gi := clampUint8(g)
+	bi := clampUint8(b)
+
+	fr := lut.expLUT[ri]
+	fg := lut.expLUT[gi]
+	fb := lut.expLUT[bi]
+
+	if lut.shadows != 0 {
+		luma := 0.299*fr + 0.587*fg + 0.114*fb
+		li := int(math.Round(luma * 255.0))
+		if li < 0 {
+			li = 0
+		} else if li > 255 {
+			li = 255
+		}
+		w := lut.shadowWeight[li]
+		if lut.shadows > 0 {
+			amt := (lut.shadows / 100.0) * 0.42 * w
+			fr += (1.0 - fr) * amt
+			fg += (1.0 - fg) * amt
+			fb += (1.0 - fb) * amt
+		} else {
+			mul := 1.0 - ((-lut.shadows/100.0)*0.55*w)
+			fr *= mul
+			fg *= mul
+			fb *= mul
+		}
+	}
+
+	if lut.cFactor != 1.0 {
+		fr = 0.5 + (fr-0.5)*lut.cFactor
+		fg = 0.5 + (fg-0.5)*lut.cFactor
+		fb = 0.5 + (fb-0.5)*lut.cFactor
+	}
+
+	return fr * 255.0, fg * 255.0, fb * 255.0
+}
+
 // drawPhotoInHole renders src into dst clipped strictly to holeRect using Cover scaling,
-// optional zoom (50..300%), and pan offsets (% of hole width/height).
+// optional zoom (50..300%), pan offsets (% of hole width/height), and light adjustments.
 func drawPhotoInHole(dst *image.RGBA, hx, hy, hw, hh float64, src image.Image, adj FrameCropAdjust) {
 	if hw <= 0 || hh <= 0 {
 		return
@@ -616,6 +705,7 @@ func drawPhotoInHole(dst *image.RGBA, hx, hy, hw, hh float64, src image.Image, a
 	srcRGBA := imageToRGBA(src)
 	maxSX := srcRGBA.Bounds().Dx() - 1
 	maxSY := srcRGBA.Bounds().Dy() - 1
+	tone := buildFrameToneLUT(adj)
 
 	for y := clipRect.Min.Y; y < clipRect.Max.Y; y++ {
 		if float64(y)+0.5 < imgY || float64(y)+0.5 >= imgY+drawH {
@@ -669,11 +759,14 @@ func drawPhotoInHole(dst *image.RGBA, hx, hy, hw, hh float64, src image.Image, a
 			r := float64(srcRGBA.Pix[p00])*w00 + float64(srcRGBA.Pix[p10])*w10 + float64(srcRGBA.Pix[p01])*w01 + float64(srcRGBA.Pix[p11])*w11
 			g := float64(srcRGBA.Pix[p00+1])*w00 + float64(srcRGBA.Pix[p10+1])*w10 + float64(srcRGBA.Pix[p01+1])*w01 + float64(srcRGBA.Pix[p11+1])*w11
 			b := float64(srcRGBA.Pix[p00+2])*w00 + float64(srcRGBA.Pix[p10+2])*w10 + float64(srcRGBA.Pix[p01+2])*w01 + float64(srcRGBA.Pix[p11+2])*w11
+			if tone.active {
+				r, g, b = tone.apply(r, g, b)
+			}
 
 			dp := dstRow + x*4
-			dst.Pix[dp] = uint8(math.Round(r))
-			dst.Pix[dp+1] = uint8(math.Round(g))
-			dst.Pix[dp+2] = uint8(math.Round(b))
+			dst.Pix[dp] = clampUint8(r)
+			dst.Pix[dp+1] = clampUint8(g)
+			dst.Pix[dp+2] = clampUint8(b)
 			dst.Pix[dp+3] = 255
 		}
 	}

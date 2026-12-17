@@ -116,9 +116,20 @@ func TestComposeFramedPhoto(t *testing.T) {
 	if holeEdge.R < 245 || holeEdge.G < 245 || holeEdge.B < 245 {
 		t.Fatalf("expected white margin inside cutout when zoomed out to 50%%, got %+v", holeEdge)
 	}
-	borderAfter := outZoomedOut.RGBAAt(10, 10)
-	if borderAfter.B < 50 || borderAfter.R > 40 {
-		t.Fatalf("expected border intact when zoomed out, got %+v", borderAfter)
+	// Positive exposure should brighten dark pixels cleanly without affecting border
+	darkPhoto := image.NewRGBA(image.Rect(0, 0, 120, 120))
+	for y := 0; y < 120; y++ {
+		for x := 0; x < 120; x++ {
+			darkPhoto.SetRGBA(x, y, color.RGBA{R: 50, G: 50, B: 50, A: 255})
+		}
+	}
+	outBright := composeFramedPhoto(darkPhoto, frame, hole, 200, 200, "cover", FrameCropAdjust{Zoom: 100, Exposure: 80, Contrast: 20, Shadows: 60})
+	brightCenter := outBright.RGBAAt(100, 100)
+	if brightCenter.R <= 90 {
+		t.Fatalf("expected lighting adjustments to brighten dark center pixel (>90), got %+v", brightCenter)
+	}
+	if borderStill := outBright.RGBAAt(10, 10); borderStill.B < 50 || borderStill.R > 40 {
+		t.Fatalf("expected frame border untouched by photo lighting, got %+v", borderStill)
 	}
 }
 

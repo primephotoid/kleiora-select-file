@@ -2379,8 +2379,20 @@
             </div>
           </div>
 
-          <div class="frame-info-pill" data-i18n="frTip">
-            Tip: Drag directly on the photo to pan, and drag the 4 corner handles (or mouse scroll) to resize (50%–300%). Double-click to reset.
+          <div class="frame-card" style="gap:4px;">
+            <div class="field-head" style="margin-bottom:2px;">
+              <span data-i18n="frLightHead">Photo Lighting</span>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <button id="btnFrLightReset" type="button" class="link-btn" data-i18n="frResetLight">Reset</button>
+                <button id="btnFrLightApplyAll" type="button" class="btn-sec" style="padding:2px 7px; font-size:10.5px;" data-i18n="frApplyAll">Apply to All</button>
+              </div>
+            </div>
+            <div class="wm-slider-row"><span data-i18n="frExpLbl">Exposure</span><span class="wm-slider-val" id="frValExp">0</span></div>
+            <input id="frRngExp" class="wm-range" type="range" min="-100" max="100" value="0" />
+            <div class="wm-slider-row"><span data-i18n="frConLbl">Contrast</span><span class="wm-slider-val" id="frValCon">0</span></div>
+            <input id="frRngCon" class="wm-range" type="range" min="-100" max="100" value="0" />
+            <div class="wm-slider-row"><span data-i18n="frShdLbl">Shadows</span><span class="wm-slider-val" id="frValShd">0</span></div>
+            <input id="frRngShd" class="wm-range" type="range" min="-100" max="100" value="0" />
           </div>
 
           <div id="frErrorBox" class="error-banner hidden"></div>
@@ -2759,7 +2771,8 @@
         frMatchPng: 'Match PNG Frame Size', frCustomIn: 'Custom (inch)...',
         frShortIn: 'Width (in)', frLongIn: 'Height (in)', frDpiLbl: 'Print DPI',
         frFitPaperLbl: 'Fit Frame', frFitCover: 'Cover', frFitWhole: 'Contain',
-        frTip: 'Tip: Drag directly on the photo to pan, and drag the 4 corner handles (or scroll mouse) to resize (50%–300%). Double-click to reset.',
+        frLightHead: 'Photo Lighting', frResetLight: 'Reset', frApplyAll: 'Apply to All',
+        frExpLbl: 'Exposure', frConLbl: 'Contrast', frShdLbl: 'Shadows',
         frPreviewHint: 'Select one or more photos (JPG, PNG, RAW) or send approved photos from Album Select to batch-mount into Portrait & Landscape frames.',
         wmTextHead: 'Watermark Text', phWmText: 'Leave blank for logo only...',
         wmLogoHead: 'Logo', wmResetLogo: 'Reset Kleiora', wmPickLogo: 'Logo PNG...',
@@ -2809,7 +2822,8 @@
         frMatchPng: 'Sesuai Ukuran Frame PNG', frCustomIn: 'Custom (inch)...',
         frShortIn: 'Lebar (in)', frLongIn: 'Tinggi (in)', frDpiLbl: 'DPI Cetak',
         frFitPaperLbl: 'Sesuaikan Frame', frFitCover: 'Penuh', frFitWhole: 'Utuh',
-        frTip: 'Tip: Tarik foto langsung untuk geser posisi, dan tarik 4 titik sudut di bingkai preview (atau scroll mouse) untuk perbesar/perkecil foto (50%–300%). Klik 2x untuk reset.',
+        frLightHead: 'Cahaya Foto', frResetLight: 'Reset', frApplyAll: 'Terapkan ke Semua',
+        frExpLbl: 'Exposure', frConLbl: 'Contrast', frShdLbl: 'Shadows',
         frPreviewHint: 'Pilih 1 atau banyak foto (JPG, PNG, RAW) sekaligus, atau kirim foto lolos dari Album Select untuk dipasang ke frame Portrait & Landscape.',
         wmTextHead: 'Teks Watermark', phWmText: 'Kosongkan jika logo saja...',
         wmLogoHead: 'Logo', wmResetLogo: 'Reset Kleiora', wmPickLogo: 'Logo PNG...',
@@ -4218,7 +4232,7 @@
     const GUIDE_SECTIONS_EN = {
       quickstart: `
         <h3>Quick Start</h3>
-        <p>Kleiora Flow (v1.5) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
+        <p>Kleiora Flow (v1.6) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
         <h4>1. Client Select (Sort by Filename List)</h4>
         <ol>
           <li>Paste your client's selected filenames into File List and choose your Source Folder + Destination folder.</li>
@@ -4239,7 +4253,7 @@
         </ol>
         <h4>5. Photo Frame (Batch Print Framing)</h4>
         <ol>
-          <li>Pick your transparent Portrait &amp; Landscape PNG frames, select inch print size (e.g. <code>10R</code> @ 300 DPI), add photos, adjust framing directly with 4 corner handles, and click Export.</li>
+          <li>Pick your transparent Portrait &amp; Landscape PNG frames, select inch print size (e.g. <code>10R</code> @ 300 DPI), add photos, fine-tune lighting (Exposure, Contrast, Shadows) and framing with 4 corner handles, and click Export.</li>
         </ol>
       `,
       client: `
@@ -4288,7 +4302,7 @@
         <p>Batch-mount photos directly into transparent Portrait and Landscape PNG frames at exact print dimensions (4R, 5R, 8R, 10R, 12R, A4, or Custom inches @ 300 DPI) without needing external cropping.</p>
         <ul>
           <li>Auto Orientation Pairing: Load mixed Portrait and Landscape photos in one batch — Kleiora Flow automatically pairs each photo with your Portrait or Landscape PNG frame and rotates print dimensions accordingly.</li>
-          <li>Direct Lightroom-Style Crop: Drag directly inside the preview to move your subject, and drag any of the 4 golden corner handles (or use mouse scroll / <code>-</code> <code>+</code> buttons) to resize from <code>50%</code> to <code>300%</code>.</li>
+          <li>Direct Lightroom-Style Crop &amp; Lighting: Drag inside the preview to move your subject, drag any of the 4 golden corner handles (or scroll / <code>-</code> <code>+</code>) to resize <code>50%–300%</code>, and adjust <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per photo (or click <strong>Apply to All</strong>).</li>
           <li>Clean Print Export: Click <code>Export</code> to choose your destination folder and generate 300 DPI <code>.jpg</code> files keeping original filenames cleanly.</li>
         </ul>
       `,
@@ -4323,19 +4337,19 @@
           <li>Auto P/L Pairing: Mixed Portrait and Landscape batches automatically pair Portrait photos to Portrait PNG frames and Landscape photos to Landscape PNG frames.</li>
           <li>Cutout &amp; Fit Rule: Automatic transparent cutout detection in PNG frames with fixed <strong>Cover (Full)</strong> photo placement (zero white gaps inside the cutout).</li>
           <li>Print Lab Dimensions (Inches @ 300 DPI): Presets (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Match PNG Frame</code>, <code>Custom inch</code>) auto-oriented per photo, plus <code>Cover</code> / <code>Contain</code> frame-to-paper fit.</li>
-          <li>Direct Canvas Control &amp; Naming: Pan inside photo, resize <code>50%–300%</code> via 4 corner crop handles / scroll / <code>-</code> <code>+</code>, and export 300 DPI <code>.jpg</code> keeping original filenames (skipping existing files).</li>
+          <li>Direct Canvas Control, Lighting &amp; Naming: Pan inside photo, resize <code>50%–300%</code> via 4 corner crop handles / scroll / <code>-</code> <code>+</code>, tune per-photo or batch <strong>Exposure / Contrast / Shadows</strong> (WYSIWYG preview &amp; export), and export 300 DPI <code>.jpg</code> keeping original filenames (skipping existing files).</li>
         </ul>
       `,
       about: `
         <h3>About Kleiora Flow</h3>
-        <p><strong>Version 1.5</strong> — 100% Offline Photography Workflow Suite.</p>
+        <p><strong>Version 1.6</strong> — 100% Offline Photography Workflow Suite.</p>
         <h4>Modules Included</h4>
         <ul>
           <li><strong>Client Select</strong>: Batch file sorting by client selection list (RAW + JPG / RAW).</li>
           <li><strong>Album Select</strong>: 12-criterion offline AI &amp; pixel quality review with manual approval and direct handoff to production modules.</li>
           <li><strong>Album Layout</strong>: 300 DPI print album page designer with multi-unit dimensions, magnetic snapping, and saved templates.</li>
           <li><strong>Watermark</strong>: Bulk offline Kleiora lotus / custom PNG watermarker with live preview and optional delivery resizing.</li>
-          <li><strong>Photo Frame</strong>: Batch Portrait/Landscape transparent PNG framing at exact inch print sizes (300 DPI) with direct Lightroom-style corner crop controls.</li>
+          <li><strong>Photo Frame</strong>: Batch Portrait/Landscape transparent PNG framing at exact inch print sizes (300 DPI) with direct Lightroom-style corner crop and Exposure/Contrast/Shadows lighting controls.</li>
         </ul>
         <h4>Supported Formats</h4>
         <ul>
@@ -4352,7 +4366,7 @@
     const GUIDE_SECTIONS_ID = {
       quickstart: `
         <h3>Mulai Cepat</h3>
-        <p>Kleiora Flow (v1.5) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
+        <p>Kleiora Flow (v1.6) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
         <h4>1. Client Select (Sortir dari Daftar Nama File)</h4>
         <ol>
           <li>Ketik/paste daftar nama file pilihan klien ke Daftar File, lalu pilih Folder Sumber dan Folder Tujuan.</li>
@@ -4373,7 +4387,7 @@
         </ol>
         <h4>5. Photo Frame (Pasang Frame Siap Cetak)</h4>
         <ol>
-          <li>Pilih template Frame Portrait &amp; Landscape PNG, tentukan ukuran cetak inch (misal <code>10R</code> @ 300 DPI), tambahkan foto, atur posisi/zoom langsung lewat 4 titik sudut preview, lalu klik Ekspor.</li>
+          <li>Pilih template Frame Portrait &amp; Landscape PNG, tentukan ukuran cetak inch (misal <code>10R</code> @ 300 DPI), tambahkan foto, atur cahaya (Exposure, Contrast, Shadows) serta posisi/zoom lewat 4 titik sudut preview, lalu klik Ekspor.</li>
         </ol>
       `,
       client: `
@@ -4422,7 +4436,7 @@
         <p>Pasang frame PNG transparan ke banyak foto sekaligus siap cetak (4R, 5R, 8R, 10R, 12R, A4, atau Custom inci @ 300 DPI) tanpa perlu cropping manual di aplikasi lain.</p>
         <ul>
           <li>Otomatis Portrait &amp; Landscape: Campur foto Portrait dan Landscape dalam satu kali muat — aplikasi otomatis memasangkan Frame Portrait dan Frame Landscape serta memutar sisi kertas cetak.</li>
-          <li>Atur Posisi Langsung (Ala Lightroom): Tarik foto untuk menggeser wajah/subjek, dan tarik 4 titik sudut kotak di preview (atau scroll mouse / tombol <code>-</code> <code>+</code>) untuk perbesar/perkecil <code>50%–300%</code>.</li>
+          <li>Atur Posisi &amp; Cahaya Langsung: Tarik foto untuk geser objek, tarik 4 titik sudut kotak di preview (atau scroll mouse / tombol <code>-</code> <code>+</code>) untuk zoom <code>50%–300%</code>, serta atur <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per foto atau klik <strong>Terapkan ke Semua</strong>.</li>
           <li>Ekspor Siap Cetak: Klik <code>Ekspor</code> untuk memilih folder tujuan penyimpanan; nama file asli dipertahankan sebagai <code>.jpg</code> 300 DPI tanpa menimpa file yang sudah ada.</li>
         </ul>
       `,
@@ -4457,19 +4471,19 @@
           <li>Auto-Pair Portrait &amp; Landscape: Foto Portrait otomatis dipasangkan ke Frame Portrait PNG dan foto Landscape ke Frame Landscape PNG dalam satu batch campuran.</li>
           <li>Lubang &amp; Penempatan Foto: Deteksi lubang transparan frame PNG berjalan otomatis dengan penempatan foto selalu <strong>Cover (Penuh)</strong> tanpa celah putih di lubang.</li>
           <li>Ukuran Cetak Lab (Inch @ 300 DPI): Preset (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Sesuai Frame PNG</code>, <code>Custom inch</code>) memutar sisi kertas otomatis sesuai orientasi foto + opsi <code>Sesuaikan Frame</code> (Penuh / Utuh).</li>
-          <li>Kontrol Preview &amp; Penamaan: Geser posisi foto langsung di canvas, perbesar/perkecil <code>50%–300%</code> via 4 titik sudut / scroll mouse / <code>-</code> <code>+</code>, dan ekspor <code>.jpg</code> 300 DPI memakai nama file asli (melewati file yang sudah ada).</li>
+          <li>Kontrol Preview, Cahaya &amp; Penamaan: Geser posisi foto langsung di canvas, perbesar/perkecil <code>50%–300%</code> via 4 titik sudut / scroll mouse / <code>-</code> <code>+</code>, atur <strong>Exposure / Contrast / Shadows</strong> per foto atau seragam ke seluruh batch (hasil ekspor 100% sama dengan preview), dan ekspor <code>.jpg</code> 300 DPI memakai nama file asli (melewati file yang sudah ada).</li>
         </ul>
       `,
       about: `
         <h3>Tentang Kleiora Flow</h3>
-        <p><strong>Versi 1.5</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
+        <p><strong>Versi 1.6</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
         <h4>Modul Lengkap Kleiora Flow</h4>
         <ul>
           <li><strong>Client Select</strong>: Sortir cepat file RAW/JPG berdasarkan daftar nama file pilihan klien.</li>
           <li><strong>Album Select</strong>: Tinjau &amp; sortir kualitas foto untuk cetak (12 kriteria + review manual) serta kirim langsung ke modul produksi.</li>
           <li><strong>Album Layout</strong>: Desain halaman album siap cetak 300 DPI dengan satuan fleksibel, hentakan magnet, dan simpan template custom.</li>
           <li><strong>Watermark</strong>: Pasang watermark logo teratai / PNG custom + teks secara massal dengan live preview &amp; opsi resize.</li>
-          <li><strong>Photo Frame</strong>: Pasang frame PNG transparan Portrait &amp; Landscape otomatis siap cetak (ukuran inch @ 300 DPI) dengan kontrol sudut ala Lightroom.</li>
+          <li><strong>Photo Frame</strong>: Pasang frame PNG transparan Portrait &amp; Landscape otomatis siap cetak (ukuran inch @ 300 DPI) dengan kontrol sudut &amp; pencahayaan (Exposure/Contrast/Shadows).</li>
         </ul>
         <h4>Format yang Didukung</h4>
         <ul>
@@ -4489,7 +4503,7 @@
         if (sectionKey === 'criteria') {
           infoModalTitle.textContent = currentLang === 'id' ? 'Kleiora Flow — Kriteria & Standar' : 'Kleiora Flow — Criteria & Standards';
         } else {
-          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.5' : 'About Kleiora Flow v1.5';
+          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.6' : 'About Kleiora Flow v1.6';
         }
         infoModalContent.innerHTML = sections[sectionKey];
         infoModal.classList.remove('hidden');
@@ -5932,6 +5946,14 @@
       inpDPI: document.getElementById('inpFrDPI'),
       frameFitGroup: document.getElementById('frFrameFitGroup'),
       printReadout: document.getElementById('frPrintReadout'),
+      btnLightReset: document.getElementById('btnFrLightReset'),
+      btnLightApplyAll: document.getElementById('btnFrLightApplyAll'),
+      rngExp: document.getElementById('frRngExp'),
+      rngCon: document.getElementById('frRngCon'),
+      rngShd: document.getElementById('frRngShd'),
+      valExp: document.getElementById('frValExp'),
+      valCon: document.getElementById('frValCon'),
+      valShd: document.getElementById('frValShd'),
       errorBox: document.getElementById('frErrorBox'),
       progressBox: document.getElementById('frProgressBox'),
       progressSpinner: document.getElementById('frProgressSpinner'),
@@ -5969,8 +5991,9 @@
 
     let frPhotos = [];
     let frActiveIdx = 0;
-    let frAdjustments = {}; // id -> { zoom: 100, pan_x: 0, pan_y: 0 }
+    let frAdjustments = {}; // id -> { zoom, pan_x, pan_y, exposure, contrast, shadows }
     let frLoadedImages = {}; // id -> Image
+    let frTonedCache = {}; // id -> { key, canvas }
     let frTplPortrait = null; // { info, img }
     let frTplLandscape = null; // { info, img }
     let frConfig = {
@@ -5988,8 +6011,110 @@
     let frConfigTimer = null;
 
     function getFrAdj(id) {
-      if (!frAdjustments[id]) frAdjustments[id] = { zoom: 100, pan_x: 0, pan_y: 0 };
+      if (!frAdjustments[id]) {
+        frAdjustments[id] = { zoom: 100, pan_x: 0, pan_y: 0, exposure: 0, contrast: 0, shadows: 0 };
+      }
       return frAdjustments[id];
+    }
+
+    function fmtLightVal(v) {
+      const n = parseInt(v, 10) || 0;
+      return n > 0 ? `+${n}` : `${n}`;
+    }
+
+    function syncFrLightSliders() {
+      const hasPhotos = frPhotos.length > 0;
+      const active = frPhotos[frActiveIdx];
+      const adj = active ? getFrAdj(active.id) : { exposure: 0, contrast: 0, shadows: 0 };
+      frEls.rngExp.value = adj.exposure || 0;
+      frEls.rngCon.value = adj.contrast || 0;
+      frEls.rngShd.value = adj.shadows || 0;
+      frEls.valExp.textContent = fmtLightVal(adj.exposure || 0);
+      frEls.valCon.textContent = fmtLightVal(adj.contrast || 0);
+      frEls.valShd.textContent = fmtLightVal(adj.shadows || 0);
+      frEls.rngExp.disabled = !hasPhotos;
+      frEls.rngCon.disabled = !hasPhotos;
+      frEls.rngShd.disabled = !hasPhotos;
+      frEls.btnLightReset.disabled = frBusy || !hasPhotos;
+      frEls.btnLightApplyAll.disabled = frBusy || frPhotos.length < 2;
+    }
+
+    // Fast cached tone-adjusted source matching Go export's Exposure / Contrast / Shadows LUT math 1:1
+    function getTonedFrSource(photoId, img, adj) {
+      const exp = Math.max(-100, Math.min(100, adj.exposure || 0));
+      const con = Math.max(-100, Math.min(100, adj.contrast || 0));
+      const shd = Math.max(-100, Math.min(100, adj.shadows || 0));
+      if (exp === 0 && con === 0 && shd === 0) return img;
+
+      const key = `${exp}|${con}|${shd}`;
+      const cached = frTonedCache[photoId];
+      if (cached && cached.key === key) return cached.canvas;
+
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      const c = (cached && cached.canvas) ? cached.canvas : document.createElement('canvas');
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+      }
+      const cctx = c.getContext('2d');
+      cctx.drawImage(img, 0, 0, w, h);
+      const imgData = cctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+
+      const expLUT = new Float64Array(256);
+      const shadowWeight = new Float64Array(256);
+      for (let i = 0; i < 256; i++) {
+        let v = i / 255;
+        if (exp > 0) v = 1 - Math.pow(1 - v, 1 + (exp / 100) * 1.65);
+        else if (exp < 0) v = Math.pow(v, 1 + (-exp / 100) * 1.65);
+        expLUT[i] = v;
+
+        const t = Math.max(0, 1 - (i / 255) / 0.75);
+        shadowWeight[i] = Math.pow(t, 1.6);
+      }
+
+      const cFactor = 1 + (con / 100) * 0.65;
+      const shdPos = shd > 0 ? (shd / 100) * 0.42 : 0;
+      const shdNeg = shd < 0 ? (-shd / 100) * 0.55 : 0;
+
+      for (let i = 0; i < d.length; i += 4) {
+        let r = expLUT[d[i]];
+        let g = expLUT[d[i + 1]];
+        let b = expLUT[d[i + 2]];
+
+        if (shd !== 0) {
+          let li = Math.round((0.299 * r + 0.587 * g + 0.114 * b) * 255);
+          if (li < 0) li = 0;
+          else if (li > 255) li = 255;
+          const sw = shadowWeight[li];
+          if (shd > 0) {
+            const amt = shdPos * sw;
+            r += (1 - r) * amt;
+            g += (1 - g) * amt;
+            b += (1 - b) * amt;
+          } else {
+            const mul = 1 - shdNeg * sw;
+            r *= mul;
+            g *= mul;
+            b *= mul;
+          }
+        }
+
+        if (cFactor !== 1) {
+          r = 0.5 + (r - 0.5) * cFactor;
+          g = 0.5 + (g - 0.5) * cFactor;
+          b = 0.5 + (b - 0.5) * cFactor;
+        }
+
+        d[i] = r <= 0 ? 0 : (r >= 1 ? 255 : Math.round(r * 255));
+        d[i + 1] = g <= 0 ? 0 : (g >= 1 ? 255 : Math.round(g * 255));
+        d[i + 2] = b <= 0 ? 0 : (b >= 1 ? 255 : Math.round(b * 255));
+      }
+
+      cctx.putImageData(imgData, 0, 0);
+      frTonedCache[photoId] = { key, canvas: c };
+      return c;
     }
 
     function showFrError(msg) {
@@ -6037,6 +6162,7 @@
       frEls.inpFrameL.value = frTplLandscape ? frTplLandscape.info.name : '';
       frEls.btnClearP.classList.toggle('hidden', !frTplPortrait);
       frEls.btnClearL.classList.toggle('hidden', !frTplLandscape);
+      syncFrLightSliders();
     }
 
     function updateFrReadoutAndToolbar() {
@@ -6174,6 +6300,7 @@
       };
 
       const adj = getFrAdj(active.id);
+      const drawSource = getTonedFrSource(active.id, photoImg, adj);
 
       frCtx.save();
       frCtx.beginPath();
@@ -6196,7 +6323,7 @@
       const cy = hole.y + hole.h / 2 + ((adj.pan_y || 0) / 100) * hole.h;
       const imgX = cx - drawW / 2;
       const imgY = cy - drawH / 2;
-      frCtx.drawImage(photoImg, imgX, imgY, drawW, drawH);
+      frCtx.drawImage(drawSource, imgX, imgY, drawW, drawH);
       frCtx.restore();
 
       const dispScale = dispW / fw;
@@ -6432,7 +6559,8 @@
     frEls.canvasBox.addEventListener('dblclick', () => {
       const active = frPhotos[frActiveIdx];
       if (!active) return;
-      frAdjustments[active.id] = { zoom: 100, pan_x: 0, pan_y: 0 };
+      const cur = getFrAdj(active.id);
+      frAdjustments[active.id] = { ...cur, zoom: 100, pan_x: 0, pan_y: 0 };
       renderFramePreview();
     });
 
@@ -6532,8 +6660,60 @@
     frEls.btnResetCrop.addEventListener('click', () => {
       const active = frPhotos[frActiveIdx];
       if (!active) return;
-      frAdjustments[active.id] = { zoom: 100, pan_x: 0, pan_y: 0 };
+      const cur = getFrAdj(active.id);
+      frAdjustments[active.id] = { ...cur, zoom: 100, pan_x: 0, pan_y: 0 };
       renderFramePreview();
+    });
+
+    // Lighting slider controls (Exposure, Contrast, Shadows)
+    [
+      [frEls.rngExp, 'exposure'],
+      [frEls.rngCon, 'contrast'],
+      [frEls.rngShd, 'shadows'],
+    ].forEach(([rng, key]) => {
+      rng.addEventListener('input', () => {
+        const active = frPhotos[frActiveIdx];
+        if (!active) return;
+        const adj = getFrAdj(active.id);
+        adj[key] = parseInt(rng.value, 10) || 0;
+        syncFrLightSliders();
+        renderFramePreview();
+      });
+      rng.addEventListener('dblclick', () => {
+        const active = frPhotos[frActiveIdx];
+        if (!active) return;
+        const adj = getFrAdj(active.id);
+        adj[key] = 0;
+        syncFrLightSliders();
+        renderFramePreview();
+      });
+    });
+
+    frEls.btnLightReset.addEventListener('click', () => {
+      const active = frPhotos[frActiveIdx];
+      if (!active || frBusy) return;
+      const cur = getFrAdj(active.id);
+      frAdjustments[active.id] = { ...cur, exposure: 0, contrast: 0, shadows: 0 };
+      delete frTonedCache[active.id];
+      syncFrLightSliders();
+      renderFramePreview();
+    });
+
+    frEls.btnLightApplyAll.addEventListener('click', () => {
+      const active = frPhotos[frActiveIdx];
+      if (!active || frBusy || frPhotos.length === 0) return;
+      const srcAdj = getFrAdj(active.id);
+      frPhotos.forEach((p) => {
+        const cur = getFrAdj(p.id);
+        cur.exposure = srcAdj.exposure || 0;
+        cur.contrast = srcAdj.contrast || 0;
+        cur.shadows = srcAdj.shadows || 0;
+        delete frTonedCache[p.id];
+      });
+      renderFramePreview();
+      statusLeft.textContent = currentLang === 'id'
+        ? `Pengaturan cahaya diterapkan ke semua ${frPhotos.length} foto`
+        : `Lighting applied to all ${frPhotos.length} photos`;
     });
 
     frEls.photoTray.addEventListener('click', (e) => {
@@ -6554,6 +6734,7 @@
       frActiveIdx = 0;
       frAdjustments = {};
       frLoadedImages = {};
+      frTonedCache = {};
       frEls.resultStrip.classList.add('hidden');
       frEls.progressBox.classList.add('hidden');
       frEls.btnOpenFolder.classList.add('hidden');
@@ -6690,6 +6871,7 @@
             frActiveIdx = 0;
             frAdjustments = {};
             frLoadedImages = {};
+            frTonedCache = {};
             switchMode('frame');
             renderFrameAll();
             statusLeft.textContent = `${frPhotos.length} approved photos loaded into Photo Frame`;
