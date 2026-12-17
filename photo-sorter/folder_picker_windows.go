@@ -18,7 +18,9 @@ type guid struct {
 
 var (
 	clsidFileOpenDialog = guid{0xDC1C5A9C, 0xE88A, 0x4DDE, [8]byte{0xA5, 0xA1, 0x60, 0xF8, 0x2A, 0x20, 0xAE, 0xF7}}
+	clsidFileSaveDialog = guid{0xC0B4E2F3, 0xBA21, 0x4773, [8]byte{0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B}}
 	iidIFileOpenDialog  = guid{0xD57C7288, 0xD4AD, 0x4768, [8]byte{0xBE, 0x02, 0x9D, 0x96, 0x95, 0x32, 0xD9, 0x60}}
+	iidIFileSaveDialog  = guid{0x84BCCD23, 0x5FDE, 0x4CDB, [8]byte{0xAE, 0xA4, 0xAF, 0x64, 0xB8, 0x3D, 0x78, 0xAB}}
 	iidIShellItem       = guid{0x43826D1E, 0xE718, 0x42EE, [8]byte{0xBC, 0x55, 0xA1, 0xE2, 0x61, 0xC3, 0x7B, 0xFE}}
 
 	modOle32   = syscall.NewLazyDLL("ole32.dll")
@@ -216,6 +218,112 @@ func pickFramePNGWindows(title string) (string, error) {
 		return "", err
 	}
 	return paths[0], nil
+}
+
+func pickOpenProjectWindows(title string) (string, error) {
+	paths, err := pickFilesWithFilterWindows(title, false, "Kleiora Project (*.kframe;*.json)", "*.kframe;*.json")
+	if err != nil || len(paths) == 0 {
+		return "", err
+	}
+	return paths[0], nil
+}
+
+// pickSaveProjectWindows opens the native Windows Explorer Save File dialog for Photo Frame projects.
+func pickSaveProjectWindows(title, defaultFileName string) (string, error) {
+	type result struct {
+		path string
+		err  error
+	}
+	ch := make(chan result, 1)
+
+	go func() {
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+
+		hr, _, _ := procCoInitializeEx.Call(0, coinitApartmentThreaded)
+		if hr == 0 || hr == 1 {
+			defer procCoUninitialize.Call()
+		}
+
+		var dialog *comObject
+		hr, _, _ = procCoCreateInstance.Call(
+			uintptr(unsafe.Pointer(&clsidFileSaveDialog)),
+			0,
+			clsctxInprocServer,
+			uintptr(unsafe.Pointer(&iidIFileSaveDialog)),
+			uintptr(unsafe.Pointer(&dialog)),
+		)
+		if int32(hr) < 0 || dialog == nil {
+			ch <- result{err: fmt.Errorf("failed to create save dialog (0x%x)", uint32(hr))}
+			return
+		}
+		defer dialog.release()
+
+		// SetFileTypes (vtable index 4)
+		name1, _ := syscall.UTF16PtrFromString("Kleiora Project (*.kframe)")
+		spec1, _ := syscall.UTF16PtrFromString("*.kframe")
+		name2, _ := syscall.UTF16PtrFromString("JSON (*.json)")
+		spec2, _ := syscall.UTF16PtrFromString("*.json")
+		filters := []comDlgFilterSpec{
+			{Name: name1, Spec: spec1},
+			{Name: name2, Spec: spec2},
+		}
+		_, _, _ = syscall.SyscallN(dialog.vtblEntry(4), uintptr(unsafe.Pointer(dialog)), uintptr(len(filters)), uintptr(unsafe.Pointer(&filters[0])))
+
+		// SetFileName (15) & SetDefaultExtension (22)
+		if strings.TrimSpace(defaultFileName) == "" {
+			defaultFileName = "Kleiora-PhotoFrame.kframe"
+		}
+		if fnPtr, err := syscall.UTF16PtrFromString(defaultFileName); err == nil {
+			_, _, _ = syscall.SyscallN(dialog.vtblEntry(15), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(fnPtr)))
+		}
+		if extPtr, err := syscall.UTF16PtrFromString("kframe"); err == nil {
+			_, _, _ = syscall.SyscallN(dialog.vtblEntry(22), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(extPtr)))
+		}
+
+		// SetTitle (17)
+		dialogTitle := strings.TrimSpace(title)
+		if dialogTitle == "" {
+			dialogTitle = "Save Photo Frame Project"
+		}
+		if titlePtr, err := syscall.UTF16PtrFromString(dialogTitle); err == nil {
+			_, _, _ = syscall.SyscallN(dialog.vtblEntry(17), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(titlePtr)))
+		}
+
+		// Show (3)
+		hwnd, _, _ := procGetForegroundWindow.Call()
+		hr, _, _ = syscall.SyscallN(dialog.vtblEntry(3), uintptr(unsafe.Pointer(dialog)), hwnd)
+		if uint32(hr) == hrCancelled {
+			ch <- result{path: "", err: nil}
+			return
+		}
+		if int32(hr) < 0 {
+			ch <- result{err: fmt.Errorf("save dialog cancelled/error (0x%x)", uint32(hr))}
+			return
+		}
+
+		// GetResult (20)
+		var item *comObject
+		hr, _, _ = syscall.SyscallN(dialog.vtblEntry(20), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(&item)))
+		if int32(hr) < 0 || item == nil {
+			ch <- result{err: fmt.Errorf("failed to get save path")}
+			return
+		}
+		defer item.release()
+
+		var pszName *uint16
+		hr, _, _ = syscall.SyscallN(item.vtblEntry(5), uintptr(unsafe.Pointer(item)), sigdnFileSysPath, uintptr(unsafe.Pointer(&pszName)))
+		if int32(hr) < 0 || pszName == nil {
+			ch <- result{err: fmt.Errorf("failed to read save path")}
+			return
+		}
+		defer procCoTaskMemFree.Call(uintptr(unsafe.Pointer(pszName)))
+
+		ch <- result{path: utf16PtrToString(pszName), err: nil}
+	}()
+
+	res := <-ch
+	return res.path, res.err
 }
 
 func pickFilesWithFilterWindows(title string, allowMulti bool, filterName, filterSpec string) ([]string, error) {

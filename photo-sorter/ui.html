@@ -1819,6 +1819,41 @@
     .frame-edit-switch .seg-btn {
       padding: 3px 9px; font-size: 11px; white-space: nowrap;
     }
+    .frame-rotate-handle {
+      position: absolute;
+      top: -26px; left: 50%; transform: translateX(-50%);
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #ffffff; border: 2px solid var(--gold);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      cursor: grab; pointer-events: auto; z-index: 7;
+    }
+    .frame-rotate-handle:active { cursor: grabbing; }
+    .frame-rotate-handle::after {
+      content: ""; position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
+      width: 1.5px; height: 12px; background: var(--gold);
+    }
+    .frame-crop-box.frame-mode .frame-rotate-handle { display: none; }
+    .frame-straighten-grid {
+      position: absolute; pointer-events: none; z-index: 4;
+      opacity: 0; transition: opacity 0.12s;
+      border: 1px solid rgba(255,255,255,0.45);
+      box-sizing: border-box;
+    }
+    .frame-straighten-grid.visible { opacity: 1; }
+    .frame-straighten-grid .sg-line {
+      position: absolute; background: rgba(255,255,255,0.45);
+      box-shadow: 0 0 2px rgba(0,0,0,0.45);
+    }
+    .frame-rot-btn-row {
+      display: flex; gap: 4px; align-items: center;
+    }
+    .frame-rot-btn {
+      padding: 2px 7px; font-size: 11px; font-weight: 600;
+      border-radius: 4px; border: 1px solid var(--border);
+      background: var(--btn-sec); color: var(--text); cursor: pointer;
+    }
+    .frame-rot-btn:hover:not(:disabled) { background: var(--btn-sec-hover); }
+    .frame-rot-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .frame-zoom-bar {
       display: inline-flex; align-items: center; gap: 4px;
       background: var(--input-bg); border: 1px solid var(--border);
@@ -1883,14 +1918,25 @@
         <button id="btnFileMenu" type="button" class="menu-btn" data-i18n="menuFile">File</button>
         <div id="fileDropdown" class="file-dropdown hidden">
           <button type="button" class="dd-item" data-cmd="new-page"><span data-i18n="cmdNewPage">New Page</span><span class="dd-kbd">Ctrl+N</span></button>
-          <button type="button" class="dd-item" data-cmd="open-folder"><span data-i18n="cmdOpenFolder">Add Photos...</span><span class="dd-kbd">Ctrl+O</span></button>
+          <button type="button" class="dd-item" data-cmd="open-primary"><span id="ddOpenPrimaryLbl">Add Photos...</span><span class="dd-kbd">Ctrl+O</span></button>
+          <button type="button" class="dd-item hidden" data-cmd="pick-frame-p"><span data-i18n="cmdPickFrameP">Select Portrait Frame PNG...</span></button>
+          <button type="button" class="dd-item hidden" data-cmd="pick-frame-l"><span data-i18n="cmdPickFrameL">Select Landscape Frame PNG...</span></button>
+          <button type="button" class="dd-item hidden" data-cmd="open-project"><span data-i18n="cmdOpenProject">Open Photo Frame Project...</span></button>
+          <button type="button" class="dd-item hidden" data-cmd="pick-wm-logo"><span data-i18n="cmdPickWmLogo">Select Watermark Logo PNG...</span></button>
+          <button type="button" class="dd-item hidden" data-cmd="pick-dest"><span data-i18n="cmdPickDest">Select Destination Folder...</span></button>
           <div class="dd-sep"></div>
-          <button type="button" class="dd-item" data-cmd="save-tpl"><span data-i18n="cmdSaveTpl">Save Layout Template...</span><span class="dd-kbd">Ctrl+S</span></button>
+          <button type="button" class="dd-item" data-cmd="save-primary"><span id="ddSavePrimaryLbl">Save...</span><span class="dd-kbd">Ctrl+S</span></button>
+          <button type="button" class="dd-item hidden" data-cmd="save-project"><span data-i18n="cmdSaveProject">Save Photo Frame Project As...</span><span class="dd-kbd">Ctrl+Shift+S</span></button>
           <div class="dd-sep"></div>
-          <button type="button" class="dd-item" data-cmd="export-all"><span data-i18n="cmdExportAll">Export All Pages</span><span class="dd-kbd">Ctrl+E</span></button>
+          <button type="button" class="dd-item" data-cmd="export-primary"><span id="ddExportPrimaryLbl">Export</span><span class="dd-kbd">Ctrl+E</span></button>
           <button type="button" class="dd-item" data-cmd="export-one"><span data-i18n="cmdExportOne">Export Current Page</span><span class="dd-kbd">Ctrl+Shift+E</span></button>
           <div class="dd-sep"></div>
+          <button type="button" class="dd-item" data-cmd="open-last-folder"><span data-i18n="cmdOpenLast">Open Last Output Folder</span></button>
+          <button type="button" class="dd-item" data-cmd="reset-tab"><span data-i18n="cmdResetTab">Reset / Clear Current Tab</span></button>
           <button type="button" class="dd-item" data-cmd="del-page"><span data-i18n="cmdDelPage">Delete Current Page</span><span class="dd-kbd">Ctrl+Backspace</span></button>
+          <div class="dd-sep"></div>
+          <button type="button" class="dd-item" data-cmd="open-settings"><span data-i18n="cmdSettings">Settings...</span><span class="dd-kbd">Ctrl+,</span></button>
+          <button type="button" class="dd-item" data-cmd="exit-app"><span data-i18n="cmdExit">Exit</span></button>
         </div>
         <button type="button" class="menu-btn" data-guide="active-module" data-i18n="menuGuide">Guide</button>
         <button type="button" class="menu-btn" data-guide="criteria" data-i18n="menuCriteria">Criteria</button>
@@ -2399,6 +2445,19 @@
 
           <div class="frame-card" style="gap:4px;">
             <div class="field-head" style="margin-bottom:2px;">
+              <span data-i18n="frRotHead">Rotate &amp; Straighten Photo</span>
+              <div class="frame-rot-btn-row">
+                <button id="btnFrRotL" type="button" class="frame-rot-btn" title="Rotate 90° Left">⟲ 90°</button>
+                <button id="btnFrRotR" type="button" class="frame-rot-btn" title="Rotate 90° Right">⟳ 90°</button>
+                <button id="btnFrRotReset" type="button" class="link-btn" data-i18n="frResetLight">Reset</button>
+              </div>
+            </div>
+            <div class="wm-slider-row"><span data-i18n="frStraightLbl">Straighten</span><span class="wm-slider-val" id="frValStraight">0.0°</span></div>
+            <input id="frRngStraight" class="wm-range" type="range" min="-45" max="45" step="0.2" value="0" />
+          </div>
+
+          <div class="frame-card" style="gap:4px;">
+            <div class="field-head" style="margin-bottom:2px;">
               <span data-i18n="frFrameAdjHead">Frame Adjustment</span>
               <button id="btnFrLayerReset" type="button" class="link-btn" data-i18n="frResetLight">Reset</button>
             </div>
@@ -2655,7 +2714,14 @@
             </div>
             <div class="frame-canvas-box hidden" id="frCanvasBox">
               <canvas id="frPreviewCanvas"></canvas>
+              <div class="frame-straighten-grid" id="frStraightenGrid">
+                <div class="sg-line" style="left:33.33%; top:0; bottom:0; width:1px;"></div>
+                <div class="sg-line" style="left:66.66%; top:0; bottom:0; width:1px;"></div>
+                <div class="sg-line" style="top:33.33%; left:0; right:0; height:1px;"></div>
+                <div class="sg-line" style="top:66.66%; left:0; right:0; height:1px;"></div>
+              </div>
               <div class="frame-crop-box" id="frPhotoCropBox">
+                <div class="frame-rotate-handle" id="frRotateHandle" title="Drag left/right to straighten"></div>
                 <div class="frame-crop-handle nw" data-corner="nw"></div>
                 <div class="frame-crop-handle ne" data-corner="ne"></div>
                 <div class="frame-crop-handle sw" data-corner="sw"></div>
@@ -2793,6 +2859,11 @@
       en: {
         menuFile: 'File', menuGuide: 'Guide', menuCriteria: 'Criteria', menuAbout: 'About',
         cmdNewPage: 'New Page', cmdOpenFolder: 'Add Photos...', cmdSaveTpl: 'Save Layout Template...',
+        cmdPickFrameP: 'Select Portrait Frame PNG...', cmdPickFrameL: 'Select Landscape Frame PNG...',
+        cmdOpenProject: 'Open Photo Frame Project...', cmdSaveProject: 'Save Photo Frame Project As...',
+        cmdPickWmLogo: 'Select Watermark Logo PNG...', cmdPickDest: 'Select Destination Folder...',
+        cmdOpenLast: 'Open Last Output Folder', cmdResetTab: 'Reset / Clear Current Tab',
+        cmdSettings: 'Settings...', cmdExit: 'Exit',
         cmdExportAll: 'Export All Pages', cmdExportOne: 'Export Current Page', cmdDelPage: 'Delete Current Page',
         sizePreset: 'Page Size Preset', dimUnit: 'Dimensions & Unit', width: 'Width', height: 'Height', unit: 'Unit',
         orient: 'Orientation', pageTpl: 'Page Templates', savedTpl: 'Saved Custom Templates', saveTpl: '+ Save Layout',
@@ -2806,6 +2877,7 @@
         frMatchPng: 'Match PNG Frame Size', frCustomIn: 'Custom (inch)...',
         frShortIn: 'Width (in)', frLongIn: 'Height (in)', frDpiLbl: 'Print DPI',
         frFitPaperLbl: 'Fit Frame', frFitCover: 'Cover', frFitWhole: 'Contain',
+        frRotHead: 'Rotate & Straighten', frStraightLbl: 'Straighten',
         frFrameAdjHead: 'Frame Adjustment', frFZoomLbl: 'Frame Zoom', frFPanXLbl: 'Shift Left / Right', frFPanYLbl: 'Shift Up / Down',
         frEditPhoto: 'Edit: Photo', frEditFrame: 'Edit: Frame',
         frLightHead: 'Photo Lighting', frResetLight: 'Reset', frApplyAll: 'Apply to All',
@@ -2846,6 +2918,11 @@
       id: {
         menuFile: 'File', menuGuide: 'Panduan', menuCriteria: 'Kriteria', menuAbout: 'Tentang',
         cmdNewPage: 'Halaman Baru', cmdOpenFolder: 'Tambah Foto...', cmdSaveTpl: 'Simpan Template Layout...',
+        cmdPickFrameP: 'Pilih Frame Portrait PNG...', cmdPickFrameL: 'Pilih Frame Landscape PNG...',
+        cmdOpenProject: 'Buka Project Photo Frame...', cmdSaveProject: 'Simpan Project Photo Frame...',
+        cmdPickWmLogo: 'Pilih Logo Watermark PNG...', cmdPickDest: 'Pilih Folder Tujuan...',
+        cmdOpenLast: 'Buka Folder Hasil Terakhir', cmdResetTab: 'Reset / Bersihkan Tab Ini',
+        cmdSettings: 'Pengaturan...', cmdExit: 'Keluar',
         cmdExportAll: 'Ekspor Semua Halaman', cmdExportOne: 'Ekspor Halaman Ini', cmdDelPage: 'Hapus Halaman Ini',
         sizePreset: 'Preset Ukuran Halaman', dimUnit: 'Dimensi & Satuan', width: 'Lebar', height: 'Tinggi', unit: 'Satuan',
         orient: 'Orientasi', pageTpl: 'Template Halaman', savedTpl: 'Template Custom Tersimpan', saveTpl: '+ Simpan Susunan',
@@ -2859,6 +2936,7 @@
         frMatchPng: 'Sesuai Ukuran Frame PNG', frCustomIn: 'Custom (inch)...',
         frShortIn: 'Lebar (in)', frLongIn: 'Tinggi (in)', frDpiLbl: 'DPI Cetak',
         frFitPaperLbl: 'Sesuaikan Frame', frFitCover: 'Penuh', frFitWhole: 'Utuh',
+        frRotHead: 'Putar & Luruskan Foto', frStraightLbl: 'Luruskan',
         frFrameAdjHead: 'Penyesuaian Bingkai', frFZoomLbl: 'Zoom Bingkai', frFPanXLbl: 'Geser Kiri / Kanan', frFPanYLbl: 'Geser Atas / Bawah',
         frEditPhoto: 'Atur: Foto', frEditFrame: 'Atur: Bingkai',
         frLightHead: 'Cahaya Foto', frResetLight: 'Reset', frApplyAll: 'Terapkan ke Semua',
@@ -2947,6 +3025,7 @@
       if (typeof renderLayoutAll === 'function') renderLayoutAll();
       if (typeof renderWatermarkAll === 'function') renderWatermarkAll();
       if (typeof renderFrameAll === 'function') renderFrameAll();
+      if (typeof updateFileMenuForMode === 'function') updateFileMenuForMode();
       if (statusLeft.textContent === 'Ready' || statusLeft.textContent === 'Siap') {
         statusLeft.textContent = currentLang === 'id' ? 'Siap' : 'Ready';
       }
@@ -3041,6 +3120,7 @@
       if (mode === 'layout') renderLayoutAll();
       if (mode === 'watermark') renderWatermarkAll();
       if (mode === 'frame') renderFrameAll();
+      if (typeof updateFileMenuForMode === 'function') updateFileMenuForMode();
     }
 
     document.querySelectorAll('#modeSwitcher .mode-tab').forEach((tab) => {
@@ -4271,7 +4351,7 @@
     const GUIDE_SECTIONS_EN = {
       quickstart: `
         <h3>Quick Start</h3>
-        <p>Kleiora Flow (v1.7) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
+        <p>Kleiora Flow (v1.8) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
         <h4>1. Client Select (Sort by Filename List)</h4>
         <ol>
           <li>Paste your client's selected filenames into File List and choose your Source Folder + Destination folder.</li>
@@ -4292,7 +4372,7 @@
         </ol>
         <h4>5. Photo Frame (Batch Print Framing)</h4>
         <ol>
-          <li>Pick your transparent Portrait &amp; Landscape PNG frames, select inch print size (e.g. <code>10R</code> @ 300 DPI), add photos, fine-tune photo or frame position/zoom (<code>Edit: Photo | Frame</code>), lighting (Exposure, Contrast, Shadows), and click Export.</li>
+          <li>Pick your transparent Portrait &amp; Landscape PNG frames, select inch print size (e.g. <code>10R</code> @ 300 DPI), add photos, fine-tune photo/frame position &amp; zoom, rotate or straighten tilted photos (<code>-45°..+45°</code>), adjust lighting (Exposure, Contrast, Shadows), and click Export (or save as a <code>.kframe</code> project from <code>File</code>).</li>
         </ol>
       `,
       client: `
@@ -4341,7 +4421,7 @@
         <p>Batch-mount photos directly into transparent Portrait and Landscape PNG frames at exact print dimensions (4R, 5R, 8R, 10R, 12R, A4, or Custom inches @ 300 DPI) without needing external cropping.</p>
         <ul>
           <li>Auto Orientation Pairing: Load mixed Portrait and Landscape photos in one batch — Kleiora Flow automatically pairs each photo with your Portrait or Landscape PNG frame and rotates print dimensions accordingly.</li>
-          <li>Direct Photo &amp; Frame Adjustment + Lighting: Switch between <code>Edit: Photo</code> and <code>Edit: Frame</code> to pan directly or drag 4 corner handles (plus left-panel Frame Adjustment sliders for zoom/shift), and adjust <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per photo (or click <strong>Apply to All</strong>).</li>
+          <li>Direct Photo &amp; Frame Adjustment + Rotate/Straighten + Lighting: Switch between <code>Edit: Photo</code> and <code>Edit: Frame</code> to pan directly or drag 4 corner handles, rotate <code>90°</code> or straighten (<code>-45°..+45°</code> via slider or top rotate handle with rule-of-thirds grid), and adjust <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per photo (or click <strong>Apply to All</strong>).</li>
           <li>Clean Print Export: Click <code>Export</code> to choose your destination folder and generate 300 DPI <code>.jpg</code> files keeping original filenames cleanly.</li>
         </ul>
       `,
@@ -4376,19 +4456,19 @@
           <li>Auto P/L Pairing: Mixed Portrait and Landscape batches automatically pair Portrait photos to Portrait PNG frames and Landscape photos to Landscape PNG frames.</li>
           <li>Cutout &amp; Fit Rule: Automatic transparent cutout detection in PNG frames with fixed <strong>Cover (Full)</strong> photo placement (zero white gaps inside the cutout).</li>
           <li>Print Lab Dimensions (Inches @ 300 DPI): Presets (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Match PNG Frame</code>, <code>Custom inch</code>) auto-oriented per photo, defaulting Fit Frame to <code>Contain</code> so PNG frames never crop unintentionally (switchable to <code>Cover</code>).</li>
-          <li>Direct Canvas Control, Frame Adjust, Lighting &amp; Naming: Toggle <code>Edit: Photo</code> / <code>Edit: Frame</code> (plus left-panel Frame Zoom/Shift sliders) to pan and resize photo (<code>50%–300%</code>) or frame PNG (<code>50%–200%</code>), tune per-photo or batch <strong>Exposure / Contrast / Shadows</strong> (WYSIWYG preview &amp; export), and export 300 DPI <code>.jpg</code> keeping original filenames (skipping existing files).</li>
+          <li>Direct Canvas Control, Rotate/Straighten, Frame Adjust, Lighting &amp; Naming: Toggle <code>Edit: Photo</code> / <code>Edit: Frame</code> (plus left-panel Frame Zoom/Shift sliders), rotate <code>90°</code> or straighten tilted shots (<code>-45°..+45°</code>), tune per-photo or batch <strong>Exposure / Contrast / Shadows</strong> (WYSIWYG preview &amp; export), save/open <code>.kframe</code> projects, and export 300 DPI <code>.jpg</code> keeping original filenames.</li>
         </ul>
       `,
       about: `
         <h3>About Kleiora Flow</h3>
-        <p><strong>Version 1.7</strong> — 100% Offline Photography Workflow Suite.</p>
+        <p><strong>Version 1.8</strong> — 100% Offline Photography Workflow Suite.</p>
         <h4>Modules Included</h4>
         <ul>
           <li><strong>Client Select</strong>: Batch file sorting by client selection list (RAW + JPG / RAW).</li>
           <li><strong>Album Select</strong>: 12-criterion offline AI &amp; pixel quality review with manual approval and direct handoff to production modules.</li>
           <li><strong>Album Layout</strong>: 300 DPI print album page designer with multi-unit dimensions, magnetic snapping, and saved templates.</li>
           <li><strong>Watermark</strong>: Bulk offline Kleiora lotus / custom PNG watermarker with live preview and optional delivery resizing.</li>
-          <li><strong>Photo Frame</strong>: Batch Portrait/Landscape transparent PNG framing at exact inch print sizes (300 DPI) with direct Photo/Frame position &amp; corner zoom controls, Contain/Cover fit, and Exposure/Contrast/Shadows lighting.</li>
+          <li><strong>Photo Frame</strong>: Batch Portrait/Landscape transparent PNG framing at exact inch print sizes (300 DPI) with Photo/Frame position &amp; corner zoom, 90° rotate &amp; fine straightening, Contain/Cover fit, Exposure/Contrast/Shadows lighting, and <code>.kframe</code> project save/open.</li>
         </ul>
         <h4>Supported Formats</h4>
         <ul>
@@ -4398,14 +4478,14 @@
         <h4>100% Offline, Private &amp; Persistent</h4>
         <p>Kleiora Flow processes everything locally with zero cloud uploads. Settings (theme, language, panel width), custom Album Layout templates, Watermark settings, and PNG frame paths are saved locally on your computer.</p>
         <h4>Workspace Controls &amp; Shortcuts</h4>
-        <p>Drag the center splitter to resize panels (double-click to reset), drag the Photo Frame filmstrip edge up/down to resize thumbnails, switch Light/Dark themes or English/Indonesian in Settings, and use <code>File</code> menu shortcuts (<code>Ctrl+N</code>, <code>Ctrl+O</code>, <code>Ctrl+S</code>, <code>Ctrl+E</code>, <code>Ctrl+Shift+E</code>).</p>
+        <p>Drag the center splitter to resize panels (double-click to reset), drag the Photo Frame filmstrip edge up/down to resize thumbnails, switch Light/Dark themes or English/Indonesian in Settings, and use the adaptive <code>File</code> menu + shortcuts (<code>Ctrl+O</code> Open/Add, <code>Ctrl+S</code> Save Settings/Template, <code>Ctrl+Shift+S</code> Save Frame Project, <code>Ctrl+E</code> Export, <code>Ctrl+N</code> New Page, <code>Ctrl+,</code> Settings).</p>
       `,
     };
 
     const GUIDE_SECTIONS_ID = {
       quickstart: `
         <h3>Mulai Cepat</h3>
-        <p>Kleiora Flow (v1.7) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
+        <p>Kleiora Flow (v1.8) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
         <h4>1. Client Select (Sortir dari Daftar Nama File)</h4>
         <ol>
           <li>Ketik/paste daftar nama file pilihan klien ke Daftar File, lalu pilih Folder Sumber dan Folder Tujuan.</li>
@@ -4426,7 +4506,7 @@
         </ol>
         <h4>5. Photo Frame (Pasang Frame Siap Cetak)</h4>
         <ol>
-          <li>Pilih template Frame Portrait &amp; Landscape PNG, tentukan ukuran cetak inch (misal <code>10R</code> @ 300 DPI), tambahkan foto, atur posisi/zoom foto maupun bingkai (<code>Atur: Foto | Bingkai</code>) &amp; cahaya (Exposure, Contrast, Shadows), lalu klik Ekspor.</li>
+          <li>Pilih template Frame Portrait &amp; Landscape PNG, tentukan ukuran cetak inch (misal <code>10R</code> @ 300 DPI), tambahkan foto, atur posisi/zoom foto maupun bingkai, putar/luruskan foto miring (<code>-45°..+45°</code>), atur cahaya (Exposure, Contrast, Shadows), lalu klik Ekspor (atau simpan project <code>.kframe</code> di menu <code>File</code>).</li>
         </ol>
       `,
       client: `
@@ -4475,7 +4555,7 @@
         <p>Pasang frame PNG transparan ke banyak foto sekaligus siap cetak (4R, 5R, 8R, 10R, 12R, A4, atau Custom inci @ 300 DPI) tanpa perlu cropping manual di aplikasi lain.</p>
         <ul>
           <li>Otomatis Portrait &amp; Landscape: Campur foto Portrait dan Landscape dalam satu kali muat — aplikasi otomatis memasangkan Frame Portrait dan Frame Landscape serta memutar sisi kertas cetak.</li>
-          <li>Atur Foto, Bingkai &amp; Cahaya Langsung: Pilih mode <code>Atur: Foto</code> atau <code>Atur: Bingkai</code> untuk menggeser/zoom lewat preview maupun slider <strong>Penyesuaian Bingkai</strong> di panel kiri, serta atur <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per foto atau klik <strong>Terapkan ke Semua</strong>.</li>
+          <li>Atur Foto, Putar/Luruskan, Bingkai &amp; Cahaya Langsung: Pilih mode <code>Atur: Foto</code> atau <code>Atur: Bingkai</code>, putar <code>90°</code> kiri/kanan atau luruskan (<code>-45°..+45°</code> lewat slider maupun pegangan putar di atas kotak foto), sesuaikan slider <strong>Penyesuaian Bingkai</strong>, serta atur <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per foto atau klik <strong>Terapkan ke Semua</strong>.</li>
           <li>Ekspor Siap Cetak: Klik <code>Ekspor</code> untuk memilih folder tujuan penyimpanan; nama file asli dipertahankan sebagai <code>.jpg</code> 300 DPI tanpa menimpa file yang sudah ada.</li>
         </ul>
       `,
@@ -4510,19 +4590,19 @@
           <li>Auto-Pair Portrait &amp; Landscape: Foto Portrait otomatis dipasangkan ke Frame Portrait PNG dan foto Landscape ke Frame Landscape PNG dalam satu batch campuran.</li>
           <li>Lubang &amp; Penempatan Foto: Deteksi lubang transparan frame PNG berjalan otomatis dengan penempatan foto selalu <strong>Cover (Penuh)</strong> tanpa celah putih di lubang.</li>
           <li>Ukuran Cetak Lab (Inch @ 300 DPI): Preset (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Sesuai Frame PNG</code>, <code>Custom inch</code>) memutar sisi kertas otomatis; default <code>Sesuaikan Frame</code> di set ke <strong>Utuh</strong> agar desain frame PNG tidak terpotong (tetap bisa diganti ke <code>Penuh</code>).</li>
-          <li>Kontrol Preview, Penyesuaian Bingkai, Cahaya &amp; Penamaan: Switch <code>Atur: Foto</code> / <code>Atur: Bingkai</code> (ditambah slider Zoom &amp; Geser Bingkai di panel kiri) untuk mengatur foto (<code>50%–300%</code>) dan bingkai PNG (<code>50%–200%</code>), atur <strong>Exposure / Contrast / Shadows</strong> per foto atau seragam batch, dan ekspor <code>.jpg</code> 300 DPI memakai nama file asli (melewati file yang sudah ada).</li>
+          <li>Kontrol Preview, Putar/Luruskan, Bingkai, Cahaya &amp; Penamaan: Switch <code>Atur: Foto</code> / <code>Atur: Bingkai</code> (ditambah slider Bingkai), putar <code>90°</code> &amp; luruskan kemiringan foto (<code>-45°..+45°</code>), atur <strong>Exposure / Contrast / Shadows</strong> per foto atau seragam batch, simpan/buka project <code>.kframe</code>, dan ekspor <code>.jpg</code> 300 DPI memakai nama file asli.</li>
         </ul>
       `,
       about: `
         <h3>Tentang Kleiora Flow</h3>
-        <p><strong>Versi 1.7</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
+        <p><strong>Versi 1.8</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
         <h4>Modul Lengkap Kleiora Flow</h4>
         <ul>
           <li><strong>Client Select</strong>: Sortir cepat file RAW/JPG berdasarkan daftar nama file pilihan klien.</li>
           <li><strong>Album Select</strong>: Tinjau &amp; sortir kualitas foto untuk cetak (12 kriteria + review manual) serta kirim langsung ke modul produksi.</li>
           <li><strong>Album Layout</strong>: Desain halaman album siap cetak 300 DPI dengan satuan fleksibel, hentakan magnet, dan simpan template custom.</li>
           <li><strong>Watermark</strong>: Pasang watermark logo teratai / PNG custom + teks secara massal dengan live preview &amp; opsi resize.</li>
-          <li><strong>Photo Frame</strong>: Pasang frame PNG transparan Portrait &amp; Landscape otomatis siap cetak (ukuran inch @ 300 DPI) dengan penyesuaian foto/bingkai langsung &amp; slider, mode Utuh/Penuh, dan atur cahaya (Exposure/Contrast/Shadows).</li>
+          <li><strong>Photo Frame</strong>: Pasang frame PNG transparan Portrait &amp; Landscape otomatis siap cetak (ukuran inch @ 300 DPI) dengan penyesuaian foto/bingkai, putar 90° &amp; pelurus foto miring, mode Utuh/Penuh, atur cahaya, serta simpan/buka project <code>.kframe</code>.</li>
         </ul>
         <h4>Format yang Didukung</h4>
         <ul>
@@ -4532,7 +4612,7 @@
         <h4>100% Offline, Privat &amp; Tersimpan Otomatis</h4>
         <p>Kleiora Flow berjalan sepenuhnya di komputer Anda tanpa upload ke internet. Pengaturan tema, bahasa, lebar panel, template Album Layout, setelan Watermark, dan path Frame PNG tersimpan otomatis secara lokal.</p>
         <h4>Kontrol Ruang Kerja &amp; Shortcut</h4>
-        <p>Geser pemisah tengah untuk mengatur lebar panel (klik 2x untuk reset), tarik batas atas strip foto Photo Frame untuk mengubah ukuran thumbnail, atur tema Terang / Gelap atau Bahasa di Pengaturan, serta gunakan shortcut menu <code>File</code> (<code>Ctrl+N</code>, <code>Ctrl+O</code>, <code>Ctrl+S</code>, <code>Ctrl+E</code>, <code>Ctrl+Shift+E</code>).</p>
+        <p>Geser pemisah tengah untuk mengatur lebar panel (klik 2x untuk reset), tarik batas atas strip foto Photo Frame untuk mengubah ukuran thumbnail, atur tema Terang / Gelap atau Bahasa di Pengaturan, serta gunakan menu <code>File</code> adaptif &amp; shortcut (<code>Ctrl+O</code> Buka/Tambah, <code>Ctrl+S</code> Simpan Setelan/Template, <code>Ctrl+Shift+S</code> Simpan Project Frame, <code>Ctrl+E</code> Ekspor, <code>Ctrl+N</code> Halaman Baru, <code>Ctrl+,</code> Pengaturan).</p>
       `,
     };
 
@@ -4542,7 +4622,7 @@
         if (sectionKey === 'criteria') {
           infoModalTitle.textContent = currentLang === 'id' ? 'Kleiora Flow — Kriteria & Standar' : 'Kleiora Flow — Criteria & Standards';
         } else {
-          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.7' : 'About Kleiora Flow v1.7';
+          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.8' : 'About Kleiora Flow v1.8';
         }
         infoModalContent.innerHTML = sections[sectionKey];
         infoModal.classList.remove('hidden');
@@ -5246,6 +5326,61 @@
     // ==================== FILE DROPDOWN MENU & KEYBOARD SHORTCUTS ====================
     const btnFileMenu = document.getElementById('btnFileMenu');
     const fileDropdown = document.getElementById('fileDropdown');
+    const ddOpenPrimaryLbl = document.getElementById('ddOpenPrimaryLbl');
+    const ddSavePrimaryLbl = document.getElementById('ddSavePrimaryLbl');
+    const ddExportPrimaryLbl = document.getElementById('ddExportPrimaryLbl');
+
+    function getActiveLastExportPath() {
+      if (activeMode === 'client') return typeof lastTargetPath === 'string' ? lastTargetPath : '';
+      if (activeMode === 'album') return typeof albumLastTarget === 'string' ? albumLastTarget : '';
+      if (activeMode === 'layout') return typeof layoutLastExportPath === 'string' ? layoutLastExportPath : '';
+      if (activeMode === 'watermark') return typeof wmLastExportPath === 'string' ? wmLastExportPath : '';
+      if (activeMode === 'frame') return typeof frLastExportPath === 'string' ? frLastExportPath : '';
+      return '';
+    }
+
+    function updateFileMenuForMode() {
+      if (!fileDropdown) return;
+      const isID = currentLang === 'id';
+      const setShow = (cmd, visible) => {
+        const el = fileDropdown.querySelector(`[data-cmd="${cmd}"]`);
+        if (el) el.classList.toggle('hidden', !visible);
+      };
+      setShow('new-page', activeMode === 'layout');
+      setShow('pick-frame-p', activeMode === 'frame');
+      setShow('pick-frame-l', activeMode === 'frame');
+      setShow('open-project', activeMode === 'frame');
+      setShow('save-project', activeMode === 'frame');
+      setShow('pick-wm-logo', activeMode === 'watermark');
+      setShow('pick-dest', activeMode === 'client' || activeMode === 'album' || activeMode === 'watermark');
+      setShow('export-one', activeMode === 'layout');
+      setShow('del-page', activeMode === 'layout');
+
+      if (ddOpenPrimaryLbl) {
+        if (activeMode === 'client' || activeMode === 'album') {
+          ddOpenPrimaryLbl.textContent = isID ? 'Pilih Folder Sumber...' : 'Select Source Folder...';
+        } else {
+          ddOpenPrimaryLbl.textContent = isID ? 'Tambah Foto...' : 'Add Photos...';
+        }
+      }
+      if (ddSavePrimaryLbl) {
+        if (activeMode === 'layout') ddSavePrimaryLbl.textContent = isID ? 'Simpan Template Layout...' : 'Save Layout Template...';
+        else if (activeMode === 'frame') ddSavePrimaryLbl.textContent = isID ? 'Simpan Setelan Bingkai' : 'Save Frame Settings';
+        else if (activeMode === 'watermark') ddSavePrimaryLbl.textContent = isID ? 'Simpan Setelan Watermark' : 'Save Watermark Settings';
+        else if (activeMode === 'album') ddSavePrimaryLbl.textContent = isID ? 'Simpan Setelan Kriteria' : 'Save Criteria Settings';
+        else ddSavePrimaryLbl.textContent = isID ? 'Simpan Setelan Ruang Kerja' : 'Save Workspace Settings';
+      }
+      if (ddExportPrimaryLbl) {
+        if (activeMode === 'client') ddExportPrimaryLbl.textContent = isID ? 'Sortir File' : 'Sort Files';
+        else if (activeMode === 'album') ddExportPrimaryLbl.textContent = isID ? 'Ekspor Foto Terpilih' : 'Export Selected';
+        else if (activeMode === 'layout') ddExportPrimaryLbl.textContent = isID ? 'Ekspor Semua Halaman' : 'Export All Pages';
+        else if (activeMode === 'watermark') ddExportPrimaryLbl.textContent = isID ? 'Ekspor Ber-Watermark' : 'Export Watermarked';
+        else ddExportPrimaryLbl.textContent = isID ? 'Ekspor Foto Ber-Frame' : 'Export Framed Photos';
+      }
+
+      const lastItem = fileDropdown.querySelector('[data-cmd="open-last-folder"]');
+      if (lastItem) lastItem.disabled = !getActiveLastExportPath();
+    }
 
     function closeFileMenu() {
       fileDropdown.classList.add('hidden');
@@ -5253,33 +5388,117 @@
 
     function runFileCommand(cmd) {
       closeFileMenu();
-      if (activeMode === 'watermark' && cmd === 'open-folder') {
-        pickPhotosForWatermark();
+      const isID = currentLang === 'id';
+
+      if (cmd === 'open-settings') {
+        settingsModal.classList.remove('hidden');
         return;
       }
-      if (activeMode === 'frame') {
-        if (cmd === 'open-folder') { pickPhotosForFrame(); return; }
-        if (cmd === 'export-all' || cmd === 'export-one') {
-          const b = document.getElementById('btnFrExport');
-          if (b && !b.disabled) b.click();
-          return;
-        }
+      if (cmd === 'exit-app') {
+        fetch('/api/exit', { method: 'POST' }).catch(() => {});
+        setTimeout(() => { window.close(); }, 60);
+        return;
       }
+      if (cmd === 'open-last-folder') {
+        const p = getActiveLastExportPath();
+        if (p) openExplorer(p);
+        return;
+      }
+      if (cmd === 'reset-tab') {
+        if (activeMode === 'client' && cEls.btnReset) cEls.btnReset.click();
+        else if (activeMode === 'album' && aEls.btnReset) aEls.btnReset.click();
+        else if (activeMode === 'watermark' && wEls.btnReset) wEls.btnReset.click();
+        else if (activeMode === 'frame' && frEls.btnClearTop && !frEls.btnClearTop.disabled) frEls.btnClearTop.click();
+        else if (activeMode === 'layout') {
+          layoutPhotos = [];
+          layoutPages = [{ slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['3'])) }];
+          layoutActivePage = 0;
+          layoutSelectedSlot = -1;
+          renderLayoutAll();
+        }
+        return;
+      }
+
+      if (cmd === 'open-primary') {
+        if (activeMode === 'client') { cEls.btnBrowse.click(); }
+        else if (activeMode === 'album') { aEls.btnBrowseSrc.click(); }
+        else if (activeMode === 'layout') { openLayoutPhotoFolder(); }
+        else if (activeMode === 'watermark') { pickPhotosForWatermark(); }
+        else if (activeMode === 'frame') { pickPhotosForFrame(); }
+        return;
+      }
+      if (cmd === 'pick-dest') {
+        if (activeMode === 'client') cEls.btnBrowseOutput.click();
+        else if (activeMode === 'album') aEls.btnBrowseDst.click();
+        else if (activeMode === 'watermark') wEls.btnBrowseDst.click();
+        return;
+      }
+      if (cmd === 'pick-wm-logo') {
+        if (activeMode === 'watermark') wEls.btnPickLogo.click();
+        return;
+      }
+      if (cmd === 'pick-frame-p') {
+        pickFrameTemplatePNG('portrait');
+        return;
+      }
+      if (cmd === 'pick-frame-l') {
+        pickFrameTemplatePNG('landscape');
+        return;
+      }
+      if (cmd === 'open-project') {
+        openFrameProject();
+        return;
+      }
+      if (cmd === 'save-project') {
+        saveFrameProject();
+        return;
+      }
+
+      if (cmd === 'save-primary') {
+        if (activeMode === 'layout') {
+          lEls.saveRow.classList.remove('hidden');
+          lEls.inpTplName.value = `Custom ${layoutSavedTpls.length + 1}`;
+          lEls.inpTplName.focus();
+          lEls.inpTplName.select();
+        } else if (activeMode === 'frame') {
+          fetch('/api/frame/config', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(frConfig),
+          }).catch(() => {});
+          statusLeft.textContent = isID ? 'Setelan Photo Frame tersimpan' : 'Photo Frame settings saved';
+        } else if (activeMode === 'watermark') {
+          fetch('/api/watermark/config', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(wmConfig),
+          }).catch(() => {});
+          statusLeft.textContent = isID ? 'Setelan Watermark tersimpan' : 'Watermark settings saved';
+        } else if (activeMode === 'album') {
+          try { localStorage.setItem('kleiora_album_criteria', JSON.stringify(getActiveCriteria())); } catch {}
+          persistSettings();
+          statusLeft.textContent = isID ? 'Setelan Kriteria tersimpan' : 'Criteria settings saved';
+        } else {
+          persistSettings();
+          statusLeft.textContent = isID ? 'Setelan Ruang Kerja tersimpan' : 'Workspace settings saved';
+        }
+        return;
+      }
+
+      if (cmd === 'export-primary') {
+        if (activeMode === 'client' && !cEls.btnRun.disabled) cEls.btnRun.click();
+        else if (activeMode === 'album' && !aEls.btnExport.disabled) aEls.btnExport.click();
+        else if (activeMode === 'layout') exportLayoutPages(false);
+        else if (activeMode === 'watermark' && !wEls.btnExport.disabled) wEls.btnExport.click();
+        else if (activeMode === 'frame' && !frEls.btnExport.disabled) frEls.btnExport.click();
+        return;
+      }
+
+      // Layout-only actions
       if (activeMode !== 'layout') switchMode('layout');
       if (cmd === 'new-page') {
         layoutPages.push({ slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['2'])) });
         layoutActivePage = layoutPages.length - 1;
         layoutSelectedSlot = -1;
         renderLayoutAll();
-      } else if (cmd === 'open-folder') {
-        openLayoutPhotoFolder();
-      } else if (cmd === 'save-tpl') {
-        lEls.saveRow.classList.remove('hidden');
-        lEls.inpTplName.value = `Custom ${layoutSavedTpls.length + 1}`;
-        lEls.inpTplName.focus();
-        lEls.inpTplName.select();
-      } else if (cmd === 'export-all') {
-        exportLayoutPages(false);
       } else if (cmd === 'export-one') {
         exportLayoutPages(true);
       } else if (cmd === 'del-page') {
@@ -5289,22 +5508,25 @@
 
     btnFileMenu.addEventListener('click', (e) => {
       e.stopPropagation();
+      updateFileMenuForMode();
       fileDropdown.classList.toggle('hidden');
     });
     fileDropdown.addEventListener('click', (e) => {
       const item = e.target.closest('[data-cmd]');
-      if (item) runFileCommand(item.getAttribute('data-cmd'));
+      if (item && !item.disabled) runFileCommand(item.getAttribute('data-cmd'));
     });
     window.addEventListener('click', closeFileMenu);
 
     window.addEventListener('keydown', (e) => {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'n') { e.preventDefault(); runFileCommand('new-page'); }
-      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); runFileCommand('open-folder'); }
-      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); runFileCommand('save-tpl'); }
-      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); runFileCommand('export-all'); }
-      else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); runFileCommand('export-one'); }
+      if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'n' && activeMode === 'layout') { e.preventDefault(); runFileCommand('new-page'); }
+      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); runFileCommand('open-primary'); }
+      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); runFileCommand('save-primary'); }
+      else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's' && activeMode === 'frame') { e.preventDefault(); runFileCommand('save-project'); }
+      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); runFileCommand('export-primary'); }
+      else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e' && activeMode === 'layout') { e.preventDefault(); runFileCommand('export-one'); }
+      else if (e.ctrlKey && e.key === ',') { e.preventDefault(); runFileCommand('open-settings'); }
       else if (e.ctrlKey && e.key === 'Backspace' && activeMode === 'layout') { e.preventDefault(); runFileCommand('del-page'); }
       else if (e.key === 'Delete' && activeMode === 'layout' && layoutSelectedSlot >= 0) { e.preventDefault(); lEls.btnDelSlot.click(); }
       else if (e.key === 'Escape') { closeFileMenu(); }
@@ -5992,6 +6214,11 @@
       valFZoom: document.getElementById('frValFZoom'),
       valFPanX: document.getElementById('frValFPanX'),
       valFPanY: document.getElementById('frValFPanY'),
+      btnRotL: document.getElementById('btnFrRotL'),
+      btnRotR: document.getElementById('btnFrRotR'),
+      btnRotReset: document.getElementById('btnFrRotReset'),
+      rngStraight: document.getElementById('frRngStraight'),
+      valStraight: document.getElementById('frValStraight'),
       btnLightReset: document.getElementById('btnFrLightReset'),
       btnLightApplyAll: document.getElementById('btnFrLightApplyAll'),
       rngExp: document.getElementById('frRngExp'),
@@ -6029,7 +6256,9 @@
       placeholderBox: document.getElementById('frPlaceholderBox'),
       canvasBox: document.getElementById('frCanvasBox'),
       canvas: document.getElementById('frPreviewCanvas'),
+      straightenGrid: document.getElementById('frStraightenGrid'),
       photoCropBox: document.getElementById('frPhotoCropBox'),
+      rotateHandle: document.getElementById('frRotateHandle'),
       trayWrap: document.getElementById('frTrayWrap'),
       trayResizer: document.getElementById('frTrayResizer'),
       photoTray: document.getElementById('framePhotoTray'),
@@ -6056,6 +6285,7 @@
       frame_adj_l: { zoom: 100, pan_x: 0, pan_y: 0 },
     };
     let frEditLayer = 'photo'; // 'photo' or 'frame'
+    let frGridActive = false;
     let frBusy = false;
     let frAbortCtrl = null;
     let frLastExportPath = '';
@@ -6063,9 +6293,24 @@
 
     function getFrAdj(id) {
       if (!frAdjustments[id]) {
-        frAdjustments[id] = { zoom: 100, pan_x: 0, pan_y: 0, exposure: 0, contrast: 0, shadows: 0 };
+        frAdjustments[id] = { zoom: 100, pan_x: 0, pan_y: 0, rotate_90: 0, straighten: 0, exposure: 0, contrast: 0, shadows: 0 };
       }
       return frAdjustments[id];
+    }
+
+    function syncFrRotSliders() {
+      const hasPhotos = frPhotos.length > 0;
+      const active = frPhotos[frActiveIdx];
+      const adj = active ? getFrAdj(active.id) : { rotate_90: 0, straighten: 0 };
+      const st = parseFloat(adj.straighten) || 0;
+      const r90 = ((parseInt(adj.rotate_90, 10) || 0) % 360 + 360) % 360;
+      frEls.rngStraight.value = st;
+      const stTxt = (st > 0 ? `+${st.toFixed(1)}` : st.toFixed(1)) + '°';
+      frEls.valStraight.textContent = r90 !== 0 ? `${r90}° · ${stTxt}` : stTxt;
+      frEls.rngStraight.disabled = !hasPhotos;
+      frEls.btnRotL.disabled = frBusy || !hasPhotos;
+      frEls.btnRotR.disabled = frBusy || !hasPhotos;
+      frEls.btnRotReset.disabled = frBusy || !hasPhotos;
     }
 
     function getActiveFrameOrient() {
@@ -6256,6 +6501,7 @@
       frEls.btnClearP.classList.toggle('hidden', !frTplPortrait);
       frEls.btnClearL.classList.toggle('hidden', !frTplLandscape);
       syncFrFrameSliders();
+      syncFrRotSliders();
       syncFrLightSliders();
     }
 
@@ -6402,43 +6648,54 @@
 
       const adj = getFrAdj(active.id);
       const drawSource = getTonedFrSource(active.id, photoImg, adj);
+      const r90 = (((parseInt(adj.rotate_90, 10) || 0) % 360) + 360) % 360;
+      const straighten = Math.max(-45, Math.min(45, parseFloat(adj.straighten) || 0));
+      const totalDeg = r90 + straighten;
+
+      const iw = photoImg.naturalWidth;
+      const ih = photoImg.naturalHeight;
+      const holeAspect = hole.w / hole.h;
+      const effAspect = (r90 === 90 || r90 === 270) ? (ih / iw) : (iw / ih);
+      let baseW, baseH;
+      if (effAspect > holeAspect) { baseH = hole.h; baseW = baseH * effAspect; }
+      else { baseW = hole.w; baseH = baseW / effAspect; }
+
+      const zoomScale = (adj.zoom || 100) / 100;
+      const unrotW = ((r90 === 90 || r90 === 270) ? baseH : baseW) * zoomScale;
+      const unrotH = ((r90 === 90 || r90 === 270) ? baseW : baseH) * zoomScale;
+
+      const cx = hole.x + hole.w / 2 + ((adj.pan_x || 0) / 100) * hole.w;
+      const cy = hole.y + hole.h / 2 + ((adj.pan_y || 0) / 100) * hole.h;
 
       frCtx.save();
       frCtx.beginPath();
       frCtx.rect(hole.x, hole.y, hole.w, hole.h);
       frCtx.clip();
-
-      const iw = photoImg.naturalWidth;
-      const ih = photoImg.naturalHeight;
-      const holeAspect = hole.w / hole.h;
-      const imgAspect = iw / ih;
-      let drawW, drawH;
-      if (imgAspect > holeAspect) { drawH = hole.h; drawW = drawH * imgAspect; }
-      else { drawW = hole.w; drawH = drawW / imgAspect; }
-
-      const zoomScale = (adj.zoom || 100) / 100;
-      drawW *= zoomScale;
-      drawH *= zoomScale;
-
-      const cx = hole.x + hole.w / 2 + ((adj.pan_x || 0) / 100) * hole.w;
-      const cy = hole.y + hole.h / 2 + ((adj.pan_y || 0) / 100) * hole.h;
-      const imgX = cx - drawW / 2;
-      const imgY = cy - drawH / 2;
-      frCtx.drawImage(drawSource, imgX, imgY, drawW, drawH);
+      frCtx.translate(cx, cy);
+      frCtx.rotate((totalDeg * Math.PI) / 180);
+      frCtx.drawImage(drawSource, -unrotW / 2, -unrotH / 2, unrotW, unrotH);
       frCtx.restore();
 
       const dispScale = dispW / fw;
+      frEls.straightenGrid.style.left = Math.round(hole.x * dispScale) + 'px';
+      frEls.straightenGrid.style.top = Math.round(hole.y * dispScale) + 'px';
+      frEls.straightenGrid.style.width = Math.round(hole.w * dispScale) + 'px';
+      frEls.straightenGrid.style.height = Math.round(hole.h * dispScale) + 'px';
+      frEls.straightenGrid.classList.toggle('visible', frGridActive && frEditLayer === 'photo');
+
       frEls.photoCropBox.classList.toggle('frame-mode', frEditLayer === 'frame');
       if (frEditLayer === 'frame') {
+        frEls.photoCropBox.style.transform = '';
         frEls.photoCropBox.style.left = Math.round(fDrawX * dispScale) + 'px';
         frEls.photoCropBox.style.top = Math.round(fDrawY * dispScale) + 'px';
         frEls.photoCropBox.style.width = Math.round(fDrawW * dispScale) + 'px';
         frEls.photoCropBox.style.height = Math.round(fDrawH * dispScale) + 'px';
       } else {
-        frEls.photoCropBox.style.left = Math.round(imgX * dispScale) + 'px';
-        frEls.photoCropBox.style.top = Math.round(imgY * dispScale) + 'px';
-        frEls.photoCropBox.style.width = Math.round(drawW * dispScale) + 'px';
-        frEls.photoCropBox.style.height = Math.round(drawH * dispScale) + 'px';
+        frEls.photoCropBox.style.left = Math.round((cx - unrotW / 2) * dispScale) + 'px';
+        frEls.photoCropBox.style.top = Math.round((cy - unrotH / 2) * dispScale) + 'px';
+        frEls.photoCropBox.style.width = Math.round(unrotW * dispScale) + 'px';
+        frEls.photoCropBox.style.height = Math.round(unrotH * dispScale) + 'px';
+        frEls.photoCropBox.style.transform = totalDeg ? `rotate(${totalDeg}deg)` : '';
       }
 
       if (hasFrame) {
@@ -6614,6 +6871,19 @@
       if (!active) return;
       const isPort = active.orient === 'portrait';
       const target = frEditLayer === 'frame' ? getFrLayerAdj(isPort) : getFrAdj(active.id);
+      if (e.target.id === 'frRotateHandle' && frEditLayer === 'photo') {
+        e.preventDefault();
+        e.stopPropagation();
+        const boxRect = frEls.photoCropBox.getBoundingClientRect();
+        const centerX = boxRect.left + boxRect.width / 2;
+        const centerY = boxRect.top + boxRect.height / 2;
+        const startAngle = (Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180) / Math.PI;
+        frGridActive = true;
+        frEls.photoCropBox.classList.add('active');
+        frDragState = { mode: 'rotate', layer: 'photo', centerX, centerY, startAngle, origStraighten: target.straighten || 0 };
+        renderFramePreview();
+        return;
+      }
       if (e.target.classList.contains('frame-crop-handle')) {
         e.preventDefault();
         e.stopPropagation();
@@ -6643,7 +6913,16 @@
       const isPort = active.orient === 'portrait';
       const isFrame = frDragState.layer === 'frame';
       const target = isFrame ? getFrLayerAdj(isPort) : getFrAdj(active.id);
-      if (frDragState.mode === 'zoom') {
+      if (frDragState.mode === 'rotate') {
+        const curAngle = (Math.atan2(e.clientY - frDragState.centerY, e.clientX - frDragState.centerX) * 180) / Math.PI;
+        let delta = curAngle - frDragState.startAngle;
+        while (delta > 180) delta -= 360;
+        while (delta < -180) delta += 360;
+        let nextSt = Math.max(-45, Math.min(45, +(frDragState.origStraighten + delta).toFixed(1)));
+        if (Math.abs(nextSt) < 0.8 && Math.abs(delta) > 0.2) nextSt = 0;
+        target.straighten = nextSt;
+        syncFrRotSliders();
+      } else if (frDragState.mode === 'zoom') {
         const curDist = Math.max(8, Math.hypot(e.clientX - frDragState.centerX, e.clientY - frDragState.centerY));
         const maxZ = isFrame ? 200 : 300;
         target.zoom = Math.max(50, Math.min(maxZ, Math.round(frDragState.origZoom * (curDist / frDragState.startDist))));
@@ -6660,8 +6939,11 @@
     window.addEventListener('mouseup', () => {
       if (frDragState) {
         const wasFrame = frDragState.layer === 'frame';
+        const wasRotate = frDragState.mode === 'rotate';
         frDragState = null;
+        frGridActive = false;
         frEls.photoCropBox.classList.remove('active');
+        if (wasRotate) renderFramePreview();
         if (wasFrame) persistFrConfig();
       }
     });
@@ -6826,6 +7108,119 @@
       frAdjustments[active.id] = { ...cur, zoom: 100, pan_x: 0, pan_y: 0 };
       renderFramePreview();
     });
+
+    frEls.btnRotL.addEventListener('click', () => {
+      const active = frPhotos[frActiveIdx];
+      if (!active || frBusy) return;
+      const adj = getFrAdj(active.id);
+      adj.rotate_90 = (((parseInt(adj.rotate_90, 10) || 0) - 90) % 360 + 360) % 360;
+      frEditLayer = 'photo';
+      syncFrControls();
+      renderFramePreview();
+    });
+    frEls.btnRotR.addEventListener('click', () => {
+      const active = frPhotos[frActiveIdx];
+      if (!active || frBusy) return;
+      const adj = getFrAdj(active.id);
+      adj.rotate_90 = (((parseInt(adj.rotate_90, 10) || 0) + 90) % 360 + 360) % 360;
+      frEditLayer = 'photo';
+      syncFrControls();
+      renderFramePreview();
+    });
+    frEls.btnRotReset.addEventListener('click', () => {
+      const active = frPhotos[frActiveIdx];
+      if (!active || frBusy) return;
+      const adj = getFrAdj(active.id);
+      adj.rotate_90 = 0;
+      adj.straighten = 0;
+      syncFrRotSliders();
+      renderFramePreview();
+    });
+    frEls.rngStraight.addEventListener('input', () => {
+      const active = frPhotos[frActiveIdx];
+      if (!active) return;
+      const adj = getFrAdj(active.id);
+      adj.straighten = parseFloat(frEls.rngStraight.value) || 0;
+      frEditLayer = 'photo';
+      frGridActive = true;
+      syncFrControls();
+      renderFramePreview();
+    });
+    frEls.rngStraight.addEventListener('change', () => {
+      frGridActive = false;
+      renderFramePreview();
+    });
+    frEls.rngStraight.addEventListener('dblclick', () => {
+      const active = frPhotos[frActiveIdx];
+      if (!active) return;
+      const adj = getFrAdj(active.id);
+      adj.straighten = 0;
+      frGridActive = false;
+      syncFrRotSliders();
+      renderFramePreview();
+    });
+
+    async function saveFrameProject() {
+      if (frBusy) return;
+      showFrError('');
+      try {
+        const res = await fetch('/api/frame/save-project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            config: frConfig,
+            adjustments: frAdjustments,
+            title: currentLang === 'id' ? 'Simpan Project Photo Frame' : 'Save Photo Frame Project',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save project.');
+        if (data.cancelled) return;
+        statusLeft.textContent = currentLang === 'id' ? `Project tersimpan: ${data.name}` : `Project saved: ${data.name}`;
+      } catch (e) {
+        showFrError(e.message || 'Failed to save project.');
+      }
+    }
+
+    async function openFrameProject() {
+      if (frBusy) return;
+      showFrError('');
+      try {
+        const res = await fetch('/api/frame/load-project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: currentLang === 'id' ? 'Buka Project Photo Frame' : 'Open Photo Frame Project',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to open project.');
+        if (data.cancelled) return;
+        frPhotos = data.photos || [];
+        frActiveIdx = 0;
+        frAdjustments = data.adjustments || {};
+        frLoadedImages = {};
+        frTonedCache = {};
+        if (data.config) {
+          frConfig = {
+            ...frConfig,
+            ...data.config,
+            config_version: 2,
+            frame_adj_p: data.config.frame_adj_p || { zoom: 100, pan_x: 0, pan_y: 0 },
+            frame_adj_l: data.config.frame_adj_l || { zoom: 100, pan_x: 0, pan_y: 0 },
+          };
+        }
+        await loadFrameTplImg('portrait', data.portrait_frame || null);
+        await loadFrameTplImg('landscape', data.landscape_frame || null);
+        switchMode('frame');
+        renderFrameAll();
+        statusLeft.textContent = currentLang === 'id'
+          ? `Project dibuka · ${frPhotos.length} foto`
+          : `Project opened · ${frPhotos.length} photo(s)`;
+      } catch (e) {
+        showFrError(e.message || 'Failed to open project.');
+      }
+    }
 
     // Left-panel Frame Adjustment sliders (Zoom, Shift Left/Right, Shift Up/Down)
     [

@@ -138,6 +138,56 @@ func TestComposeFramedPhoto(t *testing.T) {
 	if borderStill := outBright.RGBAAt(10, 10); borderStill.B < 50 || borderStill.R > 40 {
 		t.Fatalf("expected frame border untouched by photo lighting, got %+v", borderStill)
 	}
+
+	// Rotation 90 deg CW: left half blue, right half green -> top half blue, bottom half green
+	splitPhoto := image.NewRGBA(image.Rect(0, 0, 120, 80))
+	for y := 0; y < 80; y++ {
+		for x := 0; x < 120; x++ {
+			if x < 60 {
+				splitPhoto.SetRGBA(x, y, color.RGBA{R: 30, G: 60, B: 230, A: 255})
+			} else {
+				splitPhoto.SetRGBA(x, y, color.RGBA{R: 30, G: 220, B: 70, A: 255})
+			}
+		}
+	}
+	outRot90 := composeFramedPhoto(splitPhoto, frame, hole, 200, 200, "fit", FrameCropAdjust{Zoom: 100, Rotate90: 90}, defFrame)
+	topPix := outRot90.RGBAAt(100, 60)
+	botPix := outRot90.RGBAAt(100, 140)
+	if topPix.B < 180 || topPix.G > 100 {
+		t.Fatalf("expected blue top half after 90 deg CW rotation, got %+v", topPix)
+	}
+	if botPix.G < 180 || botPix.B > 100 {
+		t.Fatalf("expected green bottom half after 90 deg CW rotation, got %+v", botPix)
+	}
+
+	// Project snapshot & restore roundtrip keeps config & per-photo adjustments intact
+	tmpDir := t.TempDir()
+	fp := filepath.Join(tmpDir, "frame_p.png")
+	writeTestPNGFile(t, fp, frame)
+	pp := filepath.Join(tmpDir, "photo.jpg")
+	buildSolidPhotoJPEG(t, pp, 200, 300, color.RGBA{R: 150, G: 100, B: 80, A: 255})
+
+	st := NewFrameStore()
+	if _, err := st.LoadFrameFromPath("portrait", fp); err != nil {
+		t.Fatal(err)
+	}
+	items, _ := st.AddFiles([]string{pp})
+	if len(items) != 1 {
+		t.Fatalf("expected 1 photo")
+	}
+	inAdj := map[string]FrameCropAdjust{
+		items[0].ID: {Zoom: 135, PanX: -5, Rotate90: 90, Straighten: -4.5, Exposure: 15},
+	}
+	proj := st.ExportProject(FrameConfig{PrintPreset: "8R", PrintDPI: 300, FrameFitMode: "fit"}, inAdj)
+	st2 := NewFrameStore()
+	cfg2, items2, adj2 := st2.ImportProject(proj)
+	if cfg2.PrintPreset != "8R" || len(items2) != 1 {
+		t.Fatalf("unexpected imported project cfg=%+v items=%d", cfg2, len(items2))
+	}
+	restored := adj2[items2[0].ID]
+	if restored.Zoom != 135 || restored.Rotate90 != 90 || restored.Straighten != -4.5 || restored.Exposure != 15 {
+		t.Fatalf("expected restored adjust to match, got %+v", restored)
+	}
 }
 
 func TestFrameExportMixedAndSkipExisting(t *testing.T) {

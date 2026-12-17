@@ -80,14 +80,29 @@ type FrameConfig struct {
 }
 
 // FrameCropAdjust stores per-photo crop zoom (%), pan offsets (% of hole dimensions),
-// and lighting adjustments (-100..100).
+// rotation (0/90/180/270 + fine straighten -45..+45 deg), and lighting adjustments (-100..100).
 type FrameCropAdjust struct {
-	Zoom     int     `json:"zoom"`     // 50..300 (100 = cover default)
-	PanX     float64 `json:"pan_x"`    // -80..80
-	PanY     float64 `json:"pan_y"`    // -80..80
-	Exposure int     `json:"exposure"` // -100..100
-	Contrast int     `json:"contrast"` // -100..100
-	Shadows  int     `json:"shadows"`  // -100..100
+	Zoom       int     `json:"zoom"`       // 50..300 (100 = cover default)
+	PanX       float64 `json:"pan_x"`      // -80..80
+	PanY       float64 `json:"pan_y"`      // -80..80
+	Rotate90   int     `json:"rotate_90"`  // 0, 90, 180, 270 CW
+	Straighten float64 `json:"straighten"` // -45..+45 CW
+	Exposure   int     `json:"exposure"`   // -100..100
+	Contrast   int     `json:"contrast"`   // -100..100
+	Shadows    int     `json:"shadows"`    // -100..100
+}
+
+// FrameProjectPhoto stores one photo path and its Photo Frame edit parameters.
+type FrameProjectPhoto struct {
+	Path   string          `json:"path"`
+	Adjust FrameCropAdjust `json:"adjust"`
+}
+
+// FrameProject serializes a full Photo Frame workspace to disk (.kframe / .json).
+type FrameProject struct {
+	Version int                 `json:"version"`
+	Config  FrameConfig         `json:"config"`
+	Photos  []FrameProjectPhoto `json:"photos"`
 }
 
 // FrameExportRequest carries all parameters needed to batch-export framed JPGs.
@@ -368,6 +383,88 @@ func (s *FrameStore) GetFrame(orient string) (*frameTemplateRecord, bool) {
 		return nil, false
 	}
 	return rec, true
+}
+
+// ExportProject builds a serializable project snapshot from current store photos + adjustments + config.
+func (s *FrameStore) ExportProject(cfg FrameConfig, adjustments map[string]FrameCropAdjust) FrameProject {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	if p := s.portraitFrame; p != nil {
+		cfg.PortraitPath = p.Info.Path
+	}
+	if l := s.landscapeFrame; l != nil {
+		cfg.LandscapePath = l.Info.Path
+	}
+	cfg = normalizeFrameConfig(cfg)
+
+	photos := make([]FrameProjectPhoto, 0, len(s.order))
+	for _, id := range s.order {
+		rec, ok := s.records[id]
+		if !ok {
+			continue
+		}
+		adj := FrameCropAdjust{Zoom: 100}
+		if adjustments != nil {
+			if a, exists := adjustments[id]; exists {
+				adj = a
+			}
+		}
+		photos = append(photos, FrameProjectPhoto{
+			Path:   rec.FullPath,
+			Adjust: adj,
+		})
+	}
+	return FrameProject{
+		Version: 1,
+		Config:  cfg,
+		Photos:  photos,
+	}
+}
+
+// ImportProject restores frame templates, print config, photos, and per-photo adjustments from a saved project.
+func (s *FrameStore) ImportProject(proj FrameProject) (FrameConfig, []FramePhotoItem, map[string]FrameCropAdjust) {
+	s.Reset()
+	s.ClearFrame("portrait")
+	s.ClearFrame("landscape")
+
+	cfg := normalizeFrameConfig(proj.Config)
+	if cfg.PortraitPath != "" {
+		if _, err := s.LoadFrameFromPath("portrait", cfg.PortraitPath); err != nil {
+			cfg.PortraitPath = ""
+		}
+	}
+	if cfg.LandscapePath != "" {
+		if _, err := s.LoadFrameFromPath("landscape", cfg.LandscapePath); err != nil {
+			cfg.LandscapePath = ""
+		}
+	}
+
+	paths := make([]string, 0, len(proj.Photos))
+	adjByPath := make(map[string]FrameCropAdjust, len(proj.Photos))
+	for _, p := range proj.Photos {
+		clean := filepath.Clean(strings.TrimSpace(p.Path))
+		if clean == "" {
+			continue
+		}
+		paths = append(paths, clean)
+		adjByPath[strings.ToLower(clean)] = p.Adjust
+	}
+	all, _ := s.AddFiles(paths)
+
+	outAdj := make(map[string]FrameCropAdjust, len(all))
+	s.mu.RLock()
+	for _, item := range all {
+		if rec, ok := s.records[item.ID]; ok {
+			if a, exists := adjByPath[strings.ToLower(filepath.Clean(rec.FullPath))]; exists {
+				outAdj[item.ID] = a
+			}
+		}
+	}
+	s.mu.RUnlock()
+
+	_ = saveFrameConfig(cfg)
+	return cfg, all, outAdj
 }
 
 // GetTemplateInfos returns metadata for both Portrait and Landscape loaded frames.
@@ -683,7 +780,7 @@ func (lut *frameToneLUT) apply(r, g, b float64) (float64, float64, float64) {
 }
 
 // drawPhotoInHole renders src into dst clipped strictly to holeRect using Cover scaling,
-// optional zoom (50..300%), pan offsets (% of hole width/height), and light adjustments.
+// optional zoom (50..300%), pan offsets (% of hole width/height), rotation/straighten, and light adjustments.
 func drawPhotoInHole(dst *image.RGBA, hx, hy, hw, hh float64, src image.Image, adj FrameCropAdjust) {
 	if hw <= 0 || hh <= 0 {
 		return
@@ -694,6 +791,10 @@ func drawPhotoInHole(dst *image.RGBA, hx, hy, hw, hh float64, src image.Image, a
 	}
 	panX := math.Max(-80, math.Min(80, adj.PanX))
 	panY := math.Max(-80, math.Min(80, adj.PanY))
+	r90 := ((adj.Rotate90 % 360) + 360) % 360
+	r90 = ((r90 + 45) / 90 * 90) % 360
+	straighten := math.Max(-45, math.Min(45, adj.Straighten))
+	totalDeg := float64(r90) + straighten
 
 	sb := src.Bounds()
 	sw, sh := float64(sb.Dx()), float64(sb.Dy())
@@ -702,25 +803,32 @@ func drawPhotoInHole(dst *image.RGBA, hx, hy, hw, hh float64, src image.Image, a
 	}
 
 	holeAspect := hw / hh
-	imgAspect := sw / sh
+	effAspect := sw / sh
+	if r90 == 90 || r90 == 270 {
+		effAspect = sh / sw
+	}
 
 	var baseW, baseH float64
-	if imgAspect > holeAspect {
+	if effAspect > holeAspect {
 		baseH = hh
-		baseW = baseH * imgAspect
+		baseW = baseH * effAspect
 	} else {
 		baseW = hw
-		baseH = baseW / imgAspect
+		baseH = baseW / effAspect
 	}
 
 	zoomScale := float64(zoom) / 100.0
-	drawW := baseW * zoomScale
-	drawH := baseH * zoomScale
+	var unrotW, unrotH float64
+	if r90 == 90 || r90 == 270 {
+		unrotW = baseH * zoomScale
+		unrotH = baseW * zoomScale
+	} else {
+		unrotW = baseW * zoomScale
+		unrotH = baseH * zoomScale
+	}
 
 	cx := hx + hw/2.0 + (panX/100.0)*hw
 	cy := hy + hh/2.0 + (panY/100.0)*hh
-	imgX := cx - drawW/2.0
-	imgY := cy - drawH/2.0
 
 	clipRect := image.Rect(
 		int(math.Floor(hx)),
@@ -737,38 +845,40 @@ func drawPhotoInHole(dst *image.RGBA, hx, hy, hw, hh float64, src image.Image, a
 	maxSY := srcRGBA.Bounds().Dy() - 1
 	tone := buildFrameToneLUT(adj)
 
+	theta := totalDeg * math.Pi / 180.0
+	cosT := math.Cos(theta)
+	sinT := math.Sin(theta)
+	halfW := unrotW / 2.0
+	halfH := unrotH / 2.0
+	scaleX := sw / unrotW
+	scaleY := sh / unrotH
+
 	for y := clipRect.Min.Y; y < clipRect.Max.Y; y++ {
-		if float64(y)+0.5 < imgY || float64(y)+0.5 >= imgY+drawH {
-			continue
-		}
-		fy := ((float64(y)+0.5)-imgY)*(sh/drawH) - 0.5
-		if fy < 0 {
-			fy = 0
-		}
-		if fy > float64(maxSY) {
-			fy = float64(maxSY)
-		}
-		y0 := int(fy)
-		y1 := y0 + 1
-		if y1 > maxSY {
-			y1 = maxSY
-		}
-		wy := fy - float64(y0)
-		row0 := y0 * srcRGBA.Stride
-		row1 := y1 * srcRGBA.Stride
+		dy := (float64(y) + 0.5) - cy
 		dstRow := y * dst.Stride
 
 		for x := clipRect.Min.X; x < clipRect.Max.X; x++ {
-			if float64(x)+0.5 < imgX || float64(x)+0.5 >= imgX+drawW {
+			dx := (float64(x) + 0.5) - cx
+			ux := dx*cosT + dy*sinT
+			uy := -dx*sinT + dy*cosT
+
+			if ux < -halfW || ux >= halfW || uy < -halfH || uy >= halfH {
 				continue
 			}
-			fx := ((float64(x)+0.5)-imgX)*(sw/drawW) - 0.5
+
+			fx := (ux+halfW)*scaleX - 0.5
+			fy := (uy+halfH)*scaleY - 0.5
 			if fx < 0 {
 				fx = 0
-			}
-			if fx > float64(maxSX) {
+			} else if fx > float64(maxSX) {
 				fx = float64(maxSX)
 			}
+			if fy < 0 {
+				fy = 0
+			} else if fy > float64(maxSY) {
+				fy = float64(maxSY)
+			}
+
 			x0 := int(fx)
 			x1 := x0 + 1
 			if x1 > maxSX {
@@ -776,10 +886,17 @@ func drawPhotoInHole(dst *image.RGBA, hx, hy, hw, hh float64, src image.Image, a
 			}
 			wx := fx - float64(x0)
 
-			p00 := row0 + x0*4
-			p10 := row0 + x1*4
-			p01 := row1 + x0*4
-			p11 := row1 + x1*4
+			y0 := int(fy)
+			y1 := y0 + 1
+			if y1 > maxSY {
+				y1 = maxSY
+			}
+			wy := fy - float64(y0)
+
+			p00 := y0*srcRGBA.Stride + x0*4
+			p10 := y0*srcRGBA.Stride + x1*4
+			p01 := y1*srcRGBA.Stride + x0*4
+			p11 := y1*srcRGBA.Stride + x1*4
 
 			w00 := (1 - wx) * (1 - wy)
 			w10 := wx * (1 - wy)

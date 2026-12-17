@@ -967,6 +967,87 @@ func main() {
 		}
 	})
 
+	mux.HandleFunc("/api/frame/save-project", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Config      FrameConfig                `json:"config"`
+			Adjustments map[string]FrameCropAdjust `json:"adjustments"`
+			Title       string                     `json:"title"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid project payload")
+			return
+		}
+		savePath, err := pickSaveProjectWindows(body.Title, "Kleiora-PhotoFrame.kframe")
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if savePath == "" {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"cancelled": true})
+			return
+		}
+		proj := frameStore.ExportProject(body.Config, body.Adjustments)
+		b, err := json.MarshalIndent(proj, "", "  ")
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to encode project")
+			return
+		}
+		if err := os.WriteFile(savePath, b, 0o644); err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]interface{}{"path": savePath, "name": filepath.Base(savePath)})
+	})
+
+	mux.HandleFunc("/api/frame/load-project", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Title string `json:"title"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		openPath, err := pickOpenProjectWindows(body.Title)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if openPath == "" {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"cancelled": true})
+			return
+		}
+		raw, err := os.ReadFile(openPath)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "failed to read project file")
+			return
+		}
+		var proj FrameProject
+		if err := json.Unmarshal(raw, &proj); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid project file format")
+			return
+		}
+		cfg, photos, adjs := frameStore.ImportProject(proj)
+		pInfo, lInfo := frameStore.GetTemplateInfos()
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"path":            openPath,
+			"config":          cfg,
+			"portrait_frame":  pInfo,
+			"landscape_frame": lInfo,
+			"photos":          photos,
+			"adjustments":     adjs,
+		})
+	})
+
+	mux.HandleFunc("/api/exit", func(w http.ResponseWriter, r *http.Request) {
+		scheduleShutdown(120 * time.Millisecond)
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	})
+
 	srv = &http.Server{Handler: mux}
 
 	go func() {
