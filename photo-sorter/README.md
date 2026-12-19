@@ -1,11 +1,11 @@
-# Kleiora Flow v1.8
+# Kleiora Flow v1.9
 
 Aplikasi desktop 100% offline untuk alur kerja fotografer:
 - **Client Select**: Sortir foto RAW/JPG berdasarkan daftar nama file pilihan klien.
 - **Album Select**: Tinjau & sortir kualitas foto untuk cetak album (12 kriteria toggle ON/OFF, dukungan semua merek kamera RAW & JPG, Face-Priority Exposure untuk strobist, deteksi mata tertutup/senyum/duplicate 100% offline).
 - **Album Layout**: Susun halaman album siap cetak (300 DPI JPG) dengan satuan ala Photoshop (`cm / mm / in / px / pt / pc`), penempatan foto bebas dengan Magnetic Snap + Smart Guides, simpan template custom permanen, Photo Tray, serta menu `File` + keyboard shortcuts.
 - **Watermark**: Pasang logo teratai Kleiora + teks (`kleiora.grads`) di Tengah Bawah (atau 8 posisi lain + mode Tile berulang) ke banyak foto RAW/JPG sekaligus dengan Live Preview, warna Putih/Emas/Hitam, opsi resize (`Original` / `2048px` / `1600px` / `1200px`), dan support logo PNG custom.
-- **Photo Frame**: Pasang frame PNG transparan (Portrait & Landscape otomatis sesuai orientasi foto) ke banyak foto sekaligus siap cetak (`4R–12R`, `A4`, `Custom inch` @ 300 DPI), default fit **Utuh** agar bingkai tidak terpotong, penyesuaian **Foto & Bingkai**, **Putar 90° & Luruskan Foto (-45°..+45°)** dengan garis bantu grid, atur cahaya (**Exposure**, **Contrast**, **Shadows**), simpan/buka project `.kframe`, serta menu **File** adaptif untuk seluruh modul.
+- **Photo Frame**: Pasang frame PNG transparan (Portrait & Landscape otomatis sesuai orientasi foto) ke banyak foto sekaligus siap cetak (`4R–12R`, `A4`, `Custom inch` @ 300 DPI), default fit **Utuh** agar bingkai tidak terpotong, penyesuaian **Foto & Bingkai**, **Putar 90° & Luruskan Foto (-45°..+45°)** langsung lewat kursor (tanpa tombol modifier), atur cahaya (**Exposure**, **Contrast**, **Shadows**), simpan/buka project `.kframe`, serta menu **File** adaptif untuk seluruh modul.
 
 ## Cara Pakai
 1. Klik 2x ikon **Kleiora Flow** di Desktop (atau `c:\web-form\photo-sorter\KleioraFlow.exe`).

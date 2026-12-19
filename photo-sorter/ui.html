@@ -1821,18 +1821,47 @@
     }
     .frame-rotate-handle {
       position: absolute;
-      top: -26px; left: 50%; transform: translateX(-50%);
-      width: 14px; height: 14px; border-radius: 50%;
+      top: -30px; left: 50%; transform: translateX(-50%);
+      width: 20px; height: 20px; border-radius: 50%;
       background: #ffffff; border: 2px solid var(--gold);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
-      cursor: grab; pointer-events: auto; z-index: 7;
+      color: #18181b;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      pointer-events: auto; z-index: 7;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18 9a6.5 6.5 0 1 0 .5 5.5' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M18 9a6.5 6.5 0 1 0 .5 5.5' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpolygon points='20,4 20,10.5 13.5,9.5' fill='%23000' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 12 12, grab;
     }
-    .frame-rotate-handle:active { cursor: grabbing; }
     .frame-rotate-handle::after {
-      content: ""; position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
-      width: 1.5px; height: 12px; background: var(--gold);
+      content: ""; position: absolute; left: 50%; top: 18px; transform: translateX(-50%);
+      width: 1.5px; height: 10px; background: var(--gold);
     }
     .frame-crop-box.frame-mode .frame-rotate-handle { display: none; }
+    .frame-stage-rotate-pill {
+      position: absolute;
+      bottom: -30px; left: 50%; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--panel-left); color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+      font-size: 11px; font-weight: 600; font-family: Consolas, monospace;
+      user-select: none; white-space: nowrap; z-index: 8;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18 9a6.5 6.5 0 1 0 .5 5.5' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M18 9a6.5 6.5 0 1 0 .5 5.5' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpolygon points='20,4 20,10.5 13.5,9.5' fill='%23000' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 12 12, grab;
+    }
+    .frame-stage-rotate-pill:hover { border-color: var(--gold); }
+    .frame-preview-stage.rotate-cursor,
+    .frame-preview-stage.rotate-cursor .frame-canvas-box {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18 9a6.5 6.5 0 1 0 .5 5.5' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M18 9a6.5 6.5 0 1 0 .5 5.5' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpolygon points='20,4 20,10.5 13.5,9.5' fill='%23000' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 12 12, grab !important;
+    }
+    .frame-rotate-hud {
+      position: fixed; z-index: 9999; pointer-events: none;
+      padding: 3px 8px; border-radius: 5px;
+      background: rgba(18, 18, 22, 0.9); color: #ffffff;
+      border: 1px solid rgba(212, 162, 76, 0.6);
+      font-size: 11.5px; font-weight: 700; font-family: Consolas, monospace;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      white-space: nowrap;
+    }
+    .frame-rotate-hud.level { color: #f6d38b; border-color: #d4a24c; }
     .frame-straighten-grid {
       position: absolute; pointer-events: none; z-index: 4;
       opacity: 0; transition: opacity 0.12s;
@@ -2721,13 +2750,24 @@
                 <div class="sg-line" style="top:66.66%; left:0; right:0; height:1px;"></div>
               </div>
               <div class="frame-crop-box" id="frPhotoCropBox">
-                <div class="frame-rotate-handle" id="frRotateHandle" title="Drag left/right to straighten"></div>
+                <div class="frame-rotate-handle" id="frRotateHandle" title="Tarik untuk memutar foto">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                </div>
                 <div class="frame-crop-handle nw" data-corner="nw"></div>
                 <div class="frame-crop-handle ne" data-corner="ne"></div>
                 <div class="frame-crop-handle sw" data-corner="sw"></div>
                 <div class="frame-crop-handle se" data-corner="se"></div>
               </div>
+              <div class="frame-stage-rotate-pill" id="frStageRotatePill" title="Tarik untuk memutar foto (atau arahkan kursor ke luar bingkai/sudut)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><polyline points="21 3 21 8 16 8"></polyline>
+                </svg>
+                <span id="frStageRotateLbl">0.0°</span>
+              </div>
             </div>
+            <div class="frame-rotate-hud hidden" id="frRotateHud">0.0°</div>
           </div>
 
           <div class="frame-tray-wrap hidden" id="frTrayWrap">
@@ -4351,7 +4391,7 @@
     const GUIDE_SECTIONS_EN = {
       quickstart: `
         <h3>Quick Start</h3>
-        <p>Kleiora Flow (v1.8) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
+        <p>Kleiora Flow (v1.9) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
         <h4>1. Client Select (Sort by Filename List)</h4>
         <ol>
           <li>Paste your client's selected filenames into File List and choose your Source Folder + Destination folder.</li>
@@ -4421,7 +4461,7 @@
         <p>Batch-mount photos directly into transparent Portrait and Landscape PNG frames at exact print dimensions (4R, 5R, 8R, 10R, 12R, A4, or Custom inches @ 300 DPI) without needing external cropping.</p>
         <ul>
           <li>Auto Orientation Pairing: Load mixed Portrait and Landscape photos in one batch — Kleiora Flow automatically pairs each photo with your Portrait or Landscape PNG frame and rotates print dimensions accordingly.</li>
-          <li>Direct Photo &amp; Frame Adjustment + Rotate/Straighten + Lighting: Switch between <code>Edit: Photo</code> and <code>Edit: Frame</code> to pan directly or drag 4 corner handles, rotate <code>90°</code> or straighten (<code>-45°..+45°</code> via slider or top rotate handle with rule-of-thirds grid), and adjust <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per photo (or click <strong>Apply to All</strong>).</li>
+          <li>Direct Photo &amp; Frame Adjustment + Direct Cursor Rotate/Straighten + Lighting: Switch between <code>Edit: Photo</code> and <code>Edit: Frame</code> to pan directly or drag 4 corner handles, rotate <code>90°</code> or straighten (<code>-45°..+45°</code> directly with the cursor outside the frame/corners, via the bottom rotate pill, or the slider with rule-of-thirds grid), and adjust <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per photo (or click <strong>Apply to All</strong>).</li>
           <li>Clean Print Export: Click <code>Export</code> to choose your destination folder and generate 300 DPI <code>.jpg</code> files keeping original filenames cleanly.</li>
         </ul>
       `,
@@ -4456,19 +4496,19 @@
           <li>Auto P/L Pairing: Mixed Portrait and Landscape batches automatically pair Portrait photos to Portrait PNG frames and Landscape photos to Landscape PNG frames.</li>
           <li>Cutout &amp; Fit Rule: Automatic transparent cutout detection in PNG frames with fixed <strong>Cover (Full)</strong> photo placement (zero white gaps inside the cutout).</li>
           <li>Print Lab Dimensions (Inches @ 300 DPI): Presets (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Match PNG Frame</code>, <code>Custom inch</code>) auto-oriented per photo, defaulting Fit Frame to <code>Contain</code> so PNG frames never crop unintentionally (switchable to <code>Cover</code>).</li>
-          <li>Direct Canvas Control, Rotate/Straighten, Frame Adjust, Lighting &amp; Naming: Toggle <code>Edit: Photo</code> / <code>Edit: Frame</code> (plus left-panel Frame Zoom/Shift sliders), rotate <code>90°</code> or straighten tilted shots (<code>-45°..+45°</code>), tune per-photo or batch <strong>Exposure / Contrast / Shadows</strong> (WYSIWYG preview &amp; export), save/open <code>.kframe</code> projects, and export 300 DPI <code>.jpg</code> keeping original filenames.</li>
+          <li>Direct Canvas Control, Cursor Rotate/Straighten, Frame Adjust, Lighting &amp; Naming: Toggle <code>Edit: Photo</code> / <code>Edit: Frame</code> (plus left-panel Frame Zoom/Shift sliders), rotate <code>90°</code> or straighten tilted shots directly with the cursor (<code>-45°..+45°</code> whenever the rotate cursor appears), tune per-photo or batch <strong>Exposure / Contrast / Shadows</strong> (WYSIWYG preview &amp; export), save/open <code>.kframe</code> projects, and export 300 DPI <code>.jpg</code> keeping original filenames.</li>
         </ul>
       `,
       about: `
         <h3>About Kleiora Flow</h3>
-        <p><strong>Version 1.8</strong> — 100% Offline Photography Workflow Suite.</p>
+        <p><strong>Version 1.9</strong> — 100% Offline Photography Workflow Suite.</p>
         <h4>Modules Included</h4>
         <ul>
           <li><strong>Client Select</strong>: Batch file sorting by client selection list (RAW + JPG / RAW).</li>
           <li><strong>Album Select</strong>: 12-criterion offline AI &amp; pixel quality review with manual approval and direct handoff to production modules.</li>
           <li><strong>Album Layout</strong>: 300 DPI print album page designer with multi-unit dimensions, magnetic snapping, and saved templates.</li>
           <li><strong>Watermark</strong>: Bulk offline Kleiora lotus / custom PNG watermarker with live preview and optional delivery resizing.</li>
-          <li><strong>Photo Frame</strong>: Batch Portrait/Landscape transparent PNG framing at exact inch print sizes (300 DPI) with Photo/Frame position &amp; corner zoom, 90° rotate &amp; fine straightening, Contain/Cover fit, Exposure/Contrast/Shadows lighting, and <code>.kframe</code> project save/open.</li>
+          <li><strong>Photo Frame</strong>: Batch Portrait/Landscape transparent PNG framing at exact inch print sizes (300 DPI) with Photo/Frame position &amp; corner zoom, 90° rotate &amp; direct cursor straightening, Contain/Cover fit, Exposure/Contrast/Shadows lighting, and <code>.kframe</code> project save/open.</li>
         </ul>
         <h4>Supported Formats</h4>
         <ul>
@@ -4485,7 +4525,7 @@
     const GUIDE_SECTIONS_ID = {
       quickstart: `
         <h3>Mulai Cepat</h3>
-        <p>Kleiora Flow (v1.8) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
+        <p>Kleiora Flow (v1.9) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
         <h4>1. Client Select (Sortir dari Daftar Nama File)</h4>
         <ol>
           <li>Ketik/paste daftar nama file pilihan klien ke Daftar File, lalu pilih Folder Sumber dan Folder Tujuan.</li>
@@ -4555,7 +4595,7 @@
         <p>Pasang frame PNG transparan ke banyak foto sekaligus siap cetak (4R, 5R, 8R, 10R, 12R, A4, atau Custom inci @ 300 DPI) tanpa perlu cropping manual di aplikasi lain.</p>
         <ul>
           <li>Otomatis Portrait &amp; Landscape: Campur foto Portrait dan Landscape dalam satu kali muat — aplikasi otomatis memasangkan Frame Portrait dan Frame Landscape serta memutar sisi kertas cetak.</li>
-          <li>Atur Foto, Putar/Luruskan, Bingkai &amp; Cahaya Langsung: Pilih mode <code>Atur: Foto</code> atau <code>Atur: Bingkai</code>, putar <code>90°</code> kiri/kanan atau luruskan (<code>-45°..+45°</code> lewat slider maupun pegangan putar di atas kotak foto), sesuaikan slider <strong>Penyesuaian Bingkai</strong>, serta atur <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per foto atau klik <strong>Terapkan ke Semua</strong>.</li>
+          <li>Atur Foto, Putar Kursor, Bingkai &amp; Cahaya Langsung: Pilih mode <code>Atur: Foto</code> atau <code>Atur: Bingkai</code>, putar <code>90°</code> kiri/kanan atau luruskan (<code>-45°..+45°</code> langsung lewat kursor saat ikon putar <code>↻</code> muncul di luar bingkai/sudut, tombol putar bawah, maupun slider dengan grid bantu 3×3), sesuaikan slider <strong>Penyesuaian Bingkai</strong>, serta atur <strong>Exposure</strong>, <strong>Contrast</strong>, &amp; <strong>Shadows</strong> per foto atau klik <strong>Terapkan ke Semua</strong>.</li>
           <li>Ekspor Siap Cetak: Klik <code>Ekspor</code> untuk memilih folder tujuan penyimpanan; nama file asli dipertahankan sebagai <code>.jpg</code> 300 DPI tanpa menimpa file yang sudah ada.</li>
         </ul>
       `,
@@ -4590,19 +4630,19 @@
           <li>Auto-Pair Portrait &amp; Landscape: Foto Portrait otomatis dipasangkan ke Frame Portrait PNG dan foto Landscape ke Frame Landscape PNG dalam satu batch campuran.</li>
           <li>Lubang &amp; Penempatan Foto: Deteksi lubang transparan frame PNG berjalan otomatis dengan penempatan foto selalu <strong>Cover (Penuh)</strong> tanpa celah putih di lubang.</li>
           <li>Ukuran Cetak Lab (Inch @ 300 DPI): Preset (<code>4R</code>, <code>5R</code>, <code>8R</code>, <code>8RS</code>, <code>10R</code>, <code>10RS</code>, <code>12R</code>, <code>A4</code>, <code>Sesuai Frame PNG</code>, <code>Custom inch</code>) memutar sisi kertas otomatis; default <code>Sesuaikan Frame</code> di set ke <strong>Utuh</strong> agar desain frame PNG tidak terpotong (tetap bisa diganti ke <code>Penuh</code>).</li>
-          <li>Kontrol Preview, Putar/Luruskan, Bingkai, Cahaya &amp; Penamaan: Switch <code>Atur: Foto</code> / <code>Atur: Bingkai</code> (ditambah slider Bingkai), putar <code>90°</code> &amp; luruskan kemiringan foto (<code>-45°..+45°</code>), atur <strong>Exposure / Contrast / Shadows</strong> per foto atau seragam batch, simpan/buka project <code>.kframe</code>, dan ekspor <code>.jpg</code> 300 DPI memakai nama file asli.</li>
+          <li>Kontrol Preview, Putar Kursor, Bingkai, Cahaya &amp; Penamaan: Switch <code>Atur: Foto</code> / <code>Atur: Bingkai</code> (ditambah slider Bingkai), putar <code>90°</code> &amp; luruskan kemiringan foto langsung lewat kursor (<code>-45°..+45°</code> begitu ikon putar muncul), atur <strong>Exposure / Contrast / Shadows</strong> per foto atau seragam batch, simpan/buka project <code>.kframe</code>, dan ekspor <code>.jpg</code> 300 DPI memakai nama file asli.</li>
         </ul>
       `,
       about: `
         <h3>Tentang Kleiora Flow</h3>
-        <p><strong>Versi 1.8</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
+        <p><strong>Versi 1.9</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
         <h4>Modul Lengkap Kleiora Flow</h4>
         <ul>
           <li><strong>Client Select</strong>: Sortir cepat file RAW/JPG berdasarkan daftar nama file pilihan klien.</li>
           <li><strong>Album Select</strong>: Tinjau &amp; sortir kualitas foto untuk cetak (12 kriteria + review manual) serta kirim langsung ke modul produksi.</li>
           <li><strong>Album Layout</strong>: Desain halaman album siap cetak 300 DPI dengan satuan fleksibel, hentakan magnet, dan simpan template custom.</li>
           <li><strong>Watermark</strong>: Pasang watermark logo teratai / PNG custom + teks secara massal dengan live preview &amp; opsi resize.</li>
-          <li><strong>Photo Frame</strong>: Pasang frame PNG transparan Portrait &amp; Landscape otomatis siap cetak (ukuran inch @ 300 DPI) dengan penyesuaian foto/bingkai, putar 90° &amp; pelurus foto miring, mode Utuh/Penuh, atur cahaya, serta simpan/buka project <code>.kframe</code>.</li>
+          <li><strong>Photo Frame</strong>: Pasang frame PNG transparan Portrait &amp; Landscape otomatis siap cetak (ukuran inch @ 300 DPI) dengan penyesuaian foto/bingkai, putar 90° &amp; pelurus foto miring langsung lewat kursor, mode Utuh/Penuh, atur cahaya, serta simpan/buka project <code>.kframe</code>.</li>
         </ul>
         <h4>Format yang Didukung</h4>
         <ul>
@@ -4622,7 +4662,7 @@
         if (sectionKey === 'criteria') {
           infoModalTitle.textContent = currentLang === 'id' ? 'Kleiora Flow — Kriteria & Standar' : 'Kleiora Flow — Criteria & Standards';
         } else {
-          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.8' : 'About Kleiora Flow v1.8';
+          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.9' : 'About Kleiora Flow v1.9';
         }
         infoModalContent.innerHTML = sections[sectionKey];
         infoModal.classList.remove('hidden');
@@ -6259,6 +6299,9 @@
       straightenGrid: document.getElementById('frStraightenGrid'),
       photoCropBox: document.getElementById('frPhotoCropBox'),
       rotateHandle: document.getElementById('frRotateHandle'),
+      stageRotatePill: document.getElementById('frStageRotatePill'),
+      stageRotateLbl: document.getElementById('frStageRotateLbl'),
+      rotateHud: document.getElementById('frRotateHud'),
       trayWrap: document.getElementById('frTrayWrap'),
       trayResizer: document.getElementById('frTrayResizer'),
       photoTray: document.getElementById('framePhotoTray'),
@@ -6307,6 +6350,7 @@
       frEls.rngStraight.value = st;
       const stTxt = (st > 0 ? `+${st.toFixed(1)}` : st.toFixed(1)) + '°';
       frEls.valStraight.textContent = r90 !== 0 ? `${r90}° · ${stTxt}` : stTxt;
+      if (frEls.stageRotateLbl) frEls.stageRotateLbl.textContent = stTxt;
       frEls.rngStraight.disabled = !hasPhotos;
       frEls.btnRotL.disabled = frBusy || !hasPhotos;
       frEls.btnRotR.disabled = frBusy || !hasPhotos;
@@ -6684,6 +6728,7 @@
       frEls.straightenGrid.classList.toggle('visible', frGridActive && frEditLayer === 'photo');
 
       frEls.photoCropBox.classList.toggle('frame-mode', frEditLayer === 'frame');
+      if (frEls.stageRotatePill) frEls.stageRotatePill.classList.toggle('hidden', frEditLayer === 'frame');
       if (frEditLayer === 'frame') {
         frEls.photoCropBox.style.transform = '';
         frEls.photoCropBox.style.left = Math.round(fDrawX * dispScale) + 'px';
@@ -6864,14 +6909,73 @@
       }
     }
 
-    // Canvas direct pan & 4-corner resize handles (works for both Edit: Photo and Edit: Frame)
+    // Canvas direct pan, 4-corner zoom, and direct cursor rotation (no modifier key required)
     let frDragState = null;
-    frEls.canvasBox.addEventListener('mousedown', (e) => {
+
+    function isPhotoRotateCursorZone(e) {
+      if (frEditLayer !== 'photo' || frPhotos.length === 0) return false;
+      if (e.target && (e.target.closest('#frRotateHandle') || e.target.closest('#frStageRotatePill'))) return true;
+      if (e.target && e.target.classList && e.target.classList.contains('frame-crop-handle')) return false;
+
+      const stageRect = frEls.previewStage.getBoundingClientRect();
+      // Ignore scrollbar gutters
+      if (e.clientX >= stageRect.right - 10 || e.clientY >= stageRect.bottom - 10) return false;
+
+      // Outside framed canvas on preview stage -> direct Lightroom-style rotation zone
+      const cRect = frEls.canvasBox.getBoundingClientRect();
+      if (e.clientX < cRect.left || e.clientX > cRect.right || e.clientY < cRect.top || e.clientY > cRect.bottom) {
+        return true;
+      }
+
+      // Inside canvas: check if pointer is just outside the (possibly rotated) photo crop box
+      const active = frPhotos[frActiveIdx];
+      if (!active) return false;
+      const adj = getFrAdj(active.id);
+      const r90 = (((parseInt(adj.rotate_90, 10) || 0) % 360) + 360) % 360;
+      const totalRad = ((r90 + (parseFloat(adj.straighten) || 0)) * Math.PI) / 180;
+      const boxW = parseFloat(frEls.photoCropBox.style.width) || 0;
+      const boxH = parseFloat(frEls.photoCropBox.style.height) || 0;
+      if (boxW <= 0 || boxH <= 0) return false;
+
+      const boxRect = frEls.photoCropBox.getBoundingClientRect();
+      const cx = boxRect.left + boxRect.width / 2;
+      const cy = boxRect.top + boxRect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const ux = dx * Math.cos(-totalRad) - dy * Math.sin(-totalRad);
+      const uy = dx * Math.sin(-totalRad) + dy * Math.cos(-totalRad);
+      const hw = boxW / 2;
+      const hh = boxH / 2;
+      const outsideBox = Math.abs(ux) > hw + 6 || Math.abs(uy) > hh + 6;
+      const nearBox = Math.abs(ux) <= hw + 38 && Math.abs(uy) <= hh + 38;
+      return outsideBox && nearBox;
+    }
+
+    function updateRotateHud(e, deg) {
+      if (!frEls.rotateHud) return;
+      const txt = (deg > 0 ? `+${deg.toFixed(1)}` : deg.toFixed(1)) + '°';
+      frEls.rotateHud.textContent = txt;
+      frEls.rotateHud.classList.toggle('level', Math.abs(deg) < 0.05);
+      frEls.rotateHud.style.left = Math.round(e.clientX + 16) + 'px';
+      frEls.rotateHud.style.top = Math.round(e.clientY - 12) + 'px';
+      frEls.rotateHud.classList.remove('hidden');
+    }
+
+    frEls.previewStage.addEventListener('mousemove', (e) => {
+      if (frDragState) return;
+      frEls.previewStage.classList.toggle('rotate-cursor', isPhotoRotateCursorZone(e));
+    });
+    frEls.previewStage.addEventListener('mouseleave', () => {
+      if (!frDragState) frEls.previewStage.classList.remove('rotate-cursor');
+    });
+
+    frEls.previewStage.addEventListener('mousedown', (e) => {
       const active = frPhotos[frActiveIdx];
       if (!active) return;
       const isPort = active.orient === 'portrait';
       const target = frEditLayer === 'frame' ? getFrLayerAdj(isPort) : getFrAdj(active.id);
-      if (e.target.id === 'frRotateHandle' && frEditLayer === 'photo') {
+
+      if (isPhotoRotateCursorZone(e)) {
         e.preventDefault();
         e.stopPropagation();
         const boxRect = frEls.photoCropBox.getBoundingClientRect();
@@ -6880,10 +6984,15 @@
         const startAngle = (Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180) / Math.PI;
         frGridActive = true;
         frEls.photoCropBox.classList.add('active');
+        frEls.previewStage.classList.add('rotate-cursor');
         frDragState = { mode: 'rotate', layer: 'photo', centerX, centerY, startAngle, origStraighten: target.straighten || 0 };
+        updateRotateHud(e, target.straighten || 0);
         renderFramePreview();
         return;
       }
+
+      if (!frEls.canvasBox.contains(e.target)) return;
+
       if (e.target.classList.contains('frame-crop-handle')) {
         e.preventDefault();
         e.stopPropagation();
@@ -6919,9 +7028,10 @@
         while (delta > 180) delta -= 360;
         while (delta < -180) delta += 360;
         let nextSt = Math.max(-45, Math.min(45, +(frDragState.origStraighten + delta).toFixed(1)));
-        if (Math.abs(nextSt) < 0.8 && Math.abs(delta) > 0.2) nextSt = 0;
+        if (Math.abs(nextSt) < 0.35 && Math.abs(delta) > 0.15) nextSt = 0;
         target.straighten = nextSt;
         syncFrRotSliders();
+        updateRotateHud(e, nextSt);
       } else if (frDragState.mode === 'zoom') {
         const curDist = Math.max(8, Math.hypot(e.clientX - frDragState.centerX, e.clientY - frDragState.centerY));
         const maxZ = isFrame ? 200 : 300;
@@ -6943,6 +7053,8 @@
         frDragState = null;
         frGridActive = false;
         frEls.photoCropBox.classList.remove('active');
+        frEls.previewStage.classList.remove('rotate-cursor');
+        if (frEls.rotateHud) frEls.rotateHud.classList.add('hidden');
         if (wasRotate) renderFramePreview();
         if (wasFrame) persistFrConfig();
       }
@@ -6964,9 +7076,17 @@
       adj.zoom = Math.max(50, Math.min(300, (adj.zoom || 100) + (e.deltaY < 0 ? 6 : -6)));
       renderFramePreview();
     });
-    frEls.canvasBox.addEventListener('dblclick', () => {
+    frEls.canvasBox.addEventListener('dblclick', (e) => {
       const active = frPhotos[frActiveIdx];
       if (!active) return;
+      if (e.target && (e.target.closest('#frStageRotatePill') || e.target.closest('#frRotateHandle'))) {
+        e.stopPropagation();
+        const cur = getFrAdj(active.id);
+        cur.straighten = 0;
+        syncFrRotSliders();
+        renderFramePreview();
+        return;
+      }
       if (frEditLayer === 'frame') {
         const key = active.orient === 'portrait' ? 'frame_adj_p' : 'frame_adj_l';
         frConfig[key] = { zoom: 100, pan_x: 0, pan_y: 0 };
