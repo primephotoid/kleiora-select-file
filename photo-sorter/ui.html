@@ -677,8 +677,28 @@
     }
 
     .tray-item.active-wm {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px var(--gold);
+      border: 2.5px solid #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.32), 0 3px 8px rgba(37, 99, 235, 0.25);
+      opacity: 1 !important;
+    }
+    #wmPhotoTray .tray-item,
+    #framePhotoTray .tray-item {
+      opacity: 0.72;
+      transition: opacity 0.14s, border-color 0.14s, box-shadow 0.14s;
+    }
+    #wmPhotoTray .tray-item:hover,
+    #framePhotoTray .tray-item:hover {
+      opacity: 1;
+      border-color: #60a5fa;
+    }
+    .tray-active-badge {
+      position: absolute; top: 4px; right: 4px;
+      width: 17px; height: 17px; border-radius: 50%;
+      background: #2563eb; color: #ffffff;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none; z-index: 3;
     }
 
     .icon-btn {
@@ -1759,7 +1779,7 @@
     }
     .frame-preview-stage {
       flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
-      padding: 18px; overflow: auto;
+      padding: 18px 18px 38px 18px; overflow: auto;
     }
     .frame-placeholder-canvas {
       width: 440px; max-width: 92%; aspect-ratio: 4 / 3;
@@ -1922,7 +1942,9 @@
       position: relative;
     }
     #framePhotoTray .tray-item.active-frame {
-      border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold);
+      border: 2.5px solid #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.32), 0 3px 8px rgba(37, 99, 235, 0.25);
+      opacity: 1 !important;
     }
     .frame-tray-orient {
       position: absolute; bottom: 3px; left: 3px;
@@ -4391,7 +4413,7 @@
     const GUIDE_SECTIONS_EN = {
       quickstart: `
         <h3>Quick Start</h3>
-        <p>Kleiora Flow (v1.9) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
+        <p>Kleiora Flow (v1.10) is a 100% offline desktop suite for faster photo culling, layout design, watermarking, and print framing.</p>
         <h4>1. Client Select (Sort by Filename List)</h4>
         <ol>
           <li>Paste your client's selected filenames into File List and choose your Source Folder + Destination folder.</li>
@@ -4501,7 +4523,7 @@
       `,
       about: `
         <h3>About Kleiora Flow</h3>
-        <p><strong>Version 1.9</strong> — 100% Offline Photography Workflow Suite.</p>
+        <p><strong>Version 1.10</strong> — 100% Offline Photography Workflow Suite.</p>
         <h4>Modules Included</h4>
         <ul>
           <li><strong>Client Select</strong>: Batch file sorting by client selection list (RAW + JPG / RAW).</li>
@@ -4525,7 +4547,7 @@
     const GUIDE_SECTIONS_ID = {
       quickstart: `
         <h3>Mulai Cepat</h3>
-        <p>Kleiora Flow (v1.9) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
+        <p>Kleiora Flow (v1.10) adalah aplikasi desktop 100% offline untuk sortir foto, desain layout album, watermark, hingga pasang frame siap cetak.</p>
         <h4>1. Client Select (Sortir dari Daftar Nama File)</h4>
         <ol>
           <li>Ketik/paste daftar nama file pilihan klien ke Daftar File, lalu pilih Folder Sumber dan Folder Tujuan.</li>
@@ -4635,7 +4657,7 @@
       `,
       about: `
         <h3>Tentang Kleiora Flow</h3>
-        <p><strong>Versi 1.9</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
+        <p><strong>Versi 1.10</strong> — Aplikasi Desktop Alur Kerja Fotografer (100% Offline).</p>
         <h4>Modul Lengkap Kleiora Flow</h4>
         <ul>
           <li><strong>Client Select</strong>: Sortir cepat file RAW/JPG berdasarkan daftar nama file pilihan klien.</li>
@@ -4662,7 +4684,7 @@
         if (sectionKey === 'criteria') {
           infoModalTitle.textContent = currentLang === 'id' ? 'Kleiora Flow — Kriteria & Standar' : 'Kleiora Flow — Criteria & Standards';
         } else {
-          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.9' : 'About Kleiora Flow v1.9';
+          infoModalTitle.textContent = currentLang === 'id' ? 'Tentang Kleiora Flow v1.10' : 'About Kleiora Flow v1.10';
         }
         infoModalContent.innerHTML = sections[sectionKey];
         infoModal.classList.remove('hidden');
@@ -5568,9 +5590,79 @@
       else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e' && activeMode === 'layout') { e.preventDefault(); runFileCommand('export-one'); }
       else if (e.ctrlKey && e.key === ',') { e.preventDefault(); runFileCommand('open-settings'); }
       else if (e.ctrlKey && e.key === 'Backspace' && activeMode === 'layout') { e.preventDefault(); runFileCommand('del-page'); }
+      else if (e.key === 'ArrowLeft' && guideModal.classList.contains('hidden') && infoModal.classList.contains('hidden') && settingsModal.classList.contains('hidden') && (!lightbox || lightbox.classList.contains('hidden'))) {
+        if (activeMode === 'frame' && frPhotos.length > 1) {
+          e.preventDefault();
+          frActiveIdx = (frActiveIdx - 1 + frPhotos.length) % frPhotos.length;
+          renderFrameAll();
+          scrollActiveTrayIntoView(frEls.photoTray, '.active-frame');
+        } else if (activeMode === 'watermark' && wmPhotos.length > 1) {
+          e.preventDefault();
+          wmActivePhotoIdx = (wmActivePhotoIdx - 1 + wmPhotos.length) % wmPhotos.length;
+          renderWmTray();
+          scrollActiveTrayIntoView(wEls.photoTray, '.active-wm');
+        }
+      }
+      else if (e.key === 'ArrowRight' && guideModal.classList.contains('hidden') && infoModal.classList.contains('hidden') && settingsModal.classList.contains('hidden') && (!lightbox || lightbox.classList.contains('hidden'))) {
+        if (activeMode === 'frame' && frPhotos.length > 1) {
+          e.preventDefault();
+          frActiveIdx = (frActiveIdx + 1) % frPhotos.length;
+          renderFrameAll();
+          scrollActiveTrayIntoView(frEls.photoTray, '.active-frame');
+        } else if (activeMode === 'watermark' && wmPhotos.length > 1) {
+          e.preventDefault();
+          wmActivePhotoIdx = (wmActivePhotoIdx + 1) % wmPhotos.length;
+          renderWmTray();
+          scrollActiveTrayIntoView(wEls.photoTray, '.active-wm');
+        }
+      }
       else if (e.key === 'Delete' && activeMode === 'layout' && layoutSelectedSlot >= 0) { e.preventDefault(); lEls.btnDelSlot.click(); }
       else if (e.key === 'Escape') { closeFileMenu(); }
     });
+
+    function scrollActiveTrayIntoView(trayEl, activeSel) {
+      if (!trayEl) return;
+      const act = trayEl.querySelector(activeSel);
+      if (act) act.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    }
+
+    function enableHorizontalTrayScroll(trayEl, allowDragPan) {
+      if (!trayEl) return;
+      trayEl.addEventListener('wheel', (e) => {
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (delta !== 0) {
+          e.preventDefault();
+          trayEl.scrollLeft += delta;
+        }
+      }, { passive: false });
+
+      if (!allowDragPan) return;
+      let dragStart = null;
+      let didDrag = false;
+      trayEl.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        didDrag = false;
+        dragStart = { x: e.clientX, scrollLeft: trayEl.scrollLeft };
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragStart) return;
+        const dx = e.clientX - dragStart.x;
+        if (Math.abs(dx) > 5) didDrag = true;
+        if (didDrag) trayEl.scrollLeft = dragStart.scrollLeft - dx;
+      });
+      window.addEventListener('mouseup', () => { dragStart = null; });
+      trayEl.addEventListener('click', (e) => {
+        if (didDrag) {
+          e.preventDefault();
+          e.stopPropagation();
+          didDrag = false;
+        }
+      }, true);
+    }
+
+    enableHorizontalTrayScroll(document.getElementById('layoutPhotoTray'), false);
+    enableHorizontalTrayScroll(document.getElementById('wmPhotoTray'), true);
+    enableHorizontalTrayScroll(document.getElementById('framePhotoTray'), true);
 
     window.addEventListener('resize', () => {
       if (activeMode === 'layout') renderLayoutCanvas();
@@ -5697,11 +5789,14 @@
         wEls.placeholderBox.classList.add('hidden');
         wEls.photoTray.classList.remove('hidden');
 
+        const prevScroll = wEls.photoTray.scrollLeft;
         wEls.photoTray.innerHTML = wmPhotos.map((p, idx) => `
           <div class="tray-item ${idx === wmActivePhotoIdx ? 'active-wm' : ''}" data-wm-idx="${idx}" title="${escapeHtml(p.name)}">
             <img src="/api/watermark/preview?id=${encodeURIComponent(p.id)}" loading="lazy" alt="${escapeHtml(p.name)}" />
+            ${idx === wmActivePhotoIdx ? '<span class="tray-active-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>' : ''}
           </div>
         `).join('');
+        wEls.photoTray.scrollLeft = prevScroll;
       }
       updateWmExportButtonLabel();
     }
@@ -6598,12 +6693,15 @@
         return;
       }
 
+      const prevScroll = frEls.photoTray.scrollLeft;
       frEls.photoTray.innerHTML = frPhotos.map((p, idx) => `
         <div class="tray-item ${idx === frActiveIdx ? 'active-frame' : ''}" data-fr-idx="${idx}" title="${escapeHtml(p.name)}">
           <img src="/api/frame/preview?id=${encodeURIComponent(p.id)}" loading="lazy" alt="${escapeHtml(p.name)}" />
           <span class="frame-tray-orient">${p.orient === 'portrait' ? 'P' : 'L'}</span>
+          ${idx === frActiveIdx ? '<span class="tray-active-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>' : ''}
         </div>
       `).join('');
+      frEls.photoTray.scrollLeft = prevScroll;
       updateFrReadoutAndToolbar();
     }
 
@@ -6647,7 +6745,7 @@
 
       const stage = frEls.previewStage;
       const maxW = Math.max(240, stage.clientWidth - 40);
-      const maxH = Math.max(200, stage.clientHeight - 36);
+      const maxH = Math.max(200, stage.clientHeight - 60);
       const aspect = fw / fh;
       let dispW = maxW;
       let dispH = maxW / aspect;

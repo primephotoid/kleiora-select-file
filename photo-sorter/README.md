@@ -1,4 +1,4 @@
-# Kleiora Flow v1.9
+# Kleiora Flow v1.10
 
 Aplikasi desktop 100% offline untuk alur kerja fotografer:
 - **Client Select**: Sortir foto RAW/JPG berdasarkan daftar nama file pilihan klien.
