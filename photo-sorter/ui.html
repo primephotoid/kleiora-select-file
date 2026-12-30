@@ -315,14 +315,14 @@
       flex: 1;
       min-height: 0;
       display: flex;
-      align-items: center;
-      justify-content: center;
       padding: 18px;
       overflow: auto;
     }
 
     .page-paper {
       position: relative;
+      flex-shrink: 0;
+      margin: auto;
       box-shadow: 0 16px 42px rgba(0, 0, 0, 0.2);
       border: 1px solid rgba(0, 0, 0, 0.14);
       user-select: none;
@@ -3023,6 +3023,11 @@
               <button id="btnLayoutLayerFwd" type="button" class="btn-sec" disabled title="Maju 1 Layer (])">↑</button>
               <button id="btnLayoutLayerFront" type="button" class="btn-sec" disabled title="Bawa Paling Depan (Ctrl+])">⤒</button>
               <button id="btnLayoutDelSlot" type="button" class="btn-sec btn-danger-sm" disabled data-i18n="delSlot">Delete Slot</button>
+              <div style="display:inline-flex; align-items:center; gap:2px; border:1px solid var(--border); border-radius:6px; padding:1px 3px; background:var(--input-bg);">
+                <button id="btnLayoutZoomOut" type="button" class="btn-sec" style="border:none; padding:2px 6px;" title="Perkecil Kanvas (Ctrl+-)">−</button>
+                <button id="btnLayoutZoomReset" type="button" class="btn-sec" style="border:none; padding:2px 6px; font-size:11px; min-width:44px;" title="Reset Zoom Kanvas (Ctrl+0)">100%</button>
+                <button id="btnLayoutZoomIn" type="button" class="btn-sec" style="border:none; padding:2px 6px;" title="Perbesar Kanvas (Ctrl++)">+</button>
+              </div>
               <button id="btnLayoutExportAll" type="button" class="btn-primary btn-primary-sm" title="Ekspor Semua Halaman (Ctrl+E)">Ekspor</button>
               <button id="btnLayoutOpenExport" type="button" class="btn-primary btn-primary-sm hidden" data-i18n="openFolder">Open Folder</button>
             </div>
@@ -4909,7 +4914,7 @@
         <p>Design print-ready album pages at 300 DPI with default or custom sizes, soft magnetic snapping, text/typography, Lightroom-style presets, and <code>.klayout</code> project files.</p>
         <ul>
           <li><strong>Quick Tools (Single Keys):</strong> <code>T</code> Add Text, <code>K</code> or <code>R</code> Add Photo Slot, <code>A</code> Auto-Fill Photos, <code>P</code> Open Template Page, <code>G</code> Toggle Magnet/Snap, <code>F</code> Toggle Center Fold, <code>M</code> Toggle Safe Margin.</li>
-          <li><strong>Edit &amp; Arrange:</strong> <code>Ctrl + Drag</code> Pan Photo Inside Slot (or click <strong>Atur Foto</strong> / double-click), <code>Alt + Drag</code> Duplicate Slot/Text, <code>Ctrl+D</code> Duplicate, <code>Mouse Wheel</code> Zoom Photo Inside Slot, <code>Shift + Drag</code> Bypass Magnet, <code>← ↑ → ↓</code> Nudge (<code>Shift+Arrow</code> faster), <code>[</code> / <code>]</code> Send Backward / Bring Forward (<code>Ctrl+[</code> / <code>Ctrl+]</code> Back / Front), <code>Delete</code> or <code>Backspace</code> Remove Selected.</li>
+          <li><strong>Edit &amp; Arrange:</strong> <code>Ctrl + Drag</code> Pan Photo Inside Slot (or click <strong>Atur Foto</strong> / double-click), <code>Alt + Drag</code> Duplicate Slot/Text, <code>Ctrl+D</code> Duplicate, <code>Mouse Wheel</code> Zoom Photo Inside Slot, <code>Ctrl + Wheel</code> / <code>Ctrl + + / - / 0</code> Zoom Canvas, <code>Shift + Drag</code> Bypass Magnet, <code>← ↑ → ↓</code> Nudge (<code>Shift+Arrow</code> faster), <code>[</code> / <code>]</code> Send Backward / Bring Forward (<code>Ctrl+[</code> / <code>Ctrl+]</code> Back / Front), <code>Delete</code> or <code>Backspace</code> Remove Selected.</li>
           <li><strong>Pages, Projects &amp; Export:</strong> <code>Ctrl+N</code> New Page, <code>Ctrl+O</code> Add Photos, <code>Ctrl+S</code> Save Custom Template, <code>Ctrl+Shift+S</code> Save Project (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Open Project (<code>.klayout</code>), <code>Ctrl+E</code> Export All Pages, <code>Ctrl+Shift+E</code> Export Current Page.</li>
           <li><strong>Lightroom-Style Presets:</strong> Saved templates have no accidental <code>×</code> button. <strong>Right-click</strong> any custom template to Apply, Rename, or Delete (with confirmation).</li>
         </ul>
@@ -5043,7 +5048,7 @@
         <p>Susun halaman album siap cetak 300 DPI dengan magnet lembut, penyesuaian foto dalam slot, teks &amp; tipografi, preset ala Lightroom, serta simpan proyek sementara (<code>.klayout</code>).</p>
         <ul>
           <li><strong>Shortcut Tambah &amp; Alat Cepat (1 Tombol):</strong> <code>T</code> Tambah Teks, <code>K</code> atau <code>R</code> Tambah Kotak Foto, <code>A</code> Auto-Fill Foto ke Kotak Kosong, <code>P</code> Buka Template Page, <code>G</code> Nyala/Matikan Magnet, <code>F</code> Nyala/Matikan Lipatan Tengah (Fold), <code>M</code> Nyala/Matikan Batas Aman (Safe Margin).</li>
-          <li><strong>Shortcut Edit, Copy &amp; Layer:</strong> <code>Ctrl + Drag</code> Geser Foto di Dalam Slot (atau klik <strong>Atur Foto</strong> / klik 2x), <code>Alt + Drag</code> Copy/Duplikat Kotak atau Teks, <code>Ctrl+D</code> Duplikat, <code>Scroll Mouse</code> Zoom Foto di Dalam Slot, <code>Shift + Drag</code> Bebas Magnet, <code>← ↑ → ↓</code> Geser Posisi (<code>Shift + Panah</code> lebih cepat), <code>[</code> / <code>]</code> Mundur / Maju 1 Layer (<code>Ctrl+[</code> / <code>Ctrl+]</code> Paling Belakang / Depan), <code>Delete</code> atau <code>Backspace</code> Hapus Kotak/Teks Terpilih.</li>
+          <li><strong>Shortcut Edit, Copy &amp; Layer:</strong> <code>Ctrl + Drag</code> Geser Foto di Dalam Slot (atau klik <strong>Atur Foto</strong> / klik 2x), <code>Alt + Drag</code> Copy/Duplikat Kotak atau Teks, <code>Ctrl+D</code> Duplikat, <code>Scroll Mouse</code> Zoom Foto di Dalam Slot, <code>Ctrl + Scroll</code> / <code>Ctrl + + / - / 0</code> Zoom Kanvas, <code>Shift + Drag</code> Bebas Magnet, <code>← ↑ → ↓</code> Geser Posisi (<code>Shift + Panah</code> lebih cepat), <code>[</code> / <code>]</code> Mundur / Maju 1 Layer (<code>Ctrl+[</code> / <code>Ctrl+]</code> Paling Belakang / Depan), <code>Delete</code> atau <code>Backspace</code> Hapus Kotak/Teks Terpilih.</li>
           <li><strong>Shortcut Halaman, Project &amp; Ekspor:</strong> <code>Ctrl+N</code> Halaman Baru, <code>Ctrl+O</code> Tambah Foto, <code>Ctrl+S</code> Simpan Template Custom, <code>Ctrl+Shift+S</code> Simpan Project Sementara (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Buka Project (<code>.klayout</code>), <code>Ctrl+E</code> Ekspor Semua Halaman, <code>Ctrl+Shift+E</code> Ekspor Halaman Ini, <code>Ctrl+Backspace</code> Hapus Halaman.</li>
           <li><strong>Preset Ala Lightroom:</strong> Template custom tidak memakai tombol <code>×</code> agar tidak terhapus tidak sengaja. <strong>Klik Kanan</strong> pada template custom untuk Terapkan, Ganti Nama, atau Hapus (dengan konfirmasi).</li>
         </ul>
@@ -5233,6 +5238,9 @@
       btnLayerFwd: document.getElementById('btnLayoutLayerFwd'),
       btnLayerFront: document.getElementById('btnLayoutLayerFront'),
       btnDelSlot: document.getElementById('btnLayoutDelSlot'),
+      btnZoomOut: document.getElementById('btnLayoutZoomOut'),
+      btnZoomReset: document.getElementById('btnLayoutZoomReset'),
+      btnZoomIn: document.getElementById('btnLayoutZoomIn'),
       btnExportAll: document.getElementById('btnLayoutExportAll'),
       btnSaveProj: document.getElementById('btnLayoutSaveProj'),
       btnOpenProj: document.getElementById('btnLayoutOpenProj'),
@@ -5320,6 +5328,7 @@
     let layoutSelectedText = -1;
     let layoutEditingText = -1;
     let layoutCropSlot = -1;
+    let layoutCanvasZoom = 1;
     let layoutActiveTplKey = 'builtin:3';
     let layoutClipboard = null;
     let layoutPhotos = [];
@@ -5563,6 +5572,9 @@
       const aspect = layoutWIn / Math.max(0.1, layoutHIn);
       let cw = maxW, ch = maxW / aspect;
       if (ch > maxH) { ch = maxH; cw = maxH * aspect; }
+      cw *= layoutCanvasZoom;
+      ch *= layoutCanvasZoom;
+      if (lEls.btnZoomReset) lEls.btnZoomReset.textContent = Math.round(layoutCanvasZoom * 100) + '%';
 
       lEls.paper.style.width = Math.round(cw) + 'px';
       lEls.paper.style.height = Math.round(ch) + 'px';
@@ -6252,6 +6264,20 @@
     }
 
     // Layout Controls Wiring
+    function setLayoutCanvasZoom(nextZoom) {
+      layoutCanvasZoom = Math.max(0.5, Math.min(3.0, Math.round(nextZoom * 100) / 100));
+      renderLayoutCanvas();
+    }
+    if (lEls.btnZoomOut) lEls.btnZoomOut.addEventListener('click', () => setLayoutCanvasZoom(layoutCanvasZoom - 0.15));
+    if (lEls.btnZoomIn) lEls.btnZoomIn.addEventListener('click', () => setLayoutCanvasZoom(layoutCanvasZoom + 0.15));
+    if (lEls.btnZoomReset) lEls.btnZoomReset.addEventListener('click', () => setLayoutCanvasZoom(1));
+    if (lEls.paper && lEls.paper.parentElement) {
+      lEls.paper.parentElement.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        setLayoutCanvasZoom(layoutCanvasZoom + (e.deltaY < 0 ? 0.1 : -0.1));
+      }, { passive: false });
+    }
     lEls.paper.addEventListener('mousedown', () => { layoutSelectedSlot = -1; layoutSelectedText = -1; layoutEditingText = -1; layoutCropSlot = -1; renderLayoutCanvas(); });
     lEls.btnCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
     if (lEls.btnBannerCancel) lEls.btnBannerCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
@@ -6991,6 +7017,9 @@
       else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); runFileCommand('save-primary'); }
       else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's' && (activeMode === 'frame' || activeMode === 'layout')) { e.preventDefault(); runFileCommand('save-project'); }
       else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'd' && activeMode === 'layout') { e.preventDefault(); duplicateLayoutSelected(); }
+      else if (e.ctrlKey && (e.key === '=' || e.key === '+') && activeMode === 'layout') { e.preventDefault(); setLayoutCanvasZoom(layoutCanvasZoom + 0.15); }
+      else if (e.ctrlKey && e.key === '-' && activeMode === 'layout') { e.preventDefault(); setLayoutCanvasZoom(layoutCanvasZoom - 0.15); }
+      else if (e.ctrlKey && e.key === '0' && activeMode === 'layout') { e.preventDefault(); setLayoutCanvasZoom(1); }
       else if (e.key === '[' && activeMode === 'layout') { e.preventDefault(); moveSelectedLayoutLayer(e.ctrlKey ? 'back' : 'bwd'); }
       else if (e.key === ']' && activeMode === 'layout') { e.preventDefault(); moveSelectedLayoutLayer(e.ctrlKey ? 'front' : 'fwd'); }
       else if (!e.ctrlKey && !e.altKey && !e.metaKey && activeMode === 'layout' && (!lEls.tplModal || lEls.tplModal.classList.contains('hidden')) && guideModal.classList.contains('hidden') && infoModal.classList.contains('hidden') && settingsModal.classList.contains('hidden')) {
