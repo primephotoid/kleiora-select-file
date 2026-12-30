@@ -33,6 +33,7 @@ var kleioraMarkPNG []byte
 var vendorFS embed.FS
 
 func main() {
+	showNativeSplash()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		log.Fatalf("gagal membuka port lokal: %v", err)
@@ -99,6 +100,11 @@ func main() {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write(uiHTML)
+	})
+
+	mux.HandleFunc("/api/app-ready", func(w http.ResponseWriter, r *http.Request) {
+		closeNativeSplash()
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})
 
 	mux.HandleFunc("/favicon.ico", func(w http.ResponseWriter, r *http.Request) {

@@ -9153,6 +9153,9 @@
       })
       .catch(() => {
         applyLanguage('en', false);
+      })
+      .finally(() => {
+        fetch('/api/app-ready', { method: 'POST' }).catch(() => {});
       });
 
     window.addEventListener('beforeunload', () => {
