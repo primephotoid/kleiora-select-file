@@ -229,7 +229,7 @@ func pickOpenProjectWindows(title string) (string, error) {
 }
 
 func pickOpenLayoutProjectWindows(title string) (string, error) {
-	paths, err := pickFilesWithFilterWindows(title, false, "Kleiora Layout (*.klayout;*.json)", "*.klayout;*.json")
+	paths, err := pickFilesWithFilterWindows(title, false, "Kleiora Layout (*.klayout;*.kframe;*.json)", "*.klayout;*.kframe;*.json")
 	if err != nil || len(paths) == 0 {
 		return "", err
 	}
@@ -267,9 +267,22 @@ func pickSaveProjectWindows(title, defaultFileName string) (string, error) {
 		}
 		defer dialog.release()
 
+		if strings.TrimSpace(defaultFileName) == "" {
+			defaultFileName = "Kleiora-PhotoFrame.kframe"
+		}
+		isLayoutProj := strings.HasSuffix(strings.ToLower(defaultFileName), ".klayout")
+		defExt := "kframe"
+		filterLabel := "Kleiora Project (*.kframe)"
+		filterPattern := "*.kframe"
+		if isLayoutProj {
+			defExt = "klayout"
+			filterLabel = "Kleiora Layout (*.klayout)"
+			filterPattern = "*.klayout"
+		}
+
 		// SetFileTypes (vtable index 4)
-		name1, _ := syscall.UTF16PtrFromString("Kleiora Project (*.kframe)")
-		spec1, _ := syscall.UTF16PtrFromString("*.kframe")
+		name1, _ := syscall.UTF16PtrFromString(filterLabel)
+		spec1, _ := syscall.UTF16PtrFromString(filterPattern)
 		name2, _ := syscall.UTF16PtrFromString("JSON (*.json)")
 		spec2, _ := syscall.UTF16PtrFromString("*.json")
 		filters := []comDlgFilterSpec{
@@ -279,13 +292,10 @@ func pickSaveProjectWindows(title, defaultFileName string) (string, error) {
 		_, _, _ = syscall.SyscallN(dialog.vtblEntry(4), uintptr(unsafe.Pointer(dialog)), uintptr(len(filters)), uintptr(unsafe.Pointer(&filters[0])))
 
 		// SetFileName (15) & SetDefaultExtension (22)
-		if strings.TrimSpace(defaultFileName) == "" {
-			defaultFileName = "Kleiora-PhotoFrame.kframe"
-		}
 		if fnPtr, err := syscall.UTF16PtrFromString(defaultFileName); err == nil {
 			_, _, _ = syscall.SyscallN(dialog.vtblEntry(15), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(fnPtr)))
 		}
-		if extPtr, err := syscall.UTF16PtrFromString("kframe"); err == nil {
+		if extPtr, err := syscall.UTF16PtrFromString(defExt); err == nil {
 			_, _, _ = syscall.SyscallN(dialog.vtblEntry(22), uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(extPtr)))
 		}
 
