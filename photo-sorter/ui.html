@@ -5738,6 +5738,26 @@
           const topPct = -(overY / 2) * (1 - panY / 100);
           const cropLabel = isCropping ? 'Selesai' : 'Atur Foto';
           div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" />${isCropping ? '<div class="slot-crop-frame"></div>' : ''}<button type="button" class="slot-crop-btn" title="Geser & Zoom Foto ala SCRL">${cropLabel}</button><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
+          if (!pItem || !pItem.width || !pItem.height) {
+            const imgEl = div.querySelector('img');
+            if (imgEl) {
+              imgEl.addEventListener('load', () => {
+                if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+                  layoutPhotoMeta[s.photo_id] = { id: s.photo_id, width: imgEl.naturalWidth, height: imgEl.naturalHeight };
+                  const natAspect = imgEl.naturalWidth / imgEl.naturalHeight;
+                  let bw = 100, bh = 100;
+                  if (natAspect > slotAspect) { bh = 100; bw = 100 * (natAspect / slotAspect); }
+                  else { bw = 100; bh = 100 * (slotAspect / natAspect); }
+                  const iw = bw * zoom, ih = bh * zoom;
+                  const ox = Math.max(0, iw - 100), oy = Math.max(0, ih - 100);
+                  imgEl.style.width = iw.toFixed(2) + '%';
+                  imgEl.style.height = ih.toFixed(2) + '%';
+                  imgEl.style.left = (-(ox / 2) * (1 - panX / 100)).toFixed(2) + '%';
+                  imgEl.style.top = (-(oy / 2) * (1 - panY / 100)).toFixed(2) + '%';
+                }
+              });
+            }
+          }
         } else {
           div.innerHTML = `<span>${currentLang === 'id' ? 'Kotak' : 'Slot'} ${i + 1}</span><span style="font-size:9.5px; opacity:0.65;">${currentLang === 'id' ? 'Klik 2x / tarik foto' : 'Double-click or drop photo'}</span><div class="resize-handle"></div>`;
         }
@@ -6230,6 +6250,7 @@
 
         const proj = data.project || {};
         layoutPhotos = data.photos || [];
+        for (const p of layoutPhotos) layoutPhotoMeta[p.id] = p;
         if (proj.w_in > 0) layoutWIn = proj.w_in;
         if (proj.h_in > 0) layoutHIn = proj.h_in;
         if (proj.dpi >= 72) { layoutDPI = proj.dpi; lEls.inpDPI.value = layoutDPI; }
@@ -7088,6 +7109,7 @@
           const data = await res.json();
           if (res.ok && data.photos) {
             layoutPhotos = data.photos;
+            for (const p of layoutPhotos) layoutPhotoMeta[p.id] = p;
             switchMode('layout');
             renderLayoutAll();
             statusLeft.textContent = `${layoutPhotos.length} approved photos loaded into Album Layout`;
