@@ -3120,7 +3120,25 @@
           <div class="page-strip" id="layoutPageStrip"></div>
         </div>
 
-        <!-- Lightroom-style Preset Context Menu -->
+    <!-- Global Busy Loading Overlay (Open Photos in Watermark / Photo Frame) -->
+    <div id="globalBusyOverlay" class="layout-export-overlay hidden" style="position:fixed; z-index:110;">
+      <div class="layout-export-card">
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+          <span class="spinner"></span>
+          <strong id="globalBusyTitle" style="font-size:13.5px;">Membuka Foto...</strong>
+        </div>
+        <div id="globalBusySub" style="font-size:11.5px; color:var(--muted);">Memuat foto...</div>
+        <div class="layout-export-bar-wrap" style="max-width:none; width:100%; height:9px;">
+          <div id="globalBusyFill" class="layout-export-bar-fill"></div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; font-size:11.5px;">
+          <span id="globalBusyPct" class="val-pill">0%</span>
+          <button id="btnGlobalBusyCancel" type="button" class="btn-cancel">Batalkan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightroom-style Preset Context Menu -->
         <div id="tplContextMenu" class="tpl-ctx-menu hidden">
           <button type="button" class="tpl-ctx-item" data-ctx="apply">Terapkan Template</button>
           <button type="button" class="tpl-ctx-item" data-ctx="rename">Ganti Nama...</button>
@@ -6118,19 +6136,69 @@
 
     async function pickPhotosForLayout(multi = true, assignSlotIdx = -1) {
       showLayoutError('');
+      if (layoutExporting) return;
       const title = currentLang === 'id'
         ? (multi ? 'Pilih Foto untuk Album Layout' : 'Pilih 1 Foto untuk Kotak Ini')
         : (multi ? 'Select Photos for Album Layout' : 'Select Photo for Slot');
       statusLeft.textContent = currentLang === 'id' ? 'Memilih foto...' : 'Selecting photos...';
       try {
-        const res = await fetch('/api/layout/pick-files', {
+        const pickRes = await fetch('/api/layout/pick-paths', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ multi, title }),
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to pick photos');
-        const added = data.added || [];
-        layoutPhotos = data.photos || layoutPhotos;
+        const pickData = await pickRes.json();
+        if (!pickRes.ok) throw new Error(pickData.error || 'Failed to pick photos');
+        const paths = pickData.paths || [];
+        if (paths.length === 0) {
+          statusLeft.textContent = currentLang === 'id' ? 'Siap' : 'Ready';
+          return;
+        }
+
+        layoutAbortCtrl = new AbortController();
+        if (lEls.exportOverlay) {
+          lEls.exportOverlay.classList.remove('hidden');
+          lEls.exportOverlayFill.style.width = '0%';
+          lEls.exportOverlayPct.textContent = '0%';
+          lEls.exportOverlayTitle.textContent = currentLang === 'id' ? 'Mengimpor Foto...' : 'Importing Photos...';
+          lEls.exportOverlaySub.textContent = `Memuat 0 dari ${paths.length} foto...`;
+        }
+        statusLeft.textContent = currentLang === 'id' ? `Mengimpor ${paths.length} foto...` : `Importing ${paths.length} photo(s)...`;
+
+        const res = await fetch('/api/layout/add-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: layoutAbortCtrl.signal,
+          body: JSON.stringify({ paths }),
+        });
+        if (!res.ok) {
+          const e = await res.json().catch(() => ({}));
+          throw new Error(e.error || 'Failed to import photos');
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let added = [];
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n'); buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === 'file' && lEls.exportOverlay) {
+              lEls.exportOverlayFill.style.width = ev.percent + '%';
+              lEls.exportOverlayPct.textContent = ev.percent + '%';
+              lEls.exportOverlaySub.textContent = `Memuat ${ev.file_name || ''} (${ev.index} dari ${ev.total})...`;
+            }
+            if (ev.type === 'done') {
+              added = ev.added || [];
+              layoutPhotos = ev.photos || layoutPhotos;
+            }
+          }
+        }
+
         if (assignSlotIdx >= 0 && added.length > 0 && layoutPages[layoutActivePage].slots[assignSlotIdx]) {
           layoutPages[layoutActivePage].slots[assignSlotIdx].photo_id = added[0].id;
         }
@@ -6139,7 +6207,14 @@
           ? `${added.length} ${currentLang === 'id' ? 'foto ditambahkan' : 'photo(s) added'} · ${layoutPhotos.length} total`
           : (currentLang === 'id' ? 'Siap' : 'Ready');
       } catch (e) {
-        showLayoutError(e.message || 'Failed to load photos.');
+        if (e && e.name === 'AbortError') {
+          statusLeft.textContent = currentLang === 'id' ? 'Impor foto dibatalkan' : 'Photo import cancelled';
+        } else {
+          showLayoutError(e.message || 'Failed to load photos.');
+        }
+      } finally {
+        layoutAbortCtrl = null;
+        if (lEls.exportOverlay) lEls.exportOverlay.classList.add('hidden');
       }
     }
 
@@ -7527,6 +7602,32 @@
       ctx.textAlign = prevAlign;
     }
 
+    const globalBusyOverlay = document.getElementById('globalBusyOverlay');
+    const globalBusyTitle = document.getElementById('globalBusyTitle');
+    const globalBusySub = document.getElementById('globalBusySub');
+    const globalBusyFill = document.getElementById('globalBusyFill');
+    const globalBusyPct = document.getElementById('globalBusyPct');
+    const btnGlobalBusyCancel = document.getElementById('btnGlobalBusyCancel');
+    let globalBusyCancelFn = null;
+    if (btnGlobalBusyCancel) {
+      btnGlobalBusyCancel.addEventListener('click', () => {
+        if (typeof globalBusyCancelFn === 'function') globalBusyCancelFn();
+      });
+    }
+    function showGlobalBusy(title, sub, pct, onCancel) {
+      if (!globalBusyOverlay) return;
+      globalBusyTitle.textContent = title;
+      globalBusySub.textContent = sub;
+      globalBusyFill.style.width = pct + '%';
+      globalBusyPct.textContent = pct + '%';
+      if (onCancel !== undefined) globalBusyCancelFn = onCancel;
+      globalBusyOverlay.classList.remove('hidden');
+    }
+    function hideGlobalBusy() {
+      if (globalBusyOverlay) globalBusyOverlay.classList.add('hidden');
+      globalBusyCancelFn = null;
+    }
+
     async function pickPhotosForWatermark() {
       showWmError('');
       if (wmBusy) return;
@@ -7562,6 +7663,12 @@
         wEls.progressPct.textContent = '0%';
         wEls.progressText.textContent = currentLang === 'id' ? 'Memuat foto...' : 'Loading photos...';
         wEls.progressSub.textContent = `0 / ${paths.length}`;
+        showGlobalBusy(
+          currentLang === 'id' ? 'Membuka Foto...' : 'Opening Photos...',
+          `Memuat 0 dari ${paths.length} foto...`,
+          0,
+          () => { if (wmAbortCtrl) wmAbortCtrl.abort(); }
+        );
         statusLeft.textContent = currentLang === 'id' ? 'Memuat foto ke Watermark...' : 'Loading photos into Watermark...';
 
         const res = await fetch('/api/watermark/load-stream', {
@@ -7589,6 +7696,11 @@
               wEls.progressPct.textContent = ev.percent + '%';
               wEls.progressText.textContent = (currentLang === 'id' ? 'Memuat ' : 'Loading ') + ev.file_name;
               wEls.progressSub.textContent = `${ev.index} / ${ev.total}`;
+              showGlobalBusy(
+                currentLang === 'id' ? 'Membuka Foto...' : 'Opening Photos...',
+                `Memuat ${ev.file_name} (${ev.index} dari ${ev.total})...`,
+                ev.percent
+              );
             }
             if (ev.type === 'done') {
               wEls.progressFill.style.width = '100%';
@@ -7615,6 +7727,7 @@
       } finally {
         wmBusy = false;
         wmAbortCtrl = null;
+        hideGlobalBusy();
         wEls.btnCancel.classList.add('hidden');
         wEls.btnToolbarAdd.disabled = false;
         const centerBtn = document.getElementById('btnWmCenterAdd');
@@ -7814,6 +7927,7 @@
       } finally {
         wmBusy = false;
         wmAbortCtrl = null;
+        hideGlobalBusy();
         wEls.btnCancel.classList.add('hidden');
         updateWmExportButtonLabel();
       }
@@ -8467,6 +8581,12 @@
         frEls.progressPct.textContent = '0%';
         frEls.progressText.textContent = currentLang === 'id' ? `Memuat ${paths.length} foto...` : `Loading ${paths.length} photos...`;
         frEls.progressSub.textContent = `0 / ${paths.length}`;
+        showGlobalBusy(
+          currentLang === 'id' ? 'Membuka Foto...' : 'Opening Photos...',
+          `Memuat 0 dari ${paths.length} foto...`,
+          0,
+          () => { if (frAbortCtrl) frAbortCtrl.abort(); }
+        );
         if (frEls.btnCenterAdd) frEls.btnCenterAdd.textContent = currentLang === 'id' ? 'Memuat foto...' : 'Loading photos...';
         statusLeft.textContent = currentLang === 'id' ? `Memuat ${paths.length} foto...` : `Loading ${paths.length} photos...`;
 
@@ -8495,6 +8615,11 @@
               frEls.progressPct.textContent = ev.percent + '%';
               frEls.progressText.textContent = (currentLang === 'id' ? 'Memuat ' : 'Loading ') + ev.file_name;
               frEls.progressSub.textContent = `${ev.index} / ${ev.total}`;
+              showGlobalBusy(
+                currentLang === 'id' ? 'Membuka Foto...' : 'Opening Photos...',
+                `Memuat ${ev.file_name} (${ev.index} dari ${ev.total})...`,
+                ev.percent
+              );
             }
             if (ev.type === 'done') {
               frEls.progressFill.style.width = '100%';
@@ -8521,6 +8646,7 @@
       } finally {
         frBusy = false;
         frAbortCtrl = null;
+        hideGlobalBusy();
         frEls.btnCancel.classList.add('hidden');
         frEls.btnToolbarAdd.disabled = false;
         if (frEls.btnCenterAdd) {
@@ -9185,6 +9311,7 @@
       } finally {
         frBusy = false;
         frAbortCtrl = null;
+        hideGlobalBusy();
         frEls.btnCancel.classList.add('hidden');
         frEls.btnExportText.textContent = I18N[currentLang].export;
         frEls.btnExport.disabled = frPhotos.length === 0;

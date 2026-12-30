@@ -155,6 +155,17 @@ func (s *LayoutStore) ListAll() []LayoutPhotoItem {
 
 // AddFiles appends selected photo files (SCRL-style) into the Photo Tray without overwriting existing ones.
 func (s *LayoutStore) AddFiles(paths []string) (all []LayoutPhotoItem, added []LayoutPhotoItem) {
+	return s.AddFilesWithProgress(context.Background(), paths, nil)
+}
+
+// AddFilesWithProgress appends selected photo files while emitting progress events per file.
+func (s *LayoutStore) AddFilesWithProgress(ctx context.Context, paths []string, onEvent func(LayoutExportEvent)) (all []LayoutPhotoItem, added []LayoutPhotoItem) {
+	emit := func(ev LayoutExportEvent) {
+		if onEvent != nil {
+			onEvent(ev)
+		}
+	}
+
 	s.mu.RLock()
 	existingPaths := make(map[string]string, len(s.records))
 	for id, rec := range s.records {
@@ -162,19 +173,33 @@ func (s *LayoutStore) AddFiles(paths []string) (all []LayoutPhotoItem, added []L
 	}
 	s.mu.RUnlock()
 
-	added = make([]LayoutPhotoItem, 0, len(paths))
-	for _, p := range paths {
+	total := len(paths)
+	added = make([]LayoutPhotoItem, 0, total)
+	emit(LayoutExportEvent{Type: "start", Index: 0, Total: total, Percent: 0})
+
+	for i, p := range paths {
+		if ctx != nil && ctx.Err() != nil {
+			break
+		}
 		clean := filepath.Clean(strings.TrimSpace(p))
+		name := filepath.Base(clean)
+		pct := 100
+		if total > 0 {
+			pct = ((i + 1) * 100) / total
+		}
 		if clean == "" {
+			emit(LayoutExportEvent{Type: "file", Index: i + 1, Total: total, Percent: pct, FileName: name})
 			continue
 		}
 		if existingID, exists := existingPaths[strings.ToLower(clean)]; exists {
 			if rec, ok := s.Get(existingID); ok {
 				added = append(added, rec.Item)
 			}
+			emit(LayoutExportEvent{Type: "file", Index: i + 1, Total: total, Percent: pct, FileName: name})
 			continue
 		}
-		if !albumSupportedExts[extUpper(filepath.Base(clean))] {
+		if !albumSupportedExts[extUpper(name)] {
+			emit(LayoutExportEvent{Type: "file", Index: i + 1, Total: total, Percent: pct, FileName: name})
 			continue
 		}
 		s.mu.Lock()
@@ -183,15 +208,15 @@ func (s *LayoutStore) AddFiles(paths []string) (all []LayoutPhotoItem, added []L
 		s.mu.Unlock()
 
 		rec, err := loadLayoutPhotoRecord(filepath.Dir(clean), clean, seq)
-		if err != nil {
-			continue
+		if err == nil {
+			s.mu.Lock()
+			s.records[rec.Item.ID] = rec
+			s.order = append(s.order, rec.Item.ID)
+			s.mu.Unlock()
+			existingPaths[strings.ToLower(clean)] = rec.Item.ID
+			added = append(added, rec.Item)
 		}
-		s.mu.Lock()
-		s.records[rec.Item.ID] = rec
-		s.order = append(s.order, rec.Item.ID)
-		s.mu.Unlock()
-		existingPaths[strings.ToLower(clean)] = rec.Item.ID
-		added = append(added, rec.Item)
+		emit(LayoutExportEvent{Type: "file", Index: i + 1, Total: total, Percent: pct, FileName: name})
 	}
 	return s.ListAll(), added
 }

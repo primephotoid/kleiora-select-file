@@ -395,6 +395,65 @@ func main() {
 	})
 
 	// ==================== ALBUM LAYOUT API ====================
+	mux.HandleFunc("/api/layout/pick-paths", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Multi bool   `json:"multi"`
+			Title string `json:"title"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		paths, err := pickPhotoFilesWindows(body.Title, body.Multi)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]interface{}{"paths": paths})
+	})
+
+	mux.HandleFunc("/api/layout/add-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Paths []string `json:"paths"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid paths payload")
+			return
+		}
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendObj := func(obj interface{}) {
+			b, err := json.Marshal(obj)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		all, added := layoutStore.AddFilesWithProgress(r.Context(), body.Paths, func(ev LayoutExportEvent) {
+			sendObj(ev)
+		})
+		if r.Context().Err() == nil {
+			sendObj(map[string]interface{}{
+				"type":   "done",
+				"photos": all,
+				"added":  added,
+			})
+		}
+	})
+
 	mux.HandleFunc("/api/layout/pick-files", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
