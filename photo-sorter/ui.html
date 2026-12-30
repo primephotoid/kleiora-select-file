@@ -357,6 +357,42 @@
       z-index: 4;
     }
 
+    .free-slot.cropping {
+      overflow: visible !important;
+      border-style: solid;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.55);
+      cursor: grab !important;
+      z-index: 30 !important;
+    }
+
+    .free-slot.cropping:active {
+      cursor: grabbing !important;
+    }
+
+    .free-slot.cropping img {
+      opacity: 0.88;
+      outline: 1px dashed rgba(255, 255, 255, 0.55);
+    }
+
+    .slot-crop-btn {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      border: none;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      cursor: pointer;
+      display: none;
+      z-index: 6;
+    }
+
+    .free-slot.selected.has-photo .slot-crop-btn { display: block; }
+    .free-slot.cropping .slot-crop-btn { display: block; background: #0284c7; }
+
     .free-slot.drag-over {
       outline: 2px solid var(--gold);
       outline-offset: -2px;
@@ -652,6 +688,31 @@
       width: 0%;
       background: var(--gold);
       transition: width 0.15s ease;
+    }
+
+    .layout-export-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .layout-export-card {
+      background: var(--panel-left);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      width: min(360px, 90%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+      text-align: center;
     }
 
     .tray-item {
@@ -2565,29 +2626,6 @@
             </div>
           </div>
 
-          <div id="layoutPhotoAdjGroup" class="field-group hidden">
-            <div class="field-head">
-              <span>Penyesuaian Foto di Slot</span>
-              <button id="btnLayoutResetPhotoAdj" type="button" class="link-btn">Reset</button>
-            </div>
-            <div class="slider-row">
-              <span style="font-size:11px;">Zoom</span>
-              <input id="layoutPhotoZoom" type="range" min="100" max="300" step="5" value="100" />
-              <span id="layoutPhotoZoomVal" class="val-pill">100%</span>
-            </div>
-            <div class="slider-row">
-              <span style="font-size:11px;">Geser X</span>
-              <input id="layoutPhotoPanX" type="range" min="-100" max="100" step="2" value="0" />
-              <span id="layoutPhotoPanXVal" class="val-pill">0</span>
-            </div>
-            <div class="slider-row">
-              <span style="font-size:11px;">Geser Y</span>
-              <input id="layoutPhotoPanY" type="range" min="-100" max="100" step="2" value="0" />
-              <span id="layoutPhotoPanYVal" class="val-pill">0</span>
-            </div>
-            <div style="font-size:10px; color:var(--muted);">Scroll mouse di atas foto untuk zoom, atau Shift+Drag untuk geser foto.</div>
-          </div>
-
           <div id="layoutErrorBox" class="error-banner hidden"></div>
 
           <div class="action-area">
@@ -3016,11 +3054,27 @@
           </div>
 
           <div class="layout-workspace-row">
-            <div class="canvas-stage">
+            <div class="canvas-stage" style="position:relative;">
               <div id="layoutPaper" class="page-paper" style="background:#ffffff;">
                 <div id="layoutGuideFold" class="guide-fold"></div>
                 <div id="layoutGuideFoldLbl" class="guide-fold-label">FOLD</div>
                 <div id="layoutGuideSafe" class="guide-safe"></div>
+              </div>
+              <div id="layoutExportOverlay" class="layout-export-overlay hidden">
+                <div class="layout-export-card">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span class="spinner"></span>
+                    <strong id="layoutExportOverlayTitle" style="font-size:13.5px;">Mengekspor Halaman...</strong>
+                  </div>
+                  <div id="layoutExportOverlaySub" style="font-size:11.5px; color:var(--muted);">Menyiapkan file 300 DPI...</div>
+                  <div class="layout-export-bar-wrap" style="max-width:none; width:100%; height:9px;">
+                    <div id="layoutExportOverlayFill" class="layout-export-bar-fill"></div>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; font-size:11.5px;">
+                    <span id="layoutExportOverlayPct" class="val-pill">0%</span>
+                    <button id="btnLayoutOverlayCancel" type="button" class="btn-cancel">Batalkan</button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -5121,14 +5175,6 @@
       chkSafe: document.getElementById('layoutChkSafe'),
       chkSnap: document.getElementById('layoutChkSnap'),
       snapStrength: document.getElementById('layoutSnapStrength'),
-      photoAdjGroup: document.getElementById('layoutPhotoAdjGroup'),
-      photoZoom: document.getElementById('layoutPhotoZoom'),
-      photoZoomVal: document.getElementById('layoutPhotoZoomVal'),
-      photoPanX: document.getElementById('layoutPhotoPanX'),
-      photoPanXVal: document.getElementById('layoutPhotoPanXVal'),
-      photoPanY: document.getElementById('layoutPhotoPanY'),
-      photoPanYVal: document.getElementById('layoutPhotoPanYVal'),
-      btnResetPhotoAdj: document.getElementById('btnLayoutResetPhotoAdj'),
       textGroup: document.getElementById('layoutTextGroup'),
       btnDelText: document.getElementById('btnLayoutDelText'),
       txtPreset: document.getElementById('layoutTxtPreset'),
@@ -5186,6 +5232,12 @@
       exportBannerFill: document.getElementById('layoutExportBannerFill'),
       exportBannerPct: document.getElementById('layoutExportBannerPct'),
       btnBannerCancel: document.getElementById('btnLayoutBannerCancel'),
+      exportOverlay: document.getElementById('layoutExportOverlay'),
+      exportOverlayTitle: document.getElementById('layoutExportOverlayTitle'),
+      exportOverlaySub: document.getElementById('layoutExportOverlaySub'),
+      exportOverlayFill: document.getElementById('layoutExportOverlayFill'),
+      exportOverlayPct: document.getElementById('layoutExportOverlayPct'),
+      btnOverlayCancel: document.getElementById('btnLayoutOverlayCancel'),
       tplCtxMenu: document.getElementById('tplContextMenu'),
       resultStrip: document.getElementById('layoutResultStrip'),
       resultTitle: document.getElementById('layoutResultTitle'),
@@ -5257,6 +5309,7 @@
     let layoutSelectedSlot = -1;
     let layoutSelectedText = -1;
     let layoutEditingText = -1;
+    let layoutCropSlot = -1;
     let layoutActiveTplKey = 'builtin:3';
     let layoutClipboard = null;
     let layoutPhotos = [];
@@ -5429,23 +5482,6 @@
       if (lEls.btnLayerFwd) lEls.btnLayerFwd.disabled = !hasAny;
       if (lEls.btnLayerFront) lEls.btnLayerFront.disabled = !hasAny;
 
-      if (lEls.photoAdjGroup) {
-        if (hasSlot && hasSlot.photo_id) {
-          lEls.photoAdjGroup.classList.remove('hidden');
-          const z = Math.round(hasSlot.photo_zoom || 100);
-          const px = Math.round(hasSlot.photo_pan_x || 0);
-          const py = Math.round(hasSlot.photo_pan_y || 0);
-          lEls.photoZoom.value = z;
-          lEls.photoZoomVal.textContent = z + '%';
-          lEls.photoPanX.value = px;
-          lEls.photoPanXVal.textContent = px;
-          lEls.photoPanY.value = py;
-          lEls.photoPanYVal.textContent = py;
-        } else {
-          lEls.photoAdjGroup.classList.add('hidden');
-        }
-      }
-
       if (lEls.textGroup) {
         if (hasText) {
           lEls.textGroup.classList.remove('hidden');
@@ -5559,13 +5595,14 @@
       const SNAP_TOL = snapEnabled ? parseFloat((lEls.snapStrength && lEls.snapStrength.value) || '0.5') : 0;
 
       curSlots.forEach((s, i) => {
+        const isCropping = (i === layoutCropSlot && !!s.photo_id);
         const div = document.createElement('div');
-        div.className = 'free-slot' + (s.photo_id ? ' has-photo' : '') + (i === layoutSelectedSlot ? ' selected' : '');
+        div.className = 'free-slot' + (s.photo_id ? ' has-photo' : '') + (i === layoutSelectedSlot ? ' selected' : '') + (isCropping ? ' cropping' : '');
         div.style.left = s.x + '%';
         div.style.top = s.y + '%';
         div.style.width = s.w + '%';
         div.style.height = s.h + '%';
-        div.style.zIndex = String(s.z || (i + 1));
+        div.style.zIndex = isCropping ? '30' : String(s.z || (i + 1));
 
         if (s.photo_id) {
           const pItem = layoutPhotos.find((p) => p.id === s.photo_id);
@@ -5583,14 +5620,15 @@
           const panY = Math.max(-100, Math.min(100, s.photo_pan_y || 0));
           const leftPct = -(overX / 2) * (1 - panX / 100);
           const topPct = -(overY / 2) * (1 - panY / 100);
-          div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" /><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
+          const cropLabel = isCropping ? 'Selesai' : 'Atur Foto';
+          div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" /><button type="button" class="slot-crop-btn" title="Geser & Zoom Foto ala SCRL">${cropLabel}</button><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
         } else {
           div.innerHTML = `<span>${currentLang === 'id' ? 'Kotak' : 'Slot'} ${i + 1}</span><span style="font-size:9.5px; opacity:0.65;">${currentLang === 'id' ? 'Klik 2x / tarik foto' : 'Double-click or drop photo'}</span><div class="resize-handle"></div>`;
         }
 
-        // Scroll wheel over selected photo slot to zoom photo inside slot
+        // Scroll wheel over selected/cropping photo slot to zoom photo inside slot
         div.addEventListener('wheel', (e) => {
-          if (!s.photo_id || i !== layoutSelectedSlot) return;
+          if (!s.photo_id || (i !== layoutSelectedSlot && i !== layoutCropSlot)) return;
           e.preventDefault();
           const curZ = s.photo_zoom || 100;
           const delta = e.deltaY < 0 ? 10 : -10;
@@ -5598,10 +5636,17 @@
           renderLayoutCanvas();
         }, { passive: false });
 
-        // Double-click slot to pick a single photo directly (SCRL-style)
+        // Double-click: if slot has photo -> enter SCRL Crop/Pan mode; if empty -> pick photo
         div.addEventListener('dblclick', async (e) => {
           e.stopPropagation();
-          await pickPhotosForLayout(false, i);
+          if (s.photo_id) {
+            layoutSelectedSlot = i;
+            layoutSelectedText = -1;
+            layoutCropSlot = (layoutCropSlot === i ? -1 : i);
+            renderLayoutCanvas();
+          } else {
+            await pickPhotosForLayout(false, i);
+          }
         });
 
         // Drag & drop photo from tray onto slot
@@ -5624,25 +5669,34 @@
 
         div.addEventListener('mousedown', (e) => {
           e.stopPropagation();
+          if (e.target.classList.contains('slot-crop-btn')) {
+            layoutSelectedSlot = i;
+            layoutSelectedText = -1;
+            layoutCropSlot = (layoutCropSlot === i ? -1 : i);
+            renderLayoutCanvas();
+            return;
+          }
           if (e.target.classList.contains('slot-clear-btn')) {
             curSlots[i].photo_id = '';
             curSlots[i].photo_zoom = 100;
             curSlots[i].photo_pan_x = 0;
             curSlots[i].photo_pan_y = 0;
+            if (layoutCropSlot === i) layoutCropSlot = -1;
             renderLayoutAll();
             return;
           }
           const isResize = e.target.classList.contains('resize-handle');
           let activeIdx = i;
-          if (!isResize && e.altKey) {
+          if (!isResize && layoutCropSlot !== i && e.altKey) {
             const copy = JSON.parse(JSON.stringify(curSlots[i]));
             copy.z = getNextLayoutZ(curPage);
             curSlots.push(copy);
             activeIdx = curSlots.length - 1;
           }
+          if (layoutCropSlot !== i) layoutCropSlot = -1;
           layoutSelectedSlot = activeIdx;
           layoutSelectedText = -1;
-          const isPhotoPan = !isResize && !e.altKey && e.shiftKey && !!curSlots[activeIdx].photo_id;
+          const isPhotoPan = !isResize && (layoutCropSlot === activeIdx || (!e.altKey && e.shiftKey)) && !!curSlots[activeIdx].photo_id;
           renderLayoutCanvas();
 
           const rect = lEls.paper.getBoundingClientRect();
@@ -6063,6 +6117,17 @@
         lEls.exportBannerPct.textContent = '0%';
         lEls.exportBannerText.textContent = `Mengekspor 0 / ${pagesToExport.length} halaman...`;
       }
+      if (lEls.exportOverlay) {
+        lEls.exportOverlay.classList.remove('hidden');
+        lEls.exportOverlayFill.style.width = '0%';
+        lEls.exportOverlayPct.textContent = '0%';
+        lEls.exportOverlayTitle.textContent = 'Mengekspor Halaman...';
+        lEls.exportOverlaySub.textContent = `Menyiapkan 0 / ${pagesToExport.length} halaman (300 DPI)...`;
+      }
+      if (lEls.btnExportAll) {
+        lEls.btnExportAll.disabled = true;
+        lEls.btnExportAll.textContent = 'Mengekspor... 0%';
+      }
       statusLeft.textContent = currentLang === 'id' ? 'Mengekspor halaman album...' : 'Exporting album pages...';
 
       const pxW = Math.max(100, Math.round(layoutWIn * layoutDPI));
@@ -6117,6 +6182,12 @@
                 lEls.exportBannerPct.textContent = ev.percent + '%';
                 lEls.exportBannerText.textContent = `Mengekspor ${ev.file_name} (${ev.index}/${ev.total})...`;
               }
+              if (lEls.exportOverlay) {
+                lEls.exportOverlayFill.style.width = ev.percent + '%';
+                lEls.exportOverlayPct.textContent = ev.percent + '%';
+                lEls.exportOverlaySub.textContent = `Mengekspor ${ev.file_name} (${ev.index} dari ${ev.total})...`;
+              }
+              if (lEls.btnExportAll) lEls.btnExportAll.textContent = `Mengekspor... ${ev.percent}%`;
             }
             if (ev.type === 'done') {
               lEls.progressFill.style.width = '100%';
@@ -6124,6 +6195,7 @@
               lEls.progressSpinner.classList.add('hidden');
               lEls.progressText.textContent = currentLang === 'id' ? 'Ekspor selesai' : 'Export completed';
               if (lEls.exportBanner) lEls.exportBanner.classList.add('hidden');
+              if (lEls.exportOverlay) lEls.exportOverlay.classList.add('hidden');
               layoutLastExportPath = ev.target_path || '';
               lEls.resultTitle.textContent = `${ev.total} ${currentLang === 'id' ? 'halaman berhasil diekspor' : 'pages exported'} (${pxW}×${pxH} px · ${layoutDPI} DPI)`;
               lEls.resultPath.textContent = layoutLastExportPath;
@@ -6147,53 +6219,25 @@
         layoutAbortCtrl = null;
         lEls.btnCancel.classList.add('hidden');
         if (lEls.exportBanner) lEls.exportBanner.classList.add('hidden');
+        if (lEls.exportOverlay) lEls.exportOverlay.classList.add('hidden');
+        if (lEls.btnExportAll) {
+          lEls.btnExportAll.disabled = false;
+          lEls.btnExportAll.textContent = 'Ekspor';
+        }
       }
     }
 
     // Layout Controls Wiring
-    lEls.paper.addEventListener('mousedown', () => { layoutSelectedSlot = -1; layoutSelectedText = -1; layoutEditingText = -1; renderLayoutCanvas(); });
+    lEls.paper.addEventListener('mousedown', () => { layoutSelectedSlot = -1; layoutSelectedText = -1; layoutEditingText = -1; layoutCropSlot = -1; renderLayoutCanvas(); });
     lEls.btnCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
     if (lEls.btnBannerCancel) lEls.btnBannerCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
+    if (lEls.btnOverlayCancel) lEls.btnOverlayCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
     if (lEls.btnExportAll) lEls.btnExportAll.addEventListener('click', () => exportLayoutPages(false));
     lEls.btnOpenExport.addEventListener('click', () => openExplorer(layoutLastExportPath));
     if (lEls.btnSaveProj) lEls.btnSaveProj.addEventListener('click', saveLayoutProject);
     if (lEls.btnOpenProj) lEls.btnOpenProj.addEventListener('click', openLayoutProject);
     if (lEls.chkSnap) lEls.chkSnap.addEventListener('change', renderLayoutCanvas);
     if (lEls.snapStrength) lEls.snapStrength.addEventListener('change', renderLayoutCanvas);
-
-    // Photo-in-Slot Adjustment Controls
-    if (lEls.photoZoom) {
-      lEls.photoZoom.addEventListener('input', () => {
-        const s = ensureLayoutPage(layoutPages[layoutActivePage]).slots[layoutSelectedSlot];
-        if (!s) return;
-        s.photo_zoom = parseFloat(lEls.photoZoom.value);
-        renderLayoutCanvas();
-      });
-    }
-    if (lEls.photoPanX) {
-      lEls.photoPanX.addEventListener('input', () => {
-        const s = ensureLayoutPage(layoutPages[layoutActivePage]).slots[layoutSelectedSlot];
-        if (!s) return;
-        s.photo_pan_x = parseFloat(lEls.photoPanX.value);
-        renderLayoutCanvas();
-      });
-    }
-    if (lEls.photoPanY) {
-      lEls.photoPanY.addEventListener('input', () => {
-        const s = ensureLayoutPage(layoutPages[layoutActivePage]).slots[layoutSelectedSlot];
-        if (!s) return;
-        s.photo_pan_y = parseFloat(lEls.photoPanY.value);
-        renderLayoutCanvas();
-      });
-    }
-    if (lEls.btnResetPhotoAdj) {
-      lEls.btnResetPhotoAdj.addEventListener('click', () => {
-        const s = ensureLayoutPage(layoutPages[layoutActivePage]).slots[layoutSelectedSlot];
-        if (!s) return;
-        s.photo_zoom = 100; s.photo_pan_x = 0; s.photo_pan_y = 0;
-        renderLayoutCanvas();
-      });
-    }
 
     // Text & Typography Controls
     function updateActiveLayoutText(fn) {
@@ -6979,7 +7023,14 @@
           renderLayoutCanvas();
         }
       }
-      else if (e.key === 'Escape') { closeFileMenu(); }
+      else if (e.key === 'Escape' || (e.key === 'Enter' && layoutCropSlot >= 0)) {
+        if (layoutCropSlot >= 0) {
+          e.preventDefault();
+          layoutCropSlot = -1;
+          renderLayoutCanvas();
+        }
+        closeFileMenu();
+      }
     });
 
     function scrollActiveTrayIntoView(trayEl, activeSel) {
