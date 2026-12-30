@@ -317,6 +317,24 @@
       display: flex;
       padding: 18px;
       overflow: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .canvas-stage::-webkit-scrollbar {
+      display: none;
+    }
+
+    .canvas-stage.space-panning {
+      cursor: grab !important;
+    }
+
+    .canvas-stage.space-panning * {
+      pointer-events: none !important;
+    }
+
+    .canvas-stage.space-panning.active {
+      cursor: grabbing !important;
     }
 
     .page-paper {
@@ -4914,7 +4932,7 @@
         <p>Design print-ready album pages at 300 DPI with default or custom sizes, soft magnetic snapping, text/typography, Lightroom-style presets, and <code>.klayout</code> project files.</p>
         <ul>
           <li><strong>Quick Tools (Single Keys):</strong> <code>T</code> Add Text, <code>K</code> or <code>R</code> Add Photo Slot, <code>A</code> Auto-Fill Photos, <code>P</code> Open Template Page, <code>G</code> Toggle Magnet/Snap, <code>F</code> Toggle Center Fold, <code>M</code> Toggle Safe Margin.</li>
-          <li><strong>Edit &amp; Arrange:</strong> <code>Ctrl + Drag</code> Pan Photo Inside Slot (or click <strong>Atur Foto</strong> / double-click), <code>Alt + Drag</code> Duplicate Slot/Text, <code>Ctrl+D</code> Duplicate, <code>Mouse Wheel</code> Zoom Photo Inside Slot, <code>Ctrl + Wheel</code> / <code>Ctrl + + / - / 0</code> Zoom Canvas, <code>Shift + Drag</code> Bypass Magnet, <code>← ↑ → ↓</code> Nudge (<code>Shift+Arrow</code> faster), <code>[</code> / <code>]</code> Send Backward / Bring Forward (<code>Ctrl+[</code> / <code>Ctrl+]</code> Back / Front), <code>Delete</code> or <code>Backspace</code> Remove Selected.</li>
+          <li><strong>Edit &amp; Arrange:</strong> <code>Space + Drag</code> Pan Canvas (Hand Tool), <code>Ctrl + Drag</code> Pan Photo Inside Slot (or click <strong>Atur Foto</strong> / double-click), <code>Alt + Drag</code> Duplicate Slot/Text, <code>Ctrl+D</code> Duplicate, <code>Mouse Wheel</code> Zoom Photo Inside Slot, <code>Ctrl + Wheel</code> / <code>Ctrl + + / - / 0</code> Zoom Canvas, <code>Shift + Drag</code> Bypass Magnet, <code>← ↑ → ↓</code> Nudge (<code>Shift+Arrow</code> faster), <code>[</code> / <code>]</code> Send Backward / Bring Forward (<code>Ctrl+[</code> / <code>Ctrl+]</code> Back / Front), <code>Delete</code> or <code>Backspace</code> Remove Selected.</li>
           <li><strong>Pages, Projects &amp; Export:</strong> <code>Ctrl+N</code> New Page, <code>Ctrl+O</code> Add Photos, <code>Ctrl+S</code> Save Custom Template, <code>Ctrl+Shift+S</code> Save Project (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Open Project (<code>.klayout</code>), <code>Ctrl+E</code> Export All Pages, <code>Ctrl+Shift+E</code> Export Current Page.</li>
           <li><strong>Lightroom-Style Presets:</strong> Saved templates have no accidental <code>×</code> button. <strong>Right-click</strong> any custom template to Apply, Rename, or Delete (with confirmation).</li>
         </ul>
@@ -5048,7 +5066,7 @@
         <p>Susun halaman album siap cetak 300 DPI dengan magnet lembut, penyesuaian foto dalam slot, teks &amp; tipografi, preset ala Lightroom, serta simpan proyek sementara (<code>.klayout</code>).</p>
         <ul>
           <li><strong>Shortcut Tambah &amp; Alat Cepat (1 Tombol):</strong> <code>T</code> Tambah Teks, <code>K</code> atau <code>R</code> Tambah Kotak Foto, <code>A</code> Auto-Fill Foto ke Kotak Kosong, <code>P</code> Buka Template Page, <code>G</code> Nyala/Matikan Magnet, <code>F</code> Nyala/Matikan Lipatan Tengah (Fold), <code>M</code> Nyala/Matikan Batas Aman (Safe Margin).</li>
-          <li><strong>Shortcut Edit, Copy &amp; Layer:</strong> <code>Ctrl + Drag</code> Geser Foto di Dalam Slot (atau klik <strong>Atur Foto</strong> / klik 2x), <code>Alt + Drag</code> Copy/Duplikat Kotak atau Teks, <code>Ctrl+D</code> Duplikat, <code>Scroll Mouse</code> Zoom Foto di Dalam Slot, <code>Ctrl + Scroll</code> / <code>Ctrl + + / - / 0</code> Zoom Kanvas, <code>Shift + Drag</code> Bebas Magnet, <code>← ↑ → ↓</code> Geser Posisi (<code>Shift + Panah</code> lebih cepat), <code>[</code> / <code>]</code> Mundur / Maju 1 Layer (<code>Ctrl+[</code> / <code>Ctrl+]</code> Paling Belakang / Depan), <code>Delete</code> atau <code>Backspace</code> Hapus Kotak/Teks Terpilih.</li>
+          <li><strong>Shortcut Edit, Copy &amp; Layer:</strong> <code>Spasi + Drag</code> Geser Kanvas ala Photoshop (Hand Tool), <code>Ctrl + Drag</code> Geser Foto di Dalam Slot (atau klik <strong>Atur Foto</strong> / klik 2x), <code>Alt + Drag</code> Copy/Duplikat Kotak atau Teks, <code>Ctrl+D</code> Duplikat, <code>Scroll Mouse</code> Zoom Foto di Dalam Slot, <code>Ctrl + Scroll</code> / <code>Ctrl + + / - / 0</code> Zoom Kanvas, <code>Shift + Drag</code> Bebas Magnet, <code>← ↑ → ↓</code> Geser Posisi (<code>Shift + Panah</code> lebih cepat), <code>[</code> / <code>]</code> Mundur / Maju 1 Layer (<code>Ctrl+[</code> / <code>Ctrl+]</code> Paling Belakang / Depan), <code>Delete</code> atau <code>Backspace</code> Hapus Kotak/Teks Terpilih.</li>
           <li><strong>Shortcut Halaman, Project &amp; Ekspor:</strong> <code>Ctrl+N</code> Halaman Baru, <code>Ctrl+O</code> Tambah Foto, <code>Ctrl+S</code> Simpan Template Custom, <code>Ctrl+Shift+S</code> Simpan Project Sementara (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Buka Project (<code>.klayout</code>), <code>Ctrl+E</code> Ekspor Semua Halaman, <code>Ctrl+Shift+E</code> Ekspor Halaman Ini, <code>Ctrl+Backspace</code> Hapus Halaman.</li>
           <li><strong>Preset Ala Lightroom:</strong> Template custom tidak memakai tombol <code>×</code> agar tidak terhapus tidak sengaja. <strong>Klik Kanan</strong> pada template custom untuk Terapkan, Ganti Nama, atau Hapus (dengan konfirmasi).</li>
         </ul>
@@ -6272,11 +6290,52 @@
     if (lEls.btnZoomIn) lEls.btnZoomIn.addEventListener('click', () => setLayoutCanvasZoom(layoutCanvasZoom + 0.15));
     if (lEls.btnZoomReset) lEls.btnZoomReset.addEventListener('click', () => setLayoutCanvasZoom(1));
     if (lEls.paper && lEls.paper.parentElement) {
-      lEls.paper.parentElement.addEventListener('wheel', (e) => {
+      const stageEl = lEls.paper.parentElement;
+      stageEl.addEventListener('wheel', (e) => {
         if (!e.ctrlKey) return;
         e.preventDefault();
         setLayoutCanvasZoom(layoutCanvasZoom + (e.deltaY < 0 ? 0.1 : -0.1));
       }, { passive: false });
+
+      let layoutSpaceDown = false;
+      const setSpacePan = (on) => {
+        layoutSpaceDown = on;
+        stageEl.classList.toggle('space-panning', on);
+        if (!on) stageEl.classList.remove('active');
+      };
+      window.addEventListener('keydown', (e) => {
+        if (e.code !== 'Space' || activeMode !== 'layout') return;
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+        if (lEls.tplModal && !lEls.tplModal.classList.contains('hidden')) return;
+        e.preventDefault();
+        if (!layoutSpaceDown) setSpacePan(true);
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' && layoutSpaceDown) setSpacePan(false);
+      });
+      window.addEventListener('blur', () => {
+        if (layoutSpaceDown) setSpacePan(false);
+      });
+      stageEl.addEventListener('mousedown', (e) => {
+        if (!layoutSpaceDown && e.button !== 1) return;
+        e.preventDefault();
+        e.stopPropagation();
+        stageEl.classList.add('active');
+        const sx = e.clientX, sy = e.clientY;
+        const sLeft = stageEl.scrollLeft, sTop = stageEl.scrollTop;
+        const onMove = (ev) => {
+          stageEl.scrollLeft = sLeft - (ev.clientX - sx);
+          stageEl.scrollTop = sTop - (ev.clientY - sy);
+        };
+        const onUp = () => {
+          stageEl.classList.remove('active');
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
     }
     lEls.paper.addEventListener('mousedown', () => { layoutSelectedSlot = -1; layoutSelectedText = -1; layoutEditingText = -1; layoutCropSlot = -1; renderLayoutCanvas(); });
     lEls.btnCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
