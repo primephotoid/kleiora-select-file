@@ -12,26 +12,78 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
 )
 
 type LayoutSlot struct {
-	X       float64 `json:"x"` // percentage 0-100
-	Y       float64 `json:"y"` // percentage 0-100
-	W       float64 `json:"w"` // percentage 0-100
-	H       float64 `json:"h"` // percentage 0-100
-	PhotoID string  `json:"photo_id,omitempty"`
+	X         float64 `json:"x"` // percentage 0-100
+	Y         float64 `json:"y"` // percentage 0-100
+	W         float64 `json:"w"` // percentage 0-100
+	H         float64 `json:"h"` // percentage 0-100
+	PhotoID   string  `json:"photo_id,omitempty"`
+	PhotoZoom float64 `json:"photo_zoom,omitempty"`
+	PhotoPanX float64 `json:"photo_pan_x,omitempty"`
+	PhotoPanY float64 `json:"photo_pan_y,omitempty"`
+	Z         int     `json:"z,omitempty"`
+}
+
+type LayoutText struct {
+	ID          string  `json:"id,omitempty"`
+	X           float64 `json:"x"`
+	Y           float64 `json:"y"`
+	W           float64 `json:"w"`
+	H           float64 `json:"h"`
+	Text        string  `json:"text"`
+	FontFamily  string  `json:"font_family,omitempty"`
+	FontSize    float64 `json:"font_size,omitempty"`
+	Color       string  `json:"color,omitempty"`
+	BgColor     string  `json:"bg_color,omitempty"`
+	StylePreset string  `json:"style_preset,omitempty"`
+	Align       string  `json:"align,omitempty"`
+	Bold        bool    `json:"bold,omitempty"`
+	Italic      bool    `json:"italic,omitempty"`
+	Uppercase   bool    `json:"uppercase,omitempty"`
+	LetterSpace float64 `json:"letter_space,omitempty"`
+	LineHeight  float64 `json:"line_height,omitempty"`
+	Opacity     float64 `json:"opacity,omitempty"`
+	Z           int     `json:"z,omitempty"`
+	StampPNG    string  `json:"stamp_png,omitempty"`
 }
 
 type LayoutPage struct {
 	Slots []LayoutSlot `json:"slots"`
+	Texts []LayoutText `json:"texts,omitempty"`
 }
 
 type LayoutTemplate struct {
-	Name  string       `json:"name"`
-	Slots []LayoutSlot `json:"slots"`
+	Name      string       `json:"name"`
+	Category  string       `json:"category,omitempty"`
+	BgColor   string       `json:"bg_color,omitempty"`
+	CreatedAt string       `json:"created_at,omitempty"`
+	Slots     []LayoutSlot `json:"slots"`
+	Texts     []LayoutText `json:"texts,omitempty"`
+}
+
+type LayoutProjectPhoto struct {
+	ID       string `json:"id"`
+	FullPath string `json:"full_path"`
+}
+
+type LayoutProject struct {
+	Version    int                  `json:"version"`
+	WIn        float64              `json:"w_in"`
+	HIn        float64              `json:"h_in"`
+	DPI        int                  `json:"dpi"`
+	Unit       string               `json:"unit"`
+	BgColor    string               `json:"bg_color"`
+	ShowFold   bool                 `json:"show_fold"`
+	ShowSafe   bool                 `json:"show_safe"`
+	ActivePage int                  `json:"active_page"`
+	Pages      []LayoutPage         `json:"pages"`
+	Photos     []LayoutProjectPhoto `json:"photos"`
 }
 
 type LayoutPhotoItem struct {
@@ -204,6 +256,59 @@ func (s *LayoutStore) ImportFromAlbumStore(album *AlbumStore, ids []string) []La
 	return items
 }
 
+func (s *LayoutStore) ExportProject(proj LayoutProject) LayoutProject {
+	s.mu.RLock()
+	photos := make([]LayoutProjectPhoto, 0, len(s.order))
+	for _, id := range s.order {
+		if rec, ok := s.records[id]; ok {
+			photos = append(photos, LayoutProjectPhoto{
+				ID:       rec.Item.ID,
+				FullPath: rec.FullPath,
+			})
+		}
+	}
+	s.mu.RUnlock()
+	proj.Version = 1
+	proj.Photos = photos
+	return proj
+}
+
+func (s *LayoutStore) ImportProject(proj LayoutProject) []LayoutPhotoItem {
+	s.Reset()
+	maxSeq := 0
+	for i, p := range proj.Photos {
+		clean := filepath.Clean(strings.TrimSpace(p.FullPath))
+		if clean == "" {
+			continue
+		}
+		seq := i + 1
+		if strings.HasPrefix(p.ID, "lp") {
+			if n, err := strconv.Atoi(strings.TrimPrefix(p.ID, "lp")); err == nil && n > maxSeq {
+				maxSeq = n
+			}
+		}
+		rec, err := loadLayoutPhotoRecord(filepath.Dir(clean), clean, seq)
+		if err != nil {
+			continue
+		}
+		if p.ID != "" {
+			rec.Item.ID = p.ID
+		}
+		s.mu.Lock()
+		s.records[rec.Item.ID] = rec
+		s.order = append(s.order, rec.Item.ID)
+		s.mu.Unlock()
+	}
+	s.mu.Lock()
+	if maxSeq > s.nextSeq {
+		s.nextSeq = maxSeq
+	} else if len(proj.Photos) > s.nextSeq {
+		s.nextSeq = len(proj.Photos)
+	}
+	s.mu.Unlock()
+	return s.ListAll()
+}
+
 func loadLayoutPhotoRecord(sourceDir, fullPath string, seq int) (*layoutPhotoRecord, error) {
 	name := filepath.Base(fullPath)
 	ext := extUpper(name)
@@ -324,6 +429,11 @@ func parseHexColor(hexStr string) color.RGBA {
 // drawCoverScaled draws src into dstRect on dst using aspect-fill center cropping
 // with bilinear interpolation for crisp print output.
 func drawCoverScaled(dst *image.RGBA, dstRect image.Rectangle, src image.Image) {
+	drawCoverScaledWithAdjust(dst, dstRect, src, 100, 0, 0)
+}
+
+// drawCoverScaledWithAdjust draws src into dstRect on dst with zoom (%) and panX/panY (-100..100%).
+func drawCoverScaledWithAdjust(dst *image.RGBA, dstRect image.Rectangle, src image.Image, zoomPct, panXPct, panYPct float64) {
 	dstRect = dstRect.Intersect(dst.Bounds())
 	dw := dstRect.Dx()
 	dh := dstRect.Dy()
@@ -338,22 +448,42 @@ func drawCoverScaled(dst *image.RGBA, dstRect image.Rectangle, src image.Image) 
 		return
 	}
 
-	// Compute center-cropped source region matching dstRect aspect ratio
+	zoom := zoomPct / 100.0
+	if zoom < 1.0 {
+		zoom = 1.0
+	}
+	if zoom > 5.0 {
+		zoom = 5.0
+	}
+
+	// Compute center-cropped source region matching dstRect aspect ratio, then apply zoom & pan
 	dstAspect := float64(dw) / float64(dh)
 	srcAspect := sw / sh
 
-	var cropX, cropY, cropW, cropH float64
+	var baseW, baseH float64
 	if srcAspect > dstAspect {
-		cropH = sh
-		cropW = sh * dstAspect
-		cropX = (sw - cropW) / 2.0
-		cropY = 0
+		baseH = sh
+		baseW = sh * dstAspect
 	} else {
-		cropW = sw
-		cropH = sw / dstAspect
-		cropX = 0
-		cropY = (sh - cropH) / 2.0
+		baseW = sw
+		baseH = sw / dstAspect
 	}
+
+	cropW := baseW / zoom
+	cropH := baseH / zoom
+	slackX := sw - cropW
+	slackY := sh - cropH
+	if slackX < 0 {
+		slackX = 0
+	}
+	if slackY < 0 {
+		slackY = 0
+	}
+
+	px := math.Max(-100, math.Min(100, panXPct)) / 100.0
+	py := math.Max(-100, math.Min(100, panYPct)) / 100.0
+	cropX := (slackX / 2.0) * (1.0 - px)
+	cropY := (slackY / 2.0) * (1.0 - py)
 
 	// Convert source once to RGBA for fast direct pixel sampling
 	var srcRGBA *image.RGBA
@@ -531,23 +661,61 @@ func (s *LayoutStore) ExportPagesWithProgress(ctx context.Context, req LayoutExp
 			}
 		}
 
-		for _, slot := range page.Slots {
-			if slot.PhotoID == "" {
-				continue
+		type layoutRenderItem struct {
+			isText bool
+			z      int
+			order  int
+			slot   LayoutSlot
+			text   LayoutText
+		}
+		items := make([]layoutRenderItem, 0, len(page.Slots)+len(page.Texts))
+		for idx, slot := range page.Slots {
+			items = append(items, layoutRenderItem{isText: false, z: slot.Z, order: idx, slot: slot})
+		}
+		for idx, txt := range page.Texts {
+			items = append(items, layoutRenderItem{isText: true, z: txt.Z, order: len(page.Slots) + idx, text: txt})
+		}
+		sort.SliceStable(items, func(a, b int) bool {
+			if items[a].z != items[b].z {
+				return items[a].z < items[b].z
 			}
-			rec, ok := s.Get(slot.PhotoID)
-			if !ok {
-				continue
+			return items[a].order < items[b].order
+		})
+
+		for _, it := range items {
+			if !it.isText {
+				slot := it.slot
+				if slot.PhotoID == "" {
+					continue
+				}
+				rec, ok := s.Get(slot.PhotoID)
+				if !ok {
+					continue
+				}
+				photoImg, err := decodePhotoUpright(rec.FullPath, rec.Item.IsRaw)
+				if err != nil {
+					continue
+				}
+				x0 := int(math.Round((slot.X / 100.0) * float64(wPx)))
+				y0 := int(math.Round((slot.Y / 100.0) * float64(hPx)))
+				x1 := int(math.Round(((slot.X + slot.W) / 100.0) * float64(wPx)))
+				y1 := int(math.Round(((slot.Y + slot.H) / 100.0) * float64(hPx)))
+				drawCoverScaledWithAdjust(canvas, image.Rect(x0, y0, x1, y1), photoImg, slot.PhotoZoom, slot.PhotoPanX, slot.PhotoPanY)
+			} else {
+				txt := it.text
+				if txt.StampPNG == "" {
+					continue
+				}
+				stamp, err := decodePNGDataURL(txt.StampPNG)
+				if err != nil {
+					continue
+				}
+				x0 := int(math.Round((txt.X / 100.0) * float64(wPx)))
+				y0 := int(math.Round((txt.Y / 100.0) * float64(hPx)))
+				x1 := int(math.Round(((txt.X + txt.W) / 100.0) * float64(wPx)))
+				y1 := int(math.Round(((txt.Y + txt.H) / 100.0) * float64(hPx)))
+				compositeStampNRGBA(canvas, stamp, x0, y0, x1-x0, y1-y0, 1.0)
 			}
-			photoImg, err := decodePhotoUpright(rec.FullPath, rec.Item.IsRaw)
-			if err != nil {
-				continue
-			}
-			x0 := int(math.Round((slot.X / 100.0) * float64(wPx)))
-			y0 := int(math.Round((slot.Y / 100.0) * float64(hPx)))
-			x1 := int(math.Round(((slot.X + slot.W) / 100.0) * float64(wPx)))
-			y1 := int(math.Round(((slot.Y + slot.H) / 100.0) * float64(hPx)))
-			drawCoverScaled(canvas, image.Rect(x0, y0, x1, y1), photoImg)
 		}
 
 		var buf bytes.Buffer

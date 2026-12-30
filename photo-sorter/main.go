@@ -523,6 +523,78 @@ func main() {
 		}
 	})
 
+	mux.HandleFunc("/api/layout/save-project", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Project LayoutProject `json:"project"`
+			Title   string        `json:"title"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid layout project payload")
+			return
+		}
+		savePath, err := pickSaveProjectWindows(body.Title, "Kleiora-AlbumLayout.klayout")
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if savePath == "" {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"cancelled": true})
+			return
+		}
+		proj := layoutStore.ExportProject(body.Project)
+		b, err := json.MarshalIndent(proj, "", "  ")
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to encode layout project")
+			return
+		}
+		if err := os.WriteFile(savePath, b, 0o644); err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]interface{}{"path": savePath, "name": filepath.Base(savePath)})
+	})
+
+	mux.HandleFunc("/api/layout/load-project", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Title string `json:"title"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		openPath, err := pickOpenLayoutProjectWindows(body.Title)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if openPath == "" {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"cancelled": true})
+			return
+		}
+		raw, err := os.ReadFile(openPath)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "failed to read layout project file")
+			return
+		}
+		var proj LayoutProject
+		if err := json.Unmarshal(raw, &proj); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid layout project file format")
+			return
+		}
+		photos := layoutStore.ImportProject(proj)
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"path":    openPath,
+			"name":    filepath.Base(openPath),
+			"project": proj,
+			"photos":  photos,
+		})
+	})
+
 	// ==================== WATERMARK API ====================
 	mux.HandleFunc("/api/watermark/config", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {

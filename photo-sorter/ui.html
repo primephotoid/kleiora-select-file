@@ -363,12 +363,36 @@
     }
 
     .free-slot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      position: absolute;
       pointer-events: none;
       display: block;
     }
+
+    .free-text {
+      position: absolute;
+      cursor: move;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border: 1.5px dashed transparent;
+      user-select: none;
+      overflow: hidden;
+      box-sizing: border-box;
+      word-break: break-word;
+    }
+
+    .free-text:hover {
+      border-color: rgba(212, 168, 83, 0.45);
+    }
+
+    .free-text.selected {
+      border-style: solid;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .free-text.selected .resize-handle { display: block; }
 
     .slot-clear-btn {
       position: absolute;
@@ -433,6 +457,36 @@
       background: #ec4899; pointer-events: none; z-index: 12;
     }
 
+    .layout-workspace-row {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .photo-tray-side {
+      width: 196px;
+      flex-shrink: 0;
+      background: var(--panel-left);
+      border-left: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .tray-side-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .tray-side-grid .tray-item {
+      width: 100%;
+      height: 68px;
+    }
+
     .photo-tray {
       height: 82px;
       flex-shrink: 0;
@@ -443,6 +497,161 @@
       align-items: center;
       gap: 8px;
       overflow-x: auto;
+    }
+
+    .tpl-page-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .tpl-page-card {
+      background: var(--panel-left);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(920px, 94vw);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+
+    .tpl-page-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tpl-page-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tpl-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .tpl-gallery-item {
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      transition: border-color 0.15s;
+    }
+
+    .tpl-gallery-item:hover { border-color: var(--gold); }
+
+    .tpl-preview-box {
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+    }
+
+    .tpl-preview-slot {
+      position: absolute;
+      background: rgba(212, 168, 83, 0.25);
+      border: 1px solid rgba(212, 168, 83, 0.75);
+      border-radius: 1px;
+    }
+
+    .tpl-preview-text {
+      position: absolute;
+      border: 1px dashed rgba(96, 165, 250, 0.85);
+      background: rgba(96, 165, 250, 0.15);
+      font-size: 7px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .tpl-create-banner {
+      background: rgba(212, 168, 83, 0.14);
+      border-bottom: 1px solid var(--gold);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .tpl-ctx-menu {
+      position: fixed;
+      z-index: 120;
+      min-width: 170px;
+      background: var(--panel-left);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tpl-ctx-item {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tpl-ctx-item:hover { background: rgba(212, 168, 83, 0.16); color: var(--gold); }
+    .tpl-ctx-item.danger:hover { background: var(--err-bg); color: var(--err); }
+
+    .layout-export-banner {
+      background: rgba(212, 168, 83, 0.12);
+      border-bottom: 1px solid var(--gold);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .layout-export-bar-wrap {
+      flex: 1;
+      max-width: 260px;
+      height: 7px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .layout-export-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 0.15s ease;
     }
 
     .tray-item {
@@ -2243,7 +2452,13 @@
           </div>
 
           <div class="field-group">
-            <div class="field-head"><span data-i18n="pageTpl">Page Templates</span></div>
+            <div class="field-head">
+              <span data-i18n="pageTpl">Page Templates</span>
+              <div style="display:flex; gap:4px;">
+                <button id="btnOpenTplPage" type="button" class="btn-sec" style="padding:2px 7px; font-size:10.5px;">Template Page</button>
+                <button id="btnCreateTplMode" type="button" class="btn-sec" style="padding:2px 7px; font-size:10.5px;">+ Buat</button>
+              </div>
+            </div>
             <div class="tpl-grid" id="layoutTplGrid">
               <button type="button" class="tpl-btn" data-tpl="1" title="1 Photo" style="grid-template-columns:1fr;"><div class="tpl-cell"></div></button>
               <button type="button" class="tpl-btn" data-tpl="2" title="2 Photos" style="grid-template-columns:1fr 1fr;"><div class="tpl-cell"></div><div class="tpl-cell"></div></button>
@@ -2272,10 +2487,105 @@
               <div class="swatch" data-bg="#141414" style="background:#141414;" title="Black"></div>
               <div class="swatch" data-bg="#27272a" style="background:#27272a;" title="Charcoal"></div>
             </div>
-            <div style="display:flex; gap:12px; margin-top:4px;">
+            <div style="display:flex; gap:12px; margin-top:4px; flex-wrap:wrap;">
               <label class="check-row"><input id="layoutChkFold" type="checkbox" checked /><span data-i18n="fold">Center Fold</span></label>
               <label class="check-row"><input id="layoutChkSafe" type="checkbox" checked /><span data-i18n="safe">Safe Margin</span></label>
             </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px;">
+              <label class="check-row"><input id="layoutChkSnap" type="checkbox" checked /><span>Magnet / Snap</span></label>
+              <select id="layoutSnapStrength" class="layout-select" style="width:auto; padding:2px 6px; font-size:10.5px;">
+                <option value="0.5" selected>Lembut (Soft)</option>
+                <option value="0.9">Normal</option>
+                <option value="1.6">Kuat (Strong)</option>
+              </select>
+            </div>
+            <div style="font-size:10px; color:var(--muted); margin-top:2px;">Tahan Ctrl saat geser untuk bebas magnet · Alt+Drag untuk copy kotak/teks</div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-head">
+              <span>Tulisan &amp; Tipografi</span>
+              <button id="btnLayoutAddText" type="button" class="btn-sec" style="padding:3px 9px; font-size:11px;" title="Tambah Tulisan &amp; Tipografi">+ Tambah Teks</button>
+            </div>
+          </div>
+
+          <div id="layoutTextGroup" class="field-group hidden">
+            <div class="field-head">
+              <span>Teks &amp; Tipografi</span>
+              <button id="btnLayoutDelText" type="button" class="link-btn" style="color:var(--err);">Hapus Teks</button>
+            </div>
+            <div style="font-size:10.5px; color:var(--muted); margin-bottom:2px;">Klik 2x kotak teks di kanvas untuk mengetik langsung.</div>
+            <div class="two-col" style="margin-top:4px;">
+              <div>
+                <span class="layout-mini-lbl">Model Tampilan</span>
+                <select id="layoutTxtPreset" class="layout-select">
+                  <option value="normal">Biasa (Normal)</option>
+                  <option value="editorial">Editorial Serif</option>
+                  <option value="minimal">Minimalist Wide</option>
+                  <option value="magazine">Magazine Bold</option>
+                  <option value="script">Script / Signature</option>
+                  <option value="outline">Outline / Hollow</option>
+                  <option value="shadow">Shadow / 3D</option>
+                  <option value="badge">Badge / Pill</option>
+                  <option value="quote">Typography Quote</option>
+                </select>
+              </div>
+              <div>
+                <span class="layout-mini-lbl">Font</span>
+                <select id="layoutTxtFont" class="layout-select">
+                  <option value="Segoe UI, sans-serif">Segoe UI (Sans)</option>
+                  <option value="Georgia, serif">Georgia (Serif)</option>
+                  <option value="'Times New Roman', serif">Times New Roman</option>
+                  <option value="'Palatino Linotype', serif">Palatino</option>
+                  <option value="'Arial Black', sans-serif">Arial Black</option>
+                  <option value="Impact, sans-serif">Impact</option>
+                  <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                  <option value="'Courier New', monospace">Courier New</option>
+                  <option value="'Brush Script MT', cursive">Brush Script</option>
+                  <option value="Verdana, sans-serif">Verdana</option>
+                </select>
+              </div>
+            </div>
+            <div class="two-col" style="margin-top:4px;">
+              <div><span class="layout-mini-lbl">Ukuran</span><input id="layoutTxtSize" class="layout-num" type="number" min="8" max="220" value="32" /></div>
+              <div><span class="layout-mini-lbl">Spasi Huruf</span><input id="layoutTxtSpace" class="layout-num" type="number" min="-4" max="30" step="0.5" value="0" /></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;">
+              <label style="font-size:10.5px; display:flex; align-items:center; gap:4px;">Teks <input id="layoutTxtColor" type="color" value="#141414" style="width:24px; height:22px; padding:0; border:none; background:none;" /></label>
+              <label style="font-size:10.5px; display:flex; align-items:center; gap:4px;">Latar <input id="layoutTxtBg" type="color" value="#ffffff" style="width:24px; height:22px; padding:0; border:none; background:none;" /></label>
+              <label class="check-row"><input id="layoutTxtBgOn" type="checkbox" /><span>Pakai Latar</span></label>
+            </div>
+            <div style="display:flex; gap:4px; margin-top:6px; flex-wrap:wrap;">
+              <button id="btnTxtBold" type="button" class="btn-sec" style="padding:3px 7px; font-weight:700;">B</button>
+              <button id="btnTxtItalic" type="button" class="btn-sec" style="padding:3px 7px; font-style:italic;">I</button>
+              <button id="btnTxtUpper" type="button" class="btn-sec" style="padding:3px 7px;">AA</button>
+              <button id="btnTxtAlignL" type="button" class="btn-sec" style="padding:3px 7px;">L</button>
+              <button id="btnTxtAlignC" type="button" class="btn-sec" style="padding:3px 7px;">C</button>
+              <button id="btnTxtAlignR" type="button" class="btn-sec" style="padding:3px 7px;">R</button>
+            </div>
+          </div>
+
+          <div id="layoutPhotoAdjGroup" class="field-group hidden">
+            <div class="field-head">
+              <span>Penyesuaian Foto di Slot</span>
+              <button id="btnLayoutResetPhotoAdj" type="button" class="link-btn">Reset</button>
+            </div>
+            <div class="slider-row">
+              <span style="font-size:11px;">Zoom</span>
+              <input id="layoutPhotoZoom" type="range" min="100" max="300" step="5" value="100" />
+              <span id="layoutPhotoZoomVal" class="val-pill">100%</span>
+            </div>
+            <div class="slider-row">
+              <span style="font-size:11px;">Geser X</span>
+              <input id="layoutPhotoPanX" type="range" min="-100" max="100" step="2" value="0" />
+              <span id="layoutPhotoPanXVal" class="val-pill">0</span>
+            </div>
+            <div class="slider-row">
+              <span style="font-size:11px;">Geser Y</span>
+              <input id="layoutPhotoPanY" type="range" min="-100" max="100" step="2" value="0" />
+              <span id="layoutPhotoPanYVal" class="val-pill">0</span>
+            </div>
+            <div style="font-size:10px; color:var(--muted);">Scroll mouse di atas foto untuk zoom, atau Shift+Drag untuk geser foto.</div>
           </div>
 
           <div id="layoutErrorBox" class="error-banner hidden"></div>
@@ -2647,18 +2957,54 @@
 
         <!-- ==================== ALBUM LAYOUT (RIGHT) ==================== -->
         <div id="layoutRight" class="right-view hidden">
-          <div class="right-toolbar">
+          <div class="right-toolbar" style="flex-wrap:wrap; gap:6px;">
             <div class="toolbar-actions">
               <strong id="layoutPageTitle" style="font-size:12.5px; margin-right:4px;">Page 1 of 2</strong>
               <button id="btnLayoutMoveL" type="button" class="btn-sec" title="Move Page Left">◀</button>
               <button id="btnLayoutMoveR" type="button" class="btn-sec" title="Move Page Right">▶</button>
               <button id="btnLayoutDelPage" type="button" class="btn-sec btn-danger-sm" data-i18n="delPage">Delete Page</button>
+              <button id="btnLayoutOpenProj" type="button" class="btn-sec" title="Buka file project sementara (.klayout)">Buka .klayout</button>
+              <button id="btnLayoutSaveProj" type="button" class="btn-sec" title="Simpan sementara seperti PSD (.klayout)">Simpan .klayout</button>
             </div>
-            <div class="toolbar-actions">
+            <div class="toolbar-actions" style="flex-wrap:wrap;">
               <button id="btnLayoutAutoFill" type="button" class="btn-sec" data-i18n="autoFill">Auto-Fill</button>
               <button id="btnLayoutAddSlot" type="button" class="btn-sec" data-i18n="addSlot">+ Add Slot</button>
+              <button id="btnLayoutDupSlot" type="button" class="btn-sec" disabled title="Duplikat / Copy (Alt+Drag)">Duplikat</button>
+              <button id="btnLayoutLayerBack" type="button" class="btn-sec" disabled title="Kirim Paling Belakang (Ctrl+[)">⤓</button>
+              <button id="btnLayoutLayerBwd" type="button" class="btn-sec" disabled title="Mundur 1 Layer ([)">↓</button>
+              <button id="btnLayoutLayerFwd" type="button" class="btn-sec" disabled title="Maju 1 Layer (])">↑</button>
+              <button id="btnLayoutLayerFront" type="button" class="btn-sec" disabled title="Bawa Paling Depan (Ctrl+])">⤒</button>
               <button id="btnLayoutDelSlot" type="button" class="btn-sec btn-danger-sm" disabled data-i18n="delSlot">Delete Slot</button>
+              <button id="btnLayoutExportAll" type="button" class="btn-primary btn-primary-sm" title="Ekspor Semua Halaman (Ctrl+E)">Ekspor</button>
               <button id="btnLayoutOpenExport" type="button" class="btn-primary btn-primary-sm hidden" data-i18n="openFolder">Open Folder</button>
+            </div>
+          </div>
+
+          <div id="layoutExportBanner" class="layout-export-banner hidden">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="spinner"></span>
+              <strong id="layoutExportBannerText">Mengekspor halaman...</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex:1; justify-content:flex-end;">
+              <div class="layout-export-bar-wrap"><div id="layoutExportBannerFill" class="layout-export-bar-fill"></div></div>
+              <span id="layoutExportBannerPct" class="val-pill">0%</span>
+              <button id="btnLayoutBannerCancel" type="button" class="btn-cancel">Batal</button>
+            </div>
+          </div>
+
+          <div id="layoutTplCreateBanner" class="tpl-create-banner hidden">
+            <span><strong>Mode Buat Template:</strong> Susun kotak foto &amp; teks di kanvas, lalu klik Simpan ke Template Page.</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input id="inpCreateTplName" type="text" placeholder="Nama template..." style="padding:3px 7px; font-size:11.5px; width:150px;" />
+              <select id="selCreateTplCat" class="layout-select" style="width:auto; padding:3px 6px; font-size:11px;">
+                <option value="Custom">Custom</option>
+                <option value="Collage">Collage</option>
+                <option value="Editorial">Editorial</option>
+                <option value="Typography">Typography</option>
+                <option value="Minimal">Minimal</option>
+              </select>
+              <button id="btnCommitCreateTpl" type="button" class="btn-primary btn-primary-sm">Simpan ke Template Page</button>
+              <button id="btnCancelCreateTpl" type="button" class="btn-sec" style="padding:3px 8px;">Batal</button>
             </div>
           </div>
 
@@ -2669,20 +3015,55 @@
             </div>
           </div>
 
-          <div class="canvas-stage">
-            <div id="layoutPaper" class="page-paper" style="background:#ffffff;">
-              <div id="layoutGuideFold" class="guide-fold"></div>
-              <div id="layoutGuideFoldLbl" class="guide-fold-label">FOLD</div>
-              <div id="layoutGuideSafe" class="guide-safe"></div>
+          <div class="layout-workspace-row">
+            <div class="canvas-stage">
+              <div id="layoutPaper" class="page-paper" style="background:#ffffff;">
+                <div id="layoutGuideFold" class="guide-fold"></div>
+                <div id="layoutGuideFoldLbl" class="guide-fold-label">FOLD</div>
+                <div id="layoutGuideSafe" class="guide-safe"></div>
+              </div>
+            </div>
+
+            <div class="photo-tray-side" id="layoutPhotoTray">
+              <button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="width:100%; padding:8px 10px;" data-i18n="loadPhotos">+ Add Photos...</button>
+              <span style="font-size:11px; color:var(--muted); line-height:1.4;" data-i18n="trayHint">Select one or more photos (Ctrl+O), double-click any slot, or send approved photos from Album Select.</span>
             </div>
           </div>
 
-          <div class="photo-tray" id="layoutPhotoTray">
-            <button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="height:52px; padding:0 14px;" data-i18n="loadPhotos">+ Add Photos...</button>
-            <span style="font-size:11.5px; color:var(--muted);" data-i18n="trayHint">Select one or more photos (Ctrl+O), double-click any slot, or send approved photos from Album Select.</span>
-          </div>
-
           <div class="page-strip" id="layoutPageStrip"></div>
+        </div>
+
+        <!-- Lightroom-style Preset Context Menu -->
+        <div id="tplContextMenu" class="tpl-ctx-menu hidden">
+          <button type="button" class="tpl-ctx-item" data-ctx="apply">Terapkan Template</button>
+          <button type="button" class="tpl-ctx-item" data-ctx="rename">Ganti Nama...</button>
+          <button type="button" class="tpl-ctx-item danger" data-ctx="delete">Hapus Template...</button>
+        </div>
+
+        <!-- Template Page Modal -->
+        <div id="layoutTplModal" class="tpl-page-modal hidden">
+          <div class="tpl-page-card">
+            <div class="tpl-page-head">
+              <div>
+                <strong style="font-size:14px;">Template Page</strong>
+                <div style="font-size:11px; color:var(--muted);">Pilih template bawaan atau template yang Anda buat sendiri.</div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button id="btnTplModalCreate" type="button" class="btn-primary btn-primary-sm">+ Buat Template Baru</button>
+                <button id="btnTplModalClose" type="button" class="btn-sec">Tutup</button>
+              </div>
+            </div>
+            <div class="tpl-page-body">
+              <div>
+                <div class="field-head" style="margin-bottom:8px;"><span>Template Tersimpan &amp; Buatan Sendiri</span></div>
+                <div id="tplModalCustomGrid" class="tpl-gallery-grid"></div>
+              </div>
+              <div>
+                <div class="field-head" style="margin-bottom:8px;"><span>Template Bawaan</span></div>
+                <div id="tplModalBuiltinGrid" class="tpl-gallery-grid"></div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- ==================== WATERMARK (RIGHT) ==================== -->
@@ -4461,12 +4842,12 @@
       `,
       layout: `
         <h3>Album Layout</h3>
-        <p>Design print-ready album pages at 300 DPI with default or custom sizes, free-form magnetic snapping, and saved custom templates.</p>
+        <p>Design print-ready album pages at 300 DPI with default or custom sizes, soft magnetic snapping, text/typography, Lightroom-style presets, and <code>.klayout</code> project files.</p>
         <ul>
-          <li>Units &amp; Sizes: Supports <code>cm</code>, <code>mm</code>, <code>in</code>, <code>px</code>, <code>pt</code>, <code>pc</code> and custom DPI just like Photoshop.</li>
-          <li>Free-Form Editing: Drag any photo box to move it and drag the gold corner to resize. Pink smart guides snap edges cleanly to other boxes and the center fold.</li>
-          <li>Save Custom Templates: Click + Save Layout (or <code>Ctrl+S</code>) to permanently save your custom arrangement for future pages and clients.</li>
-          <li>Keyboard Shortcuts (File Menu): <code>Ctrl+N</code> New Page, <code>Ctrl+O</code> Open Photo Folder, <code>Ctrl+S</code> Save Template, <code>Ctrl+E</code> Export All Pages, <code>Ctrl+Shift+E</code> Export Current Page, <code>Delete</code> remove selected slot.</li>
+          <li><strong>Quick Tools (Single Keys):</strong> <code>T</code> Add Text, <code>K</code> or <code>R</code> Add Photo Slot, <code>A</code> Auto-Fill Photos, <code>P</code> Open Template Page, <code>G</code> Toggle Magnet/Snap, <code>F</code> Toggle Center Fold, <code>M</code> Toggle Safe Margin.</li>
+          <li><strong>Edit &amp; Arrange:</strong> <code>Alt + Drag</code> Duplicate Slot/Text, <code>Ctrl+D</code> Duplicate, <code>Shift + Drag</code> Pan Photo Inside Slot, <code>Mouse Wheel</code> Zoom Photo Inside Slot, <code>← ↑ → ↓</code> Nudge (<code>Shift+Arrow</code> faster), <code>[</code> / <code>]</code> Send Backward / Bring Forward (<code>Ctrl+[</code> / <code>Ctrl+]</code> Back / Front), <code>Delete</code> or <code>Backspace</code> Remove Selected.</li>
+          <li><strong>Pages, Projects &amp; Export:</strong> <code>Ctrl+N</code> New Page, <code>Ctrl+O</code> Add Photos, <code>Ctrl+S</code> Save Custom Template, <code>Ctrl+Shift+S</code> Save Project (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Open Project (<code>.klayout</code>), <code>Ctrl+E</code> Export All Pages, <code>Ctrl+Shift+E</code> Export Current Page.</li>
+          <li><strong>Lightroom-Style Presets:</strong> Saved templates have no accidental <code>×</code> button. <strong>Right-click</strong> any custom template to Apply, Rename, or Delete (with confirmation).</li>
         </ul>
       `,
       watermark: `
@@ -4594,13 +4975,13 @@
         </ul>
       `,
       layout: `
-        <h3>Album Layout</h3>
-        <p>Susun halaman album siap cetak 300 DPI dengan ukuran default maupun custom, hentakan magnet (smart guides), dan simpan template custom.</p>
+        <h3>Album Layout (Panduan &amp; Daftar Shortcut)</h3>
+        <p>Susun halaman album siap cetak 300 DPI dengan magnet lembut, penyesuaian foto dalam slot, teks &amp; tipografi, preset ala Lightroom, serta simpan proyek sementara (<code>.klayout</code>).</p>
         <ul>
-          <li>Satuan ala Photoshop: Mendukung <code>cm</code>, <code>mm</code>, <code>in</code>, <code>px</code>, <code>pt</code>, <code>pc</code> dan pengaturan DPI custom.</li>
-          <li>Susunan Bebas &amp; Magnet: Geser kotak foto ke mana saja dan tarik sudut emas untuk ubah ukuran. Garis magnet pink otomatis meratakan posisi sejajar dengan kotak lain dan lipatan tengah.</li>
-          <li>Simpan Template Custom: Klik + Simpan Susunan (atau <code>Ctrl+S</code>) agar susunan buatan Anda tersimpan permanen dan bisa dipakai ulang kapan saja.</li>
-          <li>Shortcut Keyboard (Menu File): <code>Ctrl+N</code> Halaman Baru, <code>Ctrl+O</code> Buka Folder Foto, <code>Ctrl+S</code> Simpan Template, <code>Ctrl+E</code> Ekspor Semua Halaman, <code>Ctrl+Shift+E</code> Ekspor Halaman Ini, <code>Delete</code> hapus kotak terpilih.</li>
+          <li><strong>Shortcut Tambah &amp; Alat Cepat (1 Tombol):</strong> <code>T</code> Tambah Teks, <code>K</code> atau <code>R</code> Tambah Kotak Foto, <code>A</code> Auto-Fill Foto ke Kotak Kosong, <code>P</code> Buka Template Page, <code>G</code> Nyala/Matikan Magnet, <code>F</code> Nyala/Matikan Lipatan Tengah (Fold), <code>M</code> Nyala/Matikan Batas Aman (Safe Margin).</li>
+          <li><strong>Shortcut Edit, Copy &amp; Layer:</strong> <code>Alt + Drag</code> Copy/Duplikat Kotak atau Teks, <code>Ctrl+D</code> Duplikat, <code>Shift + Drag</code> Geser Foto di Dalam Slot, <code>Scroll Mouse</code> Zoom Foto di Dalam Slot, <code>← ↑ → ↓</code> Geser Posisi (<code>Shift + Panah</code> lebih cepat), <code>[</code> / <code>]</code> Mundur / Maju 1 Layer (<code>Ctrl+[</code> / <code>Ctrl+]</code> Paling Belakang / Depan), <code>Delete</code> atau <code>Backspace</code> Hapus Kotak/Teks Terpilih.</li>
+          <li><strong>Shortcut Halaman, Project &amp; Ekspor:</strong> <code>Ctrl+N</code> Halaman Baru, <code>Ctrl+O</code> Tambah Foto, <code>Ctrl+S</code> Simpan Template Custom, <code>Ctrl+Shift+S</code> Simpan Project Sementara (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Buka Project (<code>.klayout</code>), <code>Ctrl+E</code> Ekspor Semua Halaman, <code>Ctrl+Shift+E</code> Ekspor Halaman Ini, <code>Ctrl+Backspace</code> Hapus Halaman.</li>
+          <li><strong>Preset Ala Lightroom:</strong> Template custom tidak memakai tombol <code>×</code> agar tidak terhapus tidak sengaja. <strong>Klik Kanan</strong> pada template custom untuk Terapkan, Ganti Nama, atau Hapus (dengan konfirmasi).</li>
         </ul>
       `,
       watermark: `
@@ -4738,6 +5119,43 @@
       swatches: document.getElementById('layoutSwatches'),
       chkFold: document.getElementById('layoutChkFold'),
       chkSafe: document.getElementById('layoutChkSafe'),
+      chkSnap: document.getElementById('layoutChkSnap'),
+      snapStrength: document.getElementById('layoutSnapStrength'),
+      photoAdjGroup: document.getElementById('layoutPhotoAdjGroup'),
+      photoZoom: document.getElementById('layoutPhotoZoom'),
+      photoZoomVal: document.getElementById('layoutPhotoZoomVal'),
+      photoPanX: document.getElementById('layoutPhotoPanX'),
+      photoPanXVal: document.getElementById('layoutPhotoPanXVal'),
+      photoPanY: document.getElementById('layoutPhotoPanY'),
+      photoPanYVal: document.getElementById('layoutPhotoPanYVal'),
+      btnResetPhotoAdj: document.getElementById('btnLayoutResetPhotoAdj'),
+      textGroup: document.getElementById('layoutTextGroup'),
+      btnDelText: document.getElementById('btnLayoutDelText'),
+      txtPreset: document.getElementById('layoutTxtPreset'),
+      txtFont: document.getElementById('layoutTxtFont'),
+      txtSize: document.getElementById('layoutTxtSize'),
+      txtSpace: document.getElementById('layoutTxtSpace'),
+      txtColor: document.getElementById('layoutTxtColor'),
+      txtBg: document.getElementById('layoutTxtBg'),
+      txtBgOn: document.getElementById('layoutTxtBgOn'),
+      btnTxtBold: document.getElementById('btnTxtBold'),
+      btnTxtItalic: document.getElementById('btnTxtItalic'),
+      btnTxtUpper: document.getElementById('btnTxtUpper'),
+      btnTxtAlignL: document.getElementById('btnTxtAlignL'),
+      btnTxtAlignC: document.getElementById('btnTxtAlignC'),
+      btnTxtAlignR: document.getElementById('btnTxtAlignR'),
+      btnOpenTplPage: document.getElementById('btnOpenTplPage'),
+      btnCreateTplMode: document.getElementById('btnCreateTplMode'),
+      tplCreateBanner: document.getElementById('layoutTplCreateBanner'),
+      inpCreateTplName: document.getElementById('inpCreateTplName'),
+      selCreateTplCat: document.getElementById('selCreateTplCat'),
+      btnCommitCreateTpl: document.getElementById('btnCommitCreateTpl'),
+      btnCancelCreateTpl: document.getElementById('btnCancelCreateTpl'),
+      tplModal: document.getElementById('layoutTplModal'),
+      tplModalCustomGrid: document.getElementById('tplModalCustomGrid'),
+      tplModalBuiltinGrid: document.getElementById('tplModalBuiltinGrid'),
+      btnTplModalCreate: document.getElementById('btnTplModalCreate'),
+      btnTplModalClose: document.getElementById('btnTplModalClose'),
       errorBox: document.getElementById('layoutErrorBox'),
       progressBox: document.getElementById('layoutProgressBox'),
       progressSpinner: document.getElementById('layoutProgressSpinner'),
@@ -4752,8 +5170,23 @@
       btnDelPage: document.getElementById('btnLayoutDelPage'),
       btnAutoFill: document.getElementById('btnLayoutAutoFill'),
       btnAddSlot: document.getElementById('btnLayoutAddSlot'),
+      btnDupSlot: document.getElementById('btnLayoutDupSlot'),
+      btnAddText: document.getElementById('btnLayoutAddText'),
+      btnLayerBack: document.getElementById('btnLayoutLayerBack'),
+      btnLayerBwd: document.getElementById('btnLayoutLayerBwd'),
+      btnLayerFwd: document.getElementById('btnLayoutLayerFwd'),
+      btnLayerFront: document.getElementById('btnLayoutLayerFront'),
       btnDelSlot: document.getElementById('btnLayoutDelSlot'),
+      btnExportAll: document.getElementById('btnLayoutExportAll'),
+      btnSaveProj: document.getElementById('btnLayoutSaveProj'),
+      btnOpenProj: document.getElementById('btnLayoutOpenProj'),
       btnOpenExport: document.getElementById('btnLayoutOpenExport'),
+      exportBanner: document.getElementById('layoutExportBanner'),
+      exportBannerText: document.getElementById('layoutExportBannerText'),
+      exportBannerFill: document.getElementById('layoutExportBannerFill'),
+      exportBannerPct: document.getElementById('layoutExportBannerPct'),
+      btnBannerCancel: document.getElementById('btnLayoutBannerCancel'),
+      tplCtxMenu: document.getElementById('tplContextMenu'),
       resultStrip: document.getElementById('layoutResultStrip'),
       resultTitle: document.getElementById('layoutResultTitle'),
       resultPath: document.getElementById('layoutResultPath'),
@@ -4771,10 +5204,44 @@
     };
 
     const LAYOUT_BUILTIN_TPLS = {
-      '1': [{ x: 4, y: 5, w: 92, h: 90, photo_id: '' }],
-      '2': [{ x: 4, y: 6, w: 44, h: 88, photo_id: '' }, { x: 52, y: 6, w: 44, h: 88, photo_id: '' }],
-      '3': [{ x: 4, y: 6, w: 46, h: 88, photo_id: '' }, { x: 53, y: 6, w: 43, h: 42, photo_id: '' }, { x: 53, y: 52, w: 43, h: 42, photo_id: '' }],
-      '4': [{ x: 4, y: 6, w: 44, h: 42, photo_id: '' }, { x: 52, y: 6, w: 44, h: 42, photo_id: '' }, { x: 4, y: 52, w: 44, h: 42, photo_id: '' }, { x: 52, y: 52, w: 44, h: 42, photo_id: '' }],
+      '1': [{ x: 4, y: 5, w: 92, h: 90, photo_id: '', z: 1 }],
+      '2': [{ x: 4, y: 6, w: 44, h: 88, photo_id: '', z: 1 }, { x: 52, y: 6, w: 44, h: 88, photo_id: '', z: 2 }],
+      '3': [{ x: 4, y: 6, w: 46, h: 88, photo_id: '', z: 1 }, { x: 53, y: 6, w: 43, h: 42, photo_id: '', z: 2 }, { x: 53, y: 52, w: 43, h: 42, photo_id: '', z: 3 }],
+      '4': [{ x: 4, y: 6, w: 44, h: 42, photo_id: '', z: 1 }, { x: 52, y: 6, w: 44, h: 42, photo_id: '', z: 2 }, { x: 4, y: 52, w: 44, h: 42, photo_id: '', z: 3 }, { x: 52, y: 52, w: 44, h: 42, photo_id: '', z: 4 }],
+    };
+
+    const LAYOUT_GALLERY_BUILTINS = [
+      { name: 'Full Frame (1 Foto)', category: 'Minimal', slots: LAYOUT_BUILTIN_TPLS['1'], texts: [] },
+      { name: 'Split Duo (2 Foto)', category: 'Collage', slots: LAYOUT_BUILTIN_TPLS['2'], texts: [] },
+      { name: 'Hero + Duo (3 Foto)', category: 'Collage', slots: LAYOUT_BUILTIN_TPLS['3'], texts: [] },
+      { name: 'Classic Grid (4 Foto)', category: 'Collage', slots: LAYOUT_BUILTIN_TPLS['4'], texts: [] },
+      {
+        name: 'Editorial Title + Foto',
+        category: 'Editorial',
+        slots: [{ x: 6, y: 8, w: 56, h: 84, photo_id: '', z: 1 }],
+        texts: [{ id: 't1', x: 65, y: 34, w: 30, h: 28, text: 'THE\nMOMENTS', font_family: 'Georgia, serif', font_size: 38, color: '#141414', style_preset: 'editorial', align: 'left', bold: false, italic: true, letter_space: 2, z: 2 }],
+      },
+      {
+        name: 'SCRL Overlap Collage',
+        category: 'Typography',
+        slots: [
+          { x: 6, y: 10, w: 48, h: 66, photo_id: '', z: 1 },
+          { x: 44, y: 24, w: 48, h: 66, photo_id: '', z: 2 },
+        ],
+        texts: [{ id: 't2', x: 26, y: 4, w: 48, h: 12, text: 'MEMORIES', font_family: 'Segoe UI, sans-serif', font_size: 28, color: '#141414', style_preset: 'minimal', align: 'center', bold: true, uppercase: true, letter_space: 8, z: 3 }],
+      },
+    ];
+
+    const LAYOUT_TEXT_PRESETS = {
+      normal: { font_family: 'Segoe UI, sans-serif', bold: false, italic: false, uppercase: false, letter_space: 0, bg_color: '' },
+      editorial: { font_family: 'Georgia, serif', bold: false, italic: true, uppercase: false, letter_space: 1.5, bg_color: '' },
+      minimal: { font_family: 'Segoe UI, sans-serif', bold: true, italic: false, uppercase: true, letter_space: 6, bg_color: '' },
+      magazine: { font_family: "'Arial Black', sans-serif", bold: true, italic: false, uppercase: true, letter_space: 1, bg_color: '' },
+      script: { font_family: "'Brush Script MT', cursive", bold: false, italic: true, uppercase: false, letter_space: 0.5, bg_color: '' },
+      outline: { font_family: 'Impact, sans-serif', bold: true, italic: false, uppercase: true, letter_space: 2, bg_color: '' },
+      shadow: { font_family: 'Georgia, serif', bold: true, italic: false, uppercase: false, letter_space: 1, bg_color: '' },
+      badge: { font_family: 'Segoe UI, sans-serif', bold: true, italic: false, uppercase: true, letter_space: 2, color: '#ffffff', bg_color: '#141414' },
+      quote: { font_family: "'Palatino Linotype', serif", bold: false, italic: true, uppercase: false, letter_space: 0.5, bg_color: '' },
     };
 
     let layoutWIn = 40 / 2.54;
@@ -4783,16 +5250,45 @@
     let layoutUnit = 'cm';
     let layoutBg = '#ffffff';
     let layoutPages = [
-      { slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['3'])) },
-      { slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['2'])) },
+      { slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['3'])), texts: [] },
+      { slots: JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS['2'])), texts: [] },
     ];
     let layoutActivePage = 0;
     let layoutSelectedSlot = -1;
+    let layoutSelectedText = -1;
+    let layoutEditingText = -1;
+    let layoutActiveTplKey = 'builtin:3';
+    let layoutClipboard = null;
     let layoutPhotos = [];
     let layoutSavedTpls = [];
     let layoutExporting = false;
     let layoutAbortCtrl = null;
     let layoutLastExportPath = '';
+
+    function ensureLayoutPage(pg) {
+      if (!pg) return { slots: [], texts: [] };
+      if (!Array.isArray(pg.slots)) pg.slots = [];
+      if (!Array.isArray(pg.texts)) pg.texts = [];
+      return pg;
+    }
+
+    function getNextLayoutZ(pg) {
+      ensureLayoutPage(pg);
+      let maxZ = 0;
+      for (const s of pg.slots) if ((s.z || 0) > maxZ) maxZ = s.z || 0;
+      for (const t of pg.texts) if ((t.z || 0) > maxZ) maxZ = t.z || 0;
+      return maxZ + 1;
+    }
+
+    function normalizeLayoutZ(pg) {
+      ensureLayoutPage(pg);
+      const all = [];
+      pg.slots.forEach((s, i) => all.push({ ref: s, z: s.z || (i + 1), ord: i }));
+      pg.texts.forEach((t, i) => all.push({ ref: t, z: t.z || (pg.slots.length + i + 1), ord: pg.slots.length + i }));
+      all.sort((a, b) => (a.z !== b.z ? a.z - b.z : a.ord - b.ord));
+      all.forEach((item, idx) => { item.ref.z = idx + 1; });
+      return all;
+    }
 
     function showLayoutError(msg) {
       if (!msg) { lEls.errorBox.classList.add('hidden'); lEls.errorBox.textContent = ''; return; }
@@ -4843,30 +5339,68 @@
         const hint = currentLang === 'id'
           ? 'Pilih 1 atau banyak foto sekaligus (Ctrl+O), klik 2x kotak, atau kirim dari Album Select.'
           : 'Select one or more photos (Ctrl+O), double-click any slot, or send approved photos from Album Select.';
-        lEls.photoTray.innerHTML = `<button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="height:52px; padding:0 14px;">${btnText}</button><span style="font-size:11.5px; color:var(--muted);">${hint}</span>`;
+        lEls.photoTray.innerHTML = `<button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="width:100%; padding:8px 10px;">${btnText}</button><span style="font-size:11px; color:var(--muted); line-height:1.4;">${hint}</span>`;
         return;
       }
       const used = getUsedLayoutPhotoIDs();
-      lEls.photoTray.innerHTML = `<div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;"><button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="padding:5px 9px; font-size:11px;">${btnText}</button><button id="btnLayoutClearTray" type="button" class="btn-sec" style="padding:3px 9px; font-size:10.5px; color:var(--muted);">${clearText}</button></div>` +
+      lEls.photoTray.innerHTML = `<div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;"><button id="btnLayoutLoadPhotos" type="button" class="btn-sec" style="width:100%; padding:6px 9px; font-size:11px;">${btnText}</button><button id="btnLayoutClearTray" type="button" class="btn-sec" style="width:100%; padding:4px 9px; font-size:10.5px; color:var(--muted);">${clearText} (${layoutPhotos.length})</button></div><div class="tray-side-grid">` +
         layoutPhotos.map((p) => `
           <div class="tray-item" draggable="true" data-tray-id="${escapeHtml(p.id)}" title="${escapeHtml(p.name)}">
             <img src="/api/layout/thumb?id=${encodeURIComponent(p.id)}" loading="lazy" alt="${escapeHtml(p.name)}" />
             ${used.has(p.id) ? '<span class="tray-used">✓</span>' : ''}
           </div>
-        `).join('');
+        `).join('') + '</div>';
+    }
+
+    function buildTplPreviewHTML(tpl) {
+      const slots = (tpl && Array.isArray(tpl.slots)) ? tpl.slots : [];
+      const texts = (tpl && Array.isArray(tpl.texts)) ? tpl.texts : [];
+      const bg = (tpl && tpl.bg_color) || '#ffffff';
+      return `<div class="tpl-preview-box" style="background:${escapeHtml(bg)};">` +
+        slots.map((s) => `<div class="tpl-preview-slot" style="left:${s.x}%; top:${s.y}%; width:${s.w}%; height:${s.h}%;"></div>`).join('') +
+        texts.map((t) => `<div class="tpl-preview-text" style="left:${t.x}%; top:${t.y}%; width:${t.w}%; height:${t.h}%;">T</div>`).join('') +
+        '</div>';
+    }
+
+    function renderLayoutTplGrid() {
+      if (!lEls.tplGrid) return;
+      const builtins = [
+        `<button type="button" class="tpl-btn ${layoutActiveTplKey === 'builtin:1' ? 'active' : ''}" data-tpl="1" title="1 Photo" style="grid-template-columns:1fr;"><div class="tpl-cell"></div></button>`,
+        `<button type="button" class="tpl-btn ${layoutActiveTplKey === 'builtin:2' ? 'active' : ''}" data-tpl="2" title="2 Photos" style="grid-template-columns:1fr 1fr;"><div class="tpl-cell"></div><div class="tpl-cell"></div></button>`,
+        `<button type="button" class="tpl-btn ${layoutActiveTplKey === 'builtin:3' ? 'active' : ''}" data-tpl="3" title="3 Photos" style="grid-template-columns:1.2fr 1fr; grid-template-rows:1fr 1fr;"><div class="tpl-cell" style="grid-row:1/3;"></div><div class="tpl-cell"></div><div class="tpl-cell"></div></button>`,
+        `<button type="button" class="tpl-btn ${layoutActiveTplKey === 'builtin:4' ? 'active' : ''}" data-tpl="4" title="4 Photos" style="grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;"><div class="tpl-cell"></div><div class="tpl-cell"></div><div class="tpl-cell"></div><div class="tpl-cell"></div></button>`,
+      ];
+      const customs = layoutSavedTpls.map((t, idx) => {
+        const activeCls = layoutActiveTplKey === `custom:${idx}` ? ' active' : '';
+        const slots = Array.isArray(t.slots) ? t.slots : [];
+        const texts = Array.isArray(t.texts) ? t.texts : [];
+        const inner = slots.map((s) => `<div class="tpl-cell" style="position:absolute; left:${s.x}%; top:${s.y}%; width:${s.w}%; height:${s.h}%;"></div>`).join('') +
+          texts.map((tx) => `<div style="position:absolute; left:${tx.x}%; top:${tx.y}%; width:${tx.w}%; height:${tx.h}%; border:1px dashed var(--gold); opacity:0.8;"></div>`).join('');
+        return `<button type="button" class="tpl-btn${activeCls}" data-custom-tpl="${idx}" title="${escapeHtml(t.name)}" style="display:block; position:relative; padding:0; overflow:hidden;">${inner}</button>`;
+      });
+      lEls.tplGrid.innerHTML = builtins.join('') + customs.join('');
     }
 
     function renderLayoutSavedTpls() {
+      renderLayoutTplGrid();
       if (layoutSavedTpls.length === 0) {
         lEls.savedList.innerHTML = `<div style="font-size:11px; color:var(--muted);">${currentLang === 'id' ? 'Belum ada template tersimpan.' : 'No saved templates yet.'}</div>`;
         return;
       }
-      lEls.savedList.innerHTML = layoutSavedTpls.map((t, idx) => `
-        <div class="saved-item" data-load-tpl="${idx}">
-          <span>${escapeHtml(t.name)} <span style="color:var(--muted);">(${t.slots.length})</span></span>
-          <button type="button" class="saved-del" data-del-tpl="${idx}" title="Delete">×</button>
-        </div>
-      `).join('');
+      lEls.savedList.innerHTML = layoutSavedTpls.map((t, idx) => {
+        const sCount = Array.isArray(t.slots) ? t.slots.length : 0;
+        const tCount = Array.isArray(t.texts) ? t.texts.length : 0;
+        return `
+        <div class="saved-item" data-load-tpl="${idx}" title="Klik untuk terapkan · Klik kanan untuk opsi">
+          <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            <div style="width:34px; flex-shrink:0;">${buildTplPreviewHTML(t)}</div>
+            <div style="min-width:0;">
+              <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;">${escapeHtml(t.name)}</div>
+              <div style="font-size:10px; color:var(--muted);">${sCount} kotak${tCount ? ` · ${tCount} teks` : ''} · Klik kanan opsi</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
     }
 
     function renderLayoutPageStrip() {
@@ -4882,6 +5416,89 @@
       `).join('') + `<div class="page-thumb page-thumb-add" id="btnLayoutAddPage">${addLbl}</div>`;
     }
 
+    function updateLayoutInspector() {
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      const hasSlot = layoutSelectedSlot >= 0 && pg.slots[layoutSelectedSlot];
+      const hasText = layoutSelectedText >= 0 && pg.texts[layoutSelectedText];
+      const hasAny = !!(hasSlot || hasText);
+
+      lEls.btnDelSlot.disabled = !hasAny;
+      if (lEls.btnDupSlot) lEls.btnDupSlot.disabled = !hasAny;
+      if (lEls.btnLayerBack) lEls.btnLayerBack.disabled = !hasAny;
+      if (lEls.btnLayerBwd) lEls.btnLayerBwd.disabled = !hasAny;
+      if (lEls.btnLayerFwd) lEls.btnLayerFwd.disabled = !hasAny;
+      if (lEls.btnLayerFront) lEls.btnLayerFront.disabled = !hasAny;
+
+      if (lEls.photoAdjGroup) {
+        if (hasSlot && hasSlot.photo_id) {
+          lEls.photoAdjGroup.classList.remove('hidden');
+          const z = Math.round(hasSlot.photo_zoom || 100);
+          const px = Math.round(hasSlot.photo_pan_x || 0);
+          const py = Math.round(hasSlot.photo_pan_y || 0);
+          lEls.photoZoom.value = z;
+          lEls.photoZoomVal.textContent = z + '%';
+          lEls.photoPanX.value = px;
+          lEls.photoPanXVal.textContent = px;
+          lEls.photoPanY.value = py;
+          lEls.photoPanYVal.textContent = py;
+        } else {
+          lEls.photoAdjGroup.classList.add('hidden');
+        }
+      }
+
+      if (lEls.textGroup) {
+        if (hasText) {
+          lEls.textGroup.classList.remove('hidden');
+          lEls.txtPreset.value = hasText.style_preset || 'normal';
+          lEls.txtFont.value = hasText.font_family || 'Segoe UI, sans-serif';
+          lEls.txtSize.value = hasText.font_size || 32;
+          lEls.txtSpace.value = hasText.letter_space || 0;
+          lEls.txtColor.value = hasText.color || '#141414';
+          lEls.txtBg.value = hasText.bg_color || '#ffffff';
+          lEls.txtBgOn.checked = !!hasText.bg_color;
+          lEls.btnTxtBold.classList.toggle('active', !!hasText.bold);
+          lEls.btnTxtItalic.classList.toggle('active', !!hasText.italic);
+          lEls.btnTxtUpper.classList.toggle('active', !!hasText.uppercase);
+          const al = hasText.align || 'center';
+          lEls.btnTxtAlignL.classList.toggle('active', al === 'left');
+          lEls.btnTxtAlignC.classList.toggle('active', al === 'center');
+          lEls.btnTxtAlignR.classList.toggle('active', al === 'right');
+        } else {
+          lEls.textGroup.classList.add('hidden');
+        }
+      }
+    }
+
+    function applyTextStylesToEl(div, t, paperH) {
+      const scale = Math.max(0.2, paperH / 800);
+      const pxSize = Math.max(9, Math.round((t.font_size || 32) * scale));
+      div.style.fontFamily = t.font_family || 'Segoe UI, sans-serif';
+      div.style.fontSize = pxSize + 'px';
+      div.style.fontWeight = t.bold ? '800' : '400';
+      div.style.fontStyle = t.italic ? 'italic' : 'normal';
+      div.style.textTransform = t.uppercase ? 'uppercase' : 'none';
+      div.style.letterSpacing = ((t.letter_space || 0) * scale) + 'px';
+      div.style.lineHeight = String(t.line_height || 1.2);
+      div.style.textAlign = t.align || 'center';
+      div.style.justifyContent = t.align === 'left' ? 'flex-start' : (t.align === 'right' ? 'flex-end' : 'center');
+      div.style.color = t.color || '#141414';
+      div.style.background = t.bg_color ? t.bg_color : 'transparent';
+      div.style.borderRadius = t.style_preset === 'badge' ? '999px' : '4px';
+      div.style.textShadow = t.style_preset === 'shadow' ? '2px 3px 6px rgba(0,0,0,0.45)' : 'none';
+      if (t.style_preset === 'outline') {
+        div.style.webkitTextStroke = `1.5px ${t.color || '#141414'}`;
+        div.style.color = 'transparent';
+      } else {
+        div.style.webkitTextStroke = '';
+      }
+      if (t.style_preset === 'quote') {
+        div.style.borderLeft = `3px solid ${t.color || '#141414'}`;
+        div.style.paddingLeft = '12px';
+      } else {
+        div.style.borderLeft = '';
+      }
+    }
+
     function renderLayoutCanvas() {
       const pxW = Math.max(100, Math.round(layoutWIn * layoutDPI));
       const pxH = Math.max(100, Math.round(layoutHIn * layoutDPI));
@@ -4893,7 +5510,6 @@
       lEls.btnDelPage.disabled = layoutPages.length <= 1;
       lEls.btnMoveL.disabled = layoutActivePage === 0;
       lEls.btnMoveR.disabled = layoutActivePage === layoutPages.length - 1;
-      lEls.btnDelSlot.disabled = layoutSelectedSlot < 0;
 
       const stage = lEls.paper.parentElement;
       const maxW = Math.max(280, (stage ? stage.clientWidth - 48 : 540));
@@ -4906,8 +5522,13 @@
       lEls.paper.style.height = Math.round(ch) + 'px';
       lEls.paper.style.background = layoutBg;
 
-      lEls.paper.querySelectorAll('.free-slot, .snap-line-v, .snap-line-h').forEach((el) => el.remove());
-      const curSlots = layoutPages[layoutActivePage].slots;
+      lEls.paper.querySelectorAll('.free-slot, .free-text, .snap-line-v, .snap-line-h').forEach((el) => el.remove());
+      const curPage = ensureLayoutPage(layoutPages[layoutActivePage]);
+      normalizeLayoutZ(curPage);
+      const curSlots = curPage.slots;
+      const curTexts = curPage.texts;
+
+      updateLayoutInspector();
 
       const drawSnapLines = (vxList, hyList) => {
         lEls.paper.querySelectorAll('.snap-line-v, .snap-line-h').forEach((el) => el.remove());
@@ -4919,17 +5540,23 @@
         });
       };
 
-      const getSnapTargets = (ignoreIdx) => {
+      const getSnapTargets = (ignoreKind, ignoreIdx) => {
         const xs = [4, 50, 96], ys = [6, 50, 94];
         curSlots.forEach((o, idx) => {
-          if (idx === ignoreIdx) return;
+          if (ignoreKind === 'slot' && idx === ignoreIdx) return;
+          xs.push(o.x, o.x + o.w, o.x + o.w / 2);
+          ys.push(o.y, o.y + o.h, o.y + o.h / 2);
+        });
+        curTexts.forEach((o, idx) => {
+          if (ignoreKind === 'text' && idx === ignoreIdx) return;
           xs.push(o.x, o.x + o.w, o.x + o.w / 2);
           ys.push(o.y, o.y + o.h, o.y + o.h / 2);
         });
         return { xs, ys };
       };
 
-      const SNAP_TOL = 1.6;
+      const snapEnabled = lEls.chkSnap ? lEls.chkSnap.checked : true;
+      const SNAP_TOL = snapEnabled ? parseFloat((lEls.snapStrength && lEls.snapStrength.value) || '0.5') : 0;
 
       curSlots.forEach((s, i) => {
         const div = document.createElement('div');
@@ -4938,12 +5565,38 @@
         div.style.top = s.y + '%';
         div.style.width = s.w + '%';
         div.style.height = s.h + '%';
+        div.style.zIndex = String(s.z || (i + 1));
 
         if (s.photo_id) {
-          div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" /><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
+          const pItem = layoutPhotos.find((p) => p.id === s.photo_id);
+          const srcAspect = (pItem && pItem.width > 0 && pItem.height > 0) ? (pItem.width / pItem.height) : 1.5;
+          const slotAspect = Math.max(0.05, (s.w * layoutWIn) / Math.max(0.05, s.h * layoutHIn));
+          const zoom = Math.max(100, Math.min(300, s.photo_zoom || 100)) / 100;
+          let baseW = 100, baseH = 100;
+          if (srcAspect > slotAspect) { baseH = 100; baseW = 100 * (srcAspect / slotAspect); }
+          else { baseW = 100; baseH = 100 * (slotAspect / srcAspect); }
+          const imgW = baseW * zoom;
+          const imgH = baseH * zoom;
+          const overX = Math.max(0, imgW - 100);
+          const overY = Math.max(0, imgH - 100);
+          const panX = Math.max(-100, Math.min(100, s.photo_pan_x || 0));
+          const panY = Math.max(-100, Math.min(100, s.photo_pan_y || 0));
+          const leftPct = -(overX / 2) * (1 - panX / 100);
+          const topPct = -(overY / 2) * (1 - panY / 100);
+          div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" /><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
         } else {
           div.innerHTML = `<span>${currentLang === 'id' ? 'Kotak' : 'Slot'} ${i + 1}</span><span style="font-size:9.5px; opacity:0.65;">${currentLang === 'id' ? 'Klik 2x / tarik foto' : 'Double-click or drop photo'}</span><div class="resize-handle"></div>`;
         }
+
+        // Scroll wheel over selected photo slot to zoom photo inside slot
+        div.addEventListener('wheel', (e) => {
+          if (!s.photo_id || i !== layoutSelectedSlot) return;
+          e.preventDefault();
+          const curZ = s.photo_zoom || 100;
+          const delta = e.deltaY < 0 ? 10 : -10;
+          s.photo_zoom = Math.max(100, Math.min(300, curZ + delta));
+          renderLayoutCanvas();
+        }, { passive: false });
 
         // Double-click slot to pick a single photo directly (SCRL-style)
         div.addEventListener('dblclick', async (e) => {
@@ -4960,7 +5613,11 @@
           const pid = e.dataTransfer.getData('text/plain');
           if (pid) {
             curSlots[i].photo_id = pid;
+            curSlots[i].photo_zoom = 100;
+            curSlots[i].photo_pan_x = 0;
+            curSlots[i].photo_pan_y = 0;
             layoutSelectedSlot = i;
+            layoutSelectedText = -1;
             renderLayoutAll();
           }
         });
@@ -4969,47 +5626,202 @@
           e.stopPropagation();
           if (e.target.classList.contains('slot-clear-btn')) {
             curSlots[i].photo_id = '';
+            curSlots[i].photo_zoom = 100;
+            curSlots[i].photo_pan_x = 0;
+            curSlots[i].photo_pan_y = 0;
             renderLayoutAll();
             return;
           }
-          layoutSelectedSlot = i;
           const isResize = e.target.classList.contains('resize-handle');
+          let activeIdx = i;
+          if (!isResize && e.altKey) {
+            const copy = JSON.parse(JSON.stringify(curSlots[i]));
+            copy.z = getNextLayoutZ(curPage);
+            curSlots.push(copy);
+            activeIdx = curSlots.length - 1;
+          }
+          layoutSelectedSlot = activeIdx;
+          layoutSelectedText = -1;
+          const isPhotoPan = !isResize && !e.altKey && e.shiftKey && !!curSlots[activeIdx].photo_id;
           renderLayoutCanvas();
 
           const rect = lEls.paper.getBoundingClientRect();
           const startX = e.clientX, startY = e.clientY;
-          const orig = { ...curSlots[i] };
-          const targets = getSnapTargets(i);
+          const orig = { ...curSlots[activeIdx] };
+          const targets = getSnapTargets('slot', activeIdx);
+
+          const onMove = (ev) => {
+            if (isPhotoPan) {
+              const dx = ev.clientX - startX;
+              const dy = ev.clientY - startY;
+              curSlots[activeIdx].photo_pan_x = Math.max(-100, Math.min(100, (orig.photo_pan_x || 0) + (dx / Math.max(40, rect.width * (orig.w / 100))) * 140));
+              curSlots[activeIdx].photo_pan_y = Math.max(-100, Math.min(100, (orig.photo_pan_y || 0) + (dy / Math.max(40, rect.height * (orig.h / 100))) * 140));
+              renderLayoutCanvas();
+              return;
+            }
+            const dxPct = ((ev.clientX - startX) / rect.width) * 100;
+            const dyPct = ((ev.clientY - startY) / rect.height) * 100;
+            const activeVX = [], activeHY = [];
+            const useSnap = snapEnabled && !ev.ctrlKey && SNAP_TOL > 0;
+            if (isResize) {
+              let nextW = Math.max(6, Math.min(100 - orig.x, orig.w + dxPct));
+              let nextH = Math.max(6, Math.min(100 - orig.y, orig.h + dyPct));
+              if (useSnap) {
+                for (const tx of targets.xs) {
+                  if (Math.abs((orig.x + nextW) - tx) <= SNAP_TOL) { nextW = Math.max(6, tx - orig.x); activeVX.push(tx); break; }
+                }
+                for (const ty of targets.ys) {
+                  if (Math.abs((orig.y + nextH) - ty) <= SNAP_TOL) { nextH = Math.max(6, ty - orig.y); activeHY.push(ty); break; }
+                }
+              }
+              curSlots[activeIdx].w = nextW; curSlots[activeIdx].h = nextH;
+            } else {
+              let nextX = Math.max(0, Math.min(100 - orig.w, orig.x + dxPct));
+              let nextY = Math.max(0, Math.min(100 - orig.h, orig.y + dyPct));
+              if (useSnap) {
+                for (const tx of targets.xs) {
+                  if (Math.abs(nextX - tx) <= SNAP_TOL) { nextX = tx; activeVX.push(tx); break; }
+                  if (Math.abs((nextX + orig.w) - tx) <= SNAP_TOL) { nextX = tx - orig.w; activeVX.push(tx); break; }
+                  if (Math.abs((nextX + orig.w / 2) - tx) <= SNAP_TOL) { nextX = tx - orig.w / 2; activeVX.push(tx); break; }
+                }
+                for (const ty of targets.ys) {
+                  if (Math.abs(nextY - ty) <= SNAP_TOL) { nextY = ty; activeHY.push(ty); break; }
+                  if (Math.abs((nextY + orig.h) - ty) <= SNAP_TOL) { nextY = ty - orig.h; activeHY.push(ty); break; }
+                  if (Math.abs((nextY + orig.h / 2) - ty) <= SNAP_TOL) { nextY = ty - orig.h / 2; activeHY.push(ty); break; }
+                }
+              }
+              curSlots[activeIdx].x = Math.max(0, Math.min(100 - orig.w, nextX));
+              curSlots[activeIdx].y = Math.max(0, Math.min(100 - orig.h, nextY));
+            }
+            renderLayoutCanvas();
+            drawSnapLines(activeVX, activeHY);
+          };
+          const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+            drawSnapLines([], []);
+          };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        });
+
+        lEls.paper.appendChild(div);
+      });
+
+      curTexts.forEach((t, i) => {
+        const div = document.createElement('div');
+        div.className = 'free-text' + (i === layoutSelectedText ? ' selected' : '');
+        div.style.left = t.x + '%';
+        div.style.top = t.y + '%';
+        div.style.width = t.w + '%';
+        div.style.height = t.h + '%';
+        div.style.zIndex = String(t.z || (curSlots.length + i + 1));
+        applyTextStylesToEl(div, t, ch);
+
+        const isEditing = (i === layoutEditingText);
+        const span = document.createElement('span');
+        span.style.whiteSpace = 'pre-wrap';
+        span.style.width = '100%';
+        span.style.outline = 'none';
+        span.style.pointerEvents = isEditing ? 'auto' : 'none';
+        span.style.cursor = isEditing ? 'text' : 'move';
+        span.contentEditable = isEditing ? 'true' : 'false';
+        span.textContent = t.text !== undefined ? t.text : 'Teks';
+        if (isEditing) {
+          div.style.userSelect = 'text';
+          span.addEventListener('input', () => { curTexts[i].text = span.innerText; });
+          span.addEventListener('blur', () => {
+            if (layoutEditingText === i) {
+              curTexts[i].text = span.innerText;
+              layoutEditingText = -1;
+              renderLayoutCanvas();
+            }
+          });
+          span.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              curTexts[i].text = span.innerText;
+              layoutEditingText = -1;
+              renderLayoutCanvas();
+            }
+          });
+          requestAnimationFrame(() => {
+            span.focus();
+            try {
+              const range = document.createRange();
+              range.selectNodeContents(span);
+              const sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(range);
+            } catch {}
+          });
+        }
+        div.appendChild(span);
+
+        const rh = document.createElement('div');
+        rh.className = 'resize-handle';
+        div.appendChild(rh);
+
+        div.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          layoutSelectedText = i;
+          layoutSelectedSlot = -1;
+          layoutEditingText = i;
+          renderLayoutCanvas();
+        });
+
+        div.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          const isResize = e.target.classList.contains('resize-handle');
+          if (isEditing && !isResize) return;
+          let activeTIdx = i;
+          if (!isResize && e.altKey) {
+            const copy = JSON.parse(JSON.stringify(curTexts[i]));
+            copy.id = 'txt_' + Date.now();
+            copy.z = getNextLayoutZ(curPage);
+            curTexts.push(copy);
+            activeTIdx = curTexts.length - 1;
+          }
+          layoutSelectedText = activeTIdx;
+          layoutSelectedSlot = -1;
+          if (!isEditing) layoutEditingText = -1;
+          renderLayoutCanvas();
+
+          const rect = lEls.paper.getBoundingClientRect();
+          const startX = e.clientX, startY = e.clientY;
+          const orig = { ...curTexts[activeTIdx] };
+          const targets = getSnapTargets('text', activeTIdx);
 
           const onMove = (ev) => {
             const dxPct = ((ev.clientX - startX) / rect.width) * 100;
             const dyPct = ((ev.clientY - startY) / rect.height) * 100;
             const activeVX = [], activeHY = [];
+            const useSnap = snapEnabled && !ev.ctrlKey && SNAP_TOL > 0;
             if (isResize) {
-              let nextW = Math.max(10, Math.min(100 - orig.x, orig.w + dxPct));
-              let nextH = Math.max(10, Math.min(100 - orig.y, orig.h + dyPct));
-              for (const tx of targets.xs) {
-                if (Math.abs((orig.x + nextW) - tx) <= SNAP_TOL) { nextW = Math.max(10, tx - orig.x); activeVX.push(tx); break; }
+              let nextW = Math.max(8, Math.min(100 - orig.x, orig.w + dxPct));
+              let nextH = Math.max(5, Math.min(100 - orig.y, orig.h + dyPct));
+              if (useSnap) {
+                for (const tx of targets.xs) { if (Math.abs((orig.x + nextW) - tx) <= SNAP_TOL) { nextW = Math.max(8, tx - orig.x); activeVX.push(tx); break; } }
+                for (const ty of targets.ys) { if (Math.abs((orig.y + nextH) - ty) <= SNAP_TOL) { nextH = Math.max(5, ty - orig.y); activeHY.push(ty); break; } }
               }
-              for (const ty of targets.ys) {
-                if (Math.abs((orig.y + nextH) - ty) <= SNAP_TOL) { nextH = Math.max(10, ty - orig.y); activeHY.push(ty); break; }
-              }
-              curSlots[i].w = nextW; curSlots[i].h = nextH;
+              curTexts[activeTIdx].w = nextW; curTexts[activeTIdx].h = nextH;
             } else {
               let nextX = Math.max(0, Math.min(100 - orig.w, orig.x + dxPct));
               let nextY = Math.max(0, Math.min(100 - orig.h, orig.y + dyPct));
-              for (const tx of targets.xs) {
-                if (Math.abs(nextX - tx) <= SNAP_TOL) { nextX = tx; activeVX.push(tx); break; }
-                if (Math.abs((nextX + orig.w) - tx) <= SNAP_TOL) { nextX = tx - orig.w; activeVX.push(tx); break; }
-                if (Math.abs((nextX + orig.w / 2) - tx) <= SNAP_TOL) { nextX = tx - orig.w / 2; activeVX.push(tx); break; }
+              if (useSnap) {
+                for (const tx of targets.xs) {
+                  if (Math.abs(nextX - tx) <= SNAP_TOL) { nextX = tx; activeVX.push(tx); break; }
+                  if (Math.abs((nextX + orig.w) - tx) <= SNAP_TOL) { nextX = tx - orig.w; activeVX.push(tx); break; }
+                  if (Math.abs((nextX + orig.w / 2) - tx) <= SNAP_TOL) { nextX = tx - orig.w / 2; activeVX.push(tx); break; }
+                }
+                for (const ty of targets.ys) {
+                  if (Math.abs(nextY - ty) <= SNAP_TOL) { nextY = ty; activeHY.push(ty); break; }
+                  if (Math.abs((nextY + orig.h) - ty) <= SNAP_TOL) { nextY = ty - orig.h; activeHY.push(ty); break; }
+                  if (Math.abs((nextY + orig.h / 2) - ty) <= SNAP_TOL) { nextY = ty - orig.h / 2; activeHY.push(ty); break; }
+                }
               }
-              for (const ty of targets.ys) {
-                if (Math.abs(nextY - ty) <= SNAP_TOL) { nextY = ty; activeHY.push(ty); break; }
-                if (Math.abs((nextY + orig.h) - ty) <= SNAP_TOL) { nextY = ty - orig.h; activeHY.push(ty); break; }
-                if (Math.abs((nextY + orig.h / 2) - ty) <= SNAP_TOL) { nextY = ty - orig.h / 2; activeHY.push(ty); break; }
-              }
-              curSlots[i].x = Math.max(0, Math.min(100 - orig.w, nextX));
-              curSlots[i].y = Math.max(0, Math.min(100 - orig.h, nextY));
+              curTexts[activeTIdx].x = Math.max(0, Math.min(100 - orig.w, nextX));
+              curTexts[activeTIdx].y = Math.max(0, Math.min(100 - orig.h, nextY));
             }
             renderLayoutCanvas();
             drawSnapLines(activeVX, activeHY);
@@ -5039,10 +5851,161 @@
     }
 
     async function persistLayoutTemplates() {
-      await fetch('/api/layout/templates', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templates: layoutSavedTpls }),
-      }).catch(() => {});
+      try {
+        const res = await fetch('/api/layout/templates', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ templates: layoutSavedTpls }),
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          showLayoutError(d.error || 'Gagal menyimpan template.');
+        }
+      } catch (e) {
+        showLayoutError(e.message || 'Gagal menyimpan template.');
+      }
+    }
+
+    function renderLayoutTextToPNG(t, targetW, targetH) {
+      const w = Math.max(20, Math.round(targetW));
+      const h = Math.max(20, Math.round(targetH));
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      if (!ctx) return '';
+
+      const scale = h / Math.max(20, (t.h / 100) * 800);
+      const fontSize = Math.max(12, Math.round((t.font_size || 32) * scale));
+      const weight = t.bold ? '800' : '400';
+      const style = t.italic ? 'italic' : 'normal';
+      const family = t.font_family || 'Segoe UI, sans-serif';
+
+      if (t.bg_color) {
+        ctx.save();
+        ctx.fillStyle = t.bg_color;
+        if (t.style_preset === 'badge') {
+          const r = Math.min(w, h) / 2;
+          ctx.beginPath();
+          ctx.roundRect(0, 0, w, h, r);
+          ctx.fill();
+        } else {
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.restore();
+      }
+
+      if (t.style_preset === 'quote') {
+        ctx.fillStyle = t.color || '#141414';
+        ctx.fillRect(0, Math.round(h * 0.1), Math.max(4, Math.round(4 * scale)), Math.round(h * 0.8));
+      }
+
+      ctx.font = `${style} ${weight} ${fontSize}px ${family}`;
+      ctx.textBaseline = 'middle';
+      const align = t.align || 'center';
+      ctx.textAlign = align;
+
+      let rawText = t.text || '';
+      if (t.uppercase) rawText = rawText.toUpperCase();
+      const lines = rawText.split('\n');
+      const lineH = fontSize * (t.line_height || 1.2);
+      const totalH = lines.length * lineH;
+      const startY = (h - totalH) / 2 + lineH / 2;
+      const padX = Math.round(12 * scale);
+      const drawX = align === 'left' ? padX : (align === 'right' ? w - padX : w / 2);
+
+      if (t.style_preset === 'shadow') {
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = Math.round(6 * scale);
+        ctx.shadowOffsetX = Math.round(2 * scale);
+        ctx.shadowOffsetY = Math.round(3 * scale);
+      }
+
+      lines.forEach((line, idx) => {
+        const y = startY + idx * lineH;
+        if (t.style_preset === 'outline') {
+          ctx.strokeStyle = t.color || '#141414';
+          ctx.lineWidth = Math.max(1.5, 1.5 * scale);
+          ctx.strokeText(line, drawX, y);
+        } else {
+          ctx.fillStyle = t.color || '#141414';
+          ctx.fillText(line, drawX, y);
+        }
+      });
+
+      return c.toDataURL('image/png');
+    }
+
+    async function saveLayoutProject() {
+      showLayoutError('');
+      try {
+        const res = await fetch('/api/layout/save-project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: currentLang === 'id' ? 'Simpan Project Sementara (.klayout)' : 'Save Layout Project (.klayout)',
+            project: {
+              version: 1,
+              w_in: layoutWIn,
+              h_in: layoutHIn,
+              dpi: layoutDPI,
+              unit: layoutUnit,
+              bg_color: layoutBg,
+              show_fold: lEls.chkFold.checked,
+              show_safe: lEls.chkSafe.checked,
+              active_page: layoutActivePage,
+              pages: layoutPages,
+            },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save project.');
+        if (data.cancelled) return;
+        statusLeft.textContent = currentLang === 'id' ? `Project tersimpan: ${data.name}` : `Project saved: ${data.name}`;
+      } catch (e) {
+        showLayoutError(e.message || 'Failed to save project.');
+      }
+    }
+
+    async function openLayoutProject() {
+      showLayoutError('');
+      try {
+        const res = await fetch('/api/layout/load-project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: currentLang === 'id' ? 'Buka Project Layout (.klayout)' : 'Open Layout Project (.klayout)',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to open project.');
+        if (data.cancelled) return;
+        const proj = data.project || {};
+        layoutPhotos = data.photos || [];
+        if (proj.w_in > 0) layoutWIn = proj.w_in;
+        if (proj.h_in > 0) layoutHIn = proj.h_in;
+        if (proj.dpi >= 72) { layoutDPI = proj.dpi; lEls.inpDPI.value = layoutDPI; }
+        if (proj.unit) { layoutUnit = proj.unit; lEls.unit.value = layoutUnit; }
+        if (proj.bg_color) {
+          layoutBg = proj.bg_color;
+          lEls.swatches.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('active', s.getAttribute('data-bg') === layoutBg));
+        }
+        lEls.chkFold.checked = proj.show_fold !== false;
+        lEls.chkSafe.checked = proj.show_safe !== false;
+        if (Array.isArray(proj.pages) && proj.pages.length > 0) {
+          layoutPages = proj.pages.map((p) => ensureLayoutPage(p));
+        }
+        layoutActivePage = Math.max(0, Math.min(layoutPages.length - 1, proj.active_page || 0));
+        layoutSelectedSlot = -1;
+        layoutSelectedText = -1;
+        switchMode('layout');
+        syncLayoutDimInputs();
+        renderLayoutAll();
+        statusLeft.textContent = currentLang === 'id'
+          ? `Project dibuka: ${data.name} (${layoutPhotos.length} foto)`
+          : `Project opened: ${data.name} (${layoutPhotos.length} photos)`;
+      } catch (e) {
+        showLayoutError(e.message || 'Failed to open project.');
+      }
     }
 
     async function pickPhotosForLayout(multi = true, assignSlotIdx = -1) {
@@ -5094,10 +6057,27 @@
       lEls.progressPct.textContent = '0%';
       lEls.progressText.textContent = 'Rendering...';
       lEls.progressSub.textContent = `0 / ${pagesToExport.length} pages`;
+      if (lEls.exportBanner) {
+        lEls.exportBanner.classList.remove('hidden');
+        lEls.exportBannerFill.style.width = '0%';
+        lEls.exportBannerPct.textContent = '0%';
+        lEls.exportBannerText.textContent = `Mengekspor 0 / ${pagesToExport.length} halaman...`;
+      }
       statusLeft.textContent = currentLang === 'id' ? 'Mengekspor halaman album...' : 'Exporting album pages...';
 
       const pxW = Math.max(100, Math.round(layoutWIn * layoutDPI));
       const pxH = Math.max(100, Math.round(layoutHIn * layoutDPI));
+
+      const exportPagesPayload = pagesToExport.map((pg) => {
+        const cleanPg = ensureLayoutPage(pg);
+        return {
+          slots: cleanPg.slots,
+          texts: cleanPg.texts.map((t) => ({
+            ...t,
+            stamp_png: renderLayoutTextToPNG(t, (t.w / 100) * pxW, (t.h / 100) * pxH),
+          })),
+        };
+      });
 
       try {
         const res = await fetch('/api/layout/export-stream', {
@@ -5111,7 +6091,7 @@
             height_px: pxH,
             dpi: layoutDPI,
             bg_color: layoutBg,
-            pages: pagesToExport,
+            pages: exportPagesPayload,
           }),
         });
         if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'Export failed.'); }
@@ -5132,12 +6112,18 @@
               lEls.progressPct.textContent = ev.percent + '%';
               lEls.progressText.textContent = `Rendering ${ev.file_name}`;
               lEls.progressSub.textContent = `${ev.index} / ${ev.total} pages`;
+              if (lEls.exportBanner) {
+                lEls.exportBannerFill.style.width = ev.percent + '%';
+                lEls.exportBannerPct.textContent = ev.percent + '%';
+                lEls.exportBannerText.textContent = `Mengekspor ${ev.file_name} (${ev.index}/${ev.total})...`;
+              }
             }
             if (ev.type === 'done') {
               lEls.progressFill.style.width = '100%';
               lEls.progressPct.textContent = '100%';
               lEls.progressSpinner.classList.add('hidden');
               lEls.progressText.textContent = currentLang === 'id' ? 'Ekspor selesai' : 'Export completed';
+              if (lEls.exportBanner) lEls.exportBanner.classList.add('hidden');
               layoutLastExportPath = ev.target_path || '';
               lEls.resultTitle.textContent = `${ev.total} ${currentLang === 'id' ? 'halaman berhasil diekspor' : 'pages exported'} (${pxW}×${pxH} px · ${layoutDPI} DPI)`;
               lEls.resultPath.textContent = layoutLastExportPath;
@@ -5160,13 +6146,98 @@
         layoutExporting = false;
         layoutAbortCtrl = null;
         lEls.btnCancel.classList.add('hidden');
+        if (lEls.exportBanner) lEls.exportBanner.classList.add('hidden');
       }
     }
 
     // Layout Controls Wiring
-    lEls.paper.addEventListener('mousedown', () => { layoutSelectedSlot = -1; renderLayoutCanvas(); });
+    lEls.paper.addEventListener('mousedown', () => { layoutSelectedSlot = -1; layoutSelectedText = -1; layoutEditingText = -1; renderLayoutCanvas(); });
     lEls.btnCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
+    if (lEls.btnBannerCancel) lEls.btnBannerCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
+    if (lEls.btnExportAll) lEls.btnExportAll.addEventListener('click', () => exportLayoutPages(false));
     lEls.btnOpenExport.addEventListener('click', () => openExplorer(layoutLastExportPath));
+    if (lEls.btnSaveProj) lEls.btnSaveProj.addEventListener('click', saveLayoutProject);
+    if (lEls.btnOpenProj) lEls.btnOpenProj.addEventListener('click', openLayoutProject);
+    if (lEls.chkSnap) lEls.chkSnap.addEventListener('change', renderLayoutCanvas);
+    if (lEls.snapStrength) lEls.snapStrength.addEventListener('change', renderLayoutCanvas);
+
+    // Photo-in-Slot Adjustment Controls
+    if (lEls.photoZoom) {
+      lEls.photoZoom.addEventListener('input', () => {
+        const s = ensureLayoutPage(layoutPages[layoutActivePage]).slots[layoutSelectedSlot];
+        if (!s) return;
+        s.photo_zoom = parseFloat(lEls.photoZoom.value);
+        renderLayoutCanvas();
+      });
+    }
+    if (lEls.photoPanX) {
+      lEls.photoPanX.addEventListener('input', () => {
+        const s = ensureLayoutPage(layoutPages[layoutActivePage]).slots[layoutSelectedSlot];
+        if (!s) return;
+        s.photo_pan_x = parseFloat(lEls.photoPanX.value);
+        renderLayoutCanvas();
+      });
+    }
+    if (lEls.photoPanY) {
+      lEls.photoPanY.addEventListener('input', () => {
+        const s = ensureLayoutPage(layoutPages[layoutActivePage]).slots[layoutSelectedSlot];
+        if (!s) return;
+        s.photo_pan_y = parseFloat(lEls.photoPanY.value);
+        renderLayoutCanvas();
+      });
+    }
+    if (lEls.btnResetPhotoAdj) {
+      lEls.btnResetPhotoAdj.addEventListener('click', () => {
+        const s = ensureLayoutPage(layoutPages[layoutActivePage]).slots[layoutSelectedSlot];
+        if (!s) return;
+        s.photo_zoom = 100; s.photo_pan_x = 0; s.photo_pan_y = 0;
+        renderLayoutCanvas();
+      });
+    }
+
+    // Text & Typography Controls
+    function updateActiveLayoutText(fn) {
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      const t = pg.texts[layoutSelectedText];
+      if (!t) return;
+      fn(t);
+      renderLayoutCanvas();
+    }
+    if (lEls.txtPreset) lEls.txtPreset.addEventListener('change', () => updateActiveLayoutText((t) => {
+      const key = lEls.txtPreset.value;
+      t.style_preset = key;
+      const p = LAYOUT_TEXT_PRESETS[key];
+      if (p) {
+        t.font_family = p.font_family;
+        t.bold = p.bold;
+        t.italic = p.italic;
+        t.uppercase = p.uppercase;
+        t.letter_space = p.letter_space;
+        if (p.color) t.color = p.color;
+        if (p.bg_color !== undefined) t.bg_color = p.bg_color;
+        if (p.size) t.font_size = p.size;
+      }
+    }));
+    if (lEls.txtFont) lEls.txtFont.addEventListener('change', () => updateActiveLayoutText((t) => { t.font_family = lEls.txtFont.value; }));
+    if (lEls.txtSize) lEls.txtSize.addEventListener('input', () => updateActiveLayoutText((t) => { const v = parseFloat(lEls.txtSize.value); if (v >= 8) t.font_size = v; }));
+    if (lEls.txtSpace) lEls.txtSpace.addEventListener('input', () => updateActiveLayoutText((t) => { t.letter_space = parseFloat(lEls.txtSpace.value) || 0; }));
+    if (lEls.txtColor) lEls.txtColor.addEventListener('input', () => updateActiveLayoutText((t) => { t.color = lEls.txtColor.value; }));
+    if (lEls.txtBg) lEls.txtBg.addEventListener('input', () => updateActiveLayoutText((t) => { if (lEls.txtBgOn.checked) t.bg_color = lEls.txtBg.value; }));
+    if (lEls.txtBgOn) lEls.txtBgOn.addEventListener('change', () => updateActiveLayoutText((t) => { t.bg_color = lEls.txtBgOn.checked ? lEls.txtBg.value : ''; }));
+    if (lEls.btnTxtBold) lEls.btnTxtBold.addEventListener('click', () => updateActiveLayoutText((t) => { t.bold = !t.bold; }));
+    if (lEls.btnTxtItalic) lEls.btnTxtItalic.addEventListener('click', () => updateActiveLayoutText((t) => { t.italic = !t.italic; }));
+    if (lEls.btnTxtUpper) lEls.btnTxtUpper.addEventListener('click', () => updateActiveLayoutText((t) => { t.uppercase = !t.uppercase; }));
+    if (lEls.btnTxtAlignL) lEls.btnTxtAlignL.addEventListener('click', () => updateActiveLayoutText((t) => { t.align = 'left'; }));
+    if (lEls.btnTxtAlignC) lEls.btnTxtAlignC.addEventListener('click', () => updateActiveLayoutText((t) => { t.align = 'center'; }));
+    if (lEls.btnTxtAlignR) lEls.btnTxtAlignR.addEventListener('click', () => updateActiveLayoutText((t) => { t.align = 'right'; }));
+    if (lEls.btnDelText) lEls.btnDelText.addEventListener('click', () => {
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      if (layoutSelectedText >= 0 && pg.texts[layoutSelectedText]) {
+        pg.texts.splice(layoutSelectedText, 1);
+        layoutSelectedText = -1;
+        renderLayoutAll();
+      }
+    });
 
     lEls.preset.addEventListener('change', () => {
       const p = LAYOUT_PRESETS_CM[lEls.preset.value];
@@ -5189,18 +6260,31 @@
       });
     });
 
-    lEls.tplGrid.querySelectorAll('.tpl-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        lEls.tplGrid.querySelectorAll('.tpl-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const key = btn.getAttribute('data-tpl');
-        const oldIDs = layoutPages[layoutActivePage].slots.map((s) => s.photo_id).filter(Boolean);
+    lEls.tplGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tpl-btn');
+      if (!btn) return;
+      const key = btn.getAttribute('data-tpl');
+      if (key && LAYOUT_BUILTIN_TPLS[key]) {
+        layoutActiveTplKey = `builtin:${key}`;
+        const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+        const oldIDs = pg.slots.map((s) => s.photo_id).filter(Boolean);
         const fresh = JSON.parse(JSON.stringify(LAYOUT_BUILTIN_TPLS[key]));
         fresh.forEach((s, idx) => { if (oldIDs[idx]) s.photo_id = oldIDs[idx]; });
-        layoutPages[layoutActivePage].slots = fresh;
+        pg.slots = fresh;
+        pg.texts = [];
         layoutSelectedSlot = -1;
+        layoutSelectedText = -1;
         renderLayoutAll();
-      });
+        return;
+      }
+      const cIdx = btn.getAttribute('data-custom-tpl');
+      if (cIdx !== null) {
+        const idx = parseInt(cIdx, 10);
+        if (layoutSavedTpls[idx]) {
+          layoutActiveTplKey = `custom:${idx}`;
+          applyTemplateToActivePage(layoutSavedTpls[idx]);
+        }
+      }
     });
 
     lEls.swatches.querySelectorAll('.swatch').forEach((sw) => {
@@ -5223,16 +6307,177 @@
         lEls.inpTplName.select();
       }
     });
-    function commitSaveLayoutTpl() {
-      const name = lEls.inpTplName.value.trim();
+    async function commitSaveLayoutTpl(customName, customCat) {
+      const name = (customName !== undefined ? customName : lEls.inpTplName.value).trim();
       if (!name) return;
-      const cleanSlots = layoutPages[layoutActivePage].slots.map(({ x, y, w, h }) => ({ x, y, w, h, photo_id: '' }));
-      layoutSavedTpls.push({ name, slots: cleanSlots });
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      const cleanSlots = pg.slots.map(({ x, y, w, h, z }) => ({ x, y, w, h, z: z || 0, photo_id: '' }));
+      const cleanTexts = pg.texts.map((t) => ({ ...t }));
+      layoutSavedTpls.push({
+        name,
+        category: customCat || 'Custom',
+        bg_color: layoutBg,
+        created_at: new Date().toISOString(),
+        slots: cleanSlots,
+        texts: cleanTexts,
+      });
       lEls.saveRow.classList.add('hidden');
       renderLayoutSavedTpls();
-      persistLayoutTemplates();
+      await persistLayoutTemplates();
+      statusLeft.textContent = currentLang === 'id' ? `Template "${name}" tersimpan` : `Template "${name}" saved`;
     }
-    lEls.btnConfirmTpl.addEventListener('click', commitSaveLayoutTpl);
+
+    function applyTemplateToActivePage(tpl) {
+      if (!tpl) return;
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      const oldIDs = pg.slots.map((s) => s.photo_id).filter(Boolean);
+      const freshSlots = JSON.parse(JSON.stringify(tpl.slots || []));
+      freshSlots.forEach((s, idx) => { s.photo_id = oldIDs[idx] || ''; });
+      pg.slots = freshSlots;
+      pg.texts = JSON.parse(JSON.stringify(tpl.texts || []));
+      if (tpl.bg_color) {
+        layoutBg = tpl.bg_color;
+        lEls.swatches.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('active', s.getAttribute('data-bg') === layoutBg));
+      }
+      layoutSelectedSlot = -1;
+      layoutSelectedText = -1;
+      renderLayoutAll();
+    }
+
+    function renderTemplatePageModal() {
+      if (!lEls.tplModalCustomGrid || !lEls.tplModalBuiltinGrid) return;
+      if (layoutSavedTpls.length === 0) {
+        lEls.tplModalCustomGrid.innerHTML = `<div style="font-size:12px; color:var(--muted); grid-column:1/-1;">Belum ada template buatan sendiri. Klik "+ Buat Template Baru" untuk membuat.</div>`;
+      } else {
+        lEls.tplModalCustomGrid.innerHTML = layoutSavedTpls.map((t, idx) => `
+          <div class="tpl-gallery-item" data-modal-custom-tpl="${idx}" title="Klik untuk terapkan · Klik kanan untuk opsi">
+            ${buildTplPreviewHTML(t)}
+            <div style="font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(t.name)}</div>
+            <div style="font-size:10px; color:var(--muted);">${escapeHtml(t.category || 'Custom')} · ${(t.slots || []).length} kotak</div>
+          </div>
+        `).join('');
+      }
+      lEls.tplModalBuiltinGrid.innerHTML = LAYOUT_GALLERY_BUILTINS.map((t, idx) => `
+        <div class="tpl-gallery-item" data-modal-builtin-tpl="${idx}">
+          ${buildTplPreviewHTML(t)}
+          <div style="font-size:12px; font-weight:600;">${escapeHtml(t.name)}</div>
+          <div style="font-size:10px; color:var(--muted);">${escapeHtml(t.category)} · ${t.slots.length} kotak</div>
+        </div>
+      `).join('');
+    }
+
+    // Lightroom-style Right-Click Context Menu for Custom Templates
+    let tplCtxTargetIdx = -1;
+    function hideTplContextMenu() {
+      if (lEls.tplCtxMenu) lEls.tplCtxMenu.classList.add('hidden');
+      tplCtxTargetIdx = -1;
+    }
+    function showTplContextMenu(idx, clientX, clientY) {
+      if (!lEls.tplCtxMenu || !layoutSavedTpls[idx]) return;
+      tplCtxTargetIdx = idx;
+      lEls.tplCtxMenu.style.left = Math.min(window.innerWidth - 185, clientX) + 'px';
+      lEls.tplCtxMenu.style.top = Math.min(window.innerHeight - 120, clientY) + 'px';
+      lEls.tplCtxMenu.classList.remove('hidden');
+    }
+    [lEls.tplGrid, lEls.savedList, lEls.tplModalCustomGrid].forEach((container) => {
+      if (!container) return;
+      container.addEventListener('contextmenu', (e) => {
+        const el = e.target.closest('[data-custom-tpl], [data-load-tpl], [data-modal-custom-tpl]');
+        if (!el) return;
+        e.preventDefault();
+        const rawIdx = el.getAttribute('data-custom-tpl') ?? el.getAttribute('data-load-tpl') ?? el.getAttribute('data-modal-custom-tpl');
+        const idx = parseInt(rawIdx, 10);
+        if (!Number.isNaN(idx)) showTplContextMenu(idx, e.clientX, e.clientY);
+      });
+    });
+    if (lEls.tplCtxMenu) {
+      lEls.tplCtxMenu.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-ctx]');
+        if (!btn || tplCtxTargetIdx < 0 || !layoutSavedTpls[tplCtxTargetIdx]) return;
+        const action = btn.getAttribute('data-ctx');
+        const idx = tplCtxTargetIdx;
+        const tpl = layoutSavedTpls[idx];
+        hideTplContextMenu();
+        if (action === 'apply') {
+          layoutActiveTplKey = `custom:${idx}`;
+          applyTemplateToActivePage(tpl);
+          if (lEls.tplModal) lEls.tplModal.classList.add('hidden');
+        } else if (action === 'rename') {
+          const nextName = window.prompt('Nama baru template:', tpl.name);
+          if (nextName && nextName.trim()) {
+            tpl.name = nextName.trim();
+            renderLayoutSavedTpls();
+            renderTemplatePageModal();
+            persistLayoutTemplates();
+          }
+        } else if (action === 'delete') {
+          if (window.confirm(`Hapus template "${tpl.name}"?`)) {
+            layoutSavedTpls.splice(idx, 1);
+            if (layoutActiveTplKey === `custom:${idx}`) layoutActiveTplKey = 'builtin:3';
+            renderLayoutSavedTpls();
+            renderTemplatePageModal();
+            persistLayoutTemplates();
+          }
+        }
+      });
+    }
+    window.addEventListener('click', hideTplContextMenu);
+
+    if (lEls.btnOpenTplPage) {
+      lEls.btnOpenTplPage.addEventListener('click', () => {
+        renderTemplatePageModal();
+        lEls.tplModal.classList.remove('hidden');
+      });
+    }
+    if (lEls.btnTplModalClose) lEls.btnTplModalClose.addEventListener('click', () => lEls.tplModal.classList.add('hidden'));
+    if (lEls.tplModal) {
+      lEls.tplModal.addEventListener('click', (e) => {
+        if (e.target === lEls.tplModal) { lEls.tplModal.classList.add('hidden'); return; }
+        const del = e.target.closest('[data-modal-del-tpl]');
+        if (del) {
+          e.stopPropagation();
+          layoutSavedTpls.splice(parseInt(del.getAttribute('data-modal-del-tpl'), 10), 1);
+          renderLayoutSavedTpls();
+          renderTemplatePageModal();
+          persistLayoutTemplates();
+          return;
+        }
+        const cust = e.target.closest('[data-modal-custom-tpl]');
+        if (cust) {
+          applyTemplateToActivePage(layoutSavedTpls[parseInt(cust.getAttribute('data-modal-custom-tpl'), 10)]);
+          lEls.tplModal.classList.add('hidden');
+          return;
+        }
+        const b = e.target.closest('[data-modal-builtin-tpl]');
+        if (b) {
+          applyTemplateToActivePage(LAYOUT_GALLERY_BUILTINS[parseInt(b.getAttribute('data-modal-builtin-tpl'), 10)]);
+          lEls.tplModal.classList.add('hidden');
+        }
+      });
+    }
+    function startCreateTemplateMode() {
+      if (lEls.tplModal) lEls.tplModal.classList.add('hidden');
+      if (lEls.tplCreateBanner) lEls.tplCreateBanner.classList.remove('hidden');
+      if (lEls.inpCreateTplName) {
+        lEls.inpCreateTplName.value = `Template ${layoutSavedTpls.length + 1}`;
+        lEls.inpCreateTplName.focus();
+      }
+    }
+    if (lEls.btnCreateTplMode) lEls.btnCreateTplMode.addEventListener('click', startCreateTemplateMode);
+    if (lEls.btnTplModalCreate) lEls.btnTplModalCreate.addEventListener('click', startCreateTemplateMode);
+    if (lEls.btnCancelCreateTpl) lEls.btnCancelCreateTpl.addEventListener('click', () => lEls.tplCreateBanner.classList.add('hidden'));
+    if (lEls.btnCommitCreateTpl) {
+      lEls.btnCommitCreateTpl.addEventListener('click', async () => {
+        const name = (lEls.inpCreateTplName && lEls.inpCreateTplName.value.trim()) || `Template ${layoutSavedTpls.length + 1}`;
+        const cat = (lEls.selCreateTplCat && lEls.selCreateTplCat.value) || 'Custom';
+        await commitSaveLayoutTpl(name, cat);
+        if (lEls.tplCreateBanner) lEls.tplCreateBanner.classList.add('hidden');
+        renderTemplatePageModal();
+        if (lEls.tplModal) lEls.tplModal.classList.remove('hidden');
+      });
+    }
+
+    lEls.btnConfirmTpl.addEventListener('click', () => commitSaveLayoutTpl());
     lEls.inpTplName.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') commitSaveLayoutTpl();
       if (e.key === 'Escape') lEls.saveRow.classList.add('hidden');
@@ -5248,15 +6493,7 @@
       }
       const item = e.target.closest('[data-load-tpl]');
       if (item) {
-        const tpl = layoutSavedTpls[parseInt(item.getAttribute('data-load-tpl'), 10)];
-        if (tpl) {
-          const oldIDs = layoutPages[layoutActivePage].slots.map((s) => s.photo_id).filter(Boolean);
-          const fresh = JSON.parse(JSON.stringify(tpl.slots));
-          fresh.forEach((s, idx) => { s.photo_id = oldIDs[idx] || ''; });
-          layoutPages[layoutActivePage].slots = fresh;
-          layoutSelectedSlot = -1;
-          renderLayoutAll();
-        }
+        applyTemplateToActivePage(layoutSavedTpls[parseInt(item.getAttribute('data-load-tpl'), 10)]);
       }
     });
 
@@ -5338,16 +6575,112 @@
       layoutActivePage++;
       renderLayoutAll();
     });
+    function copyLayoutSelected() {
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      if (layoutSelectedSlot >= 0 && pg.slots[layoutSelectedSlot]) {
+        layoutClipboard = { type: 'slot', data: JSON.parse(JSON.stringify(pg.slots[layoutSelectedSlot])) };
+        statusLeft.textContent = currentLang === 'id' ? 'Kotak foto disalin' : 'Photo slot copied';
+      } else if (layoutSelectedText >= 0 && pg.texts[layoutSelectedText]) {
+        layoutClipboard = { type: 'text', data: JSON.parse(JSON.stringify(pg.texts[layoutSelectedText])) };
+        statusLeft.textContent = currentLang === 'id' ? 'Teks disalin' : 'Text copied';
+      }
+    }
+
+    function pasteLayoutSelected() {
+      if (!layoutClipboard) return;
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      const copy = JSON.parse(JSON.stringify(layoutClipboard.data));
+      copy.x = Math.min(100 - copy.w, copy.x + 2.5);
+      copy.y = Math.min(100 - copy.h, copy.y + 2.5);
+      copy.z = getNextLayoutZ(pg);
+      if (layoutClipboard.type === 'slot') {
+        pg.slots.push(copy);
+        layoutSelectedSlot = pg.slots.length - 1;
+        layoutSelectedText = -1;
+      } else {
+        copy.id = 'txt_' + Date.now();
+        pg.texts.push(copy);
+        layoutSelectedText = pg.texts.length - 1;
+        layoutSelectedSlot = -1;
+      }
+      renderLayoutAll();
+    }
+
+    function duplicateLayoutSelected() {
+      copyLayoutSelected();
+      pasteLayoutSelected();
+    }
+
+    function moveSelectedLayoutLayer(dir) {
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      const items = normalizeLayoutZ(pg);
+      let targetRef = null;
+      if (layoutSelectedSlot >= 0 && pg.slots[layoutSelectedSlot]) targetRef = pg.slots[layoutSelectedSlot];
+      else if (layoutSelectedText >= 0 && pg.texts[layoutSelectedText]) targetRef = pg.texts[layoutSelectedText];
+      if (!targetRef || items.length < 2) return;
+
+      const idx = items.findIndex((it) => it.ref === targetRef);
+      if (idx < 0) return;
+      const [picked] = items.splice(idx, 1);
+      if (dir === 'back') items.unshift(picked);
+      else if (dir === 'front') items.push(picked);
+      else if (dir === 'bwd') items.splice(Math.max(0, idx - 1), 0, picked);
+      else if (dir === 'fwd') items.splice(Math.min(items.length, idx + 1), 0, picked);
+
+      items.forEach((it, i) => { it.ref.z = i + 1; });
+      renderLayoutCanvas();
+    }
+
     lEls.btnAddSlot.addEventListener('click', () => {
-      layoutPages[layoutActivePage].slots.push({ x: 30, y: 24, w: 38, h: 50, photo_id: '' });
-      layoutSelectedSlot = layoutPages[layoutActivePage].slots.length - 1;
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      pg.slots.push({ x: 30, y: 24, w: 38, h: 50, photo_id: '', z: getNextLayoutZ(pg) });
+      layoutSelectedSlot = pg.slots.length - 1;
+      layoutSelectedText = -1;
       renderLayoutAll();
     });
+    if (lEls.btnDupSlot) lEls.btnDupSlot.addEventListener('click', duplicateLayoutSelected);
+    if (lEls.btnAddText) {
+      lEls.btnAddText.addEventListener('click', () => {
+        const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+        pg.texts.push({
+          id: 'txt_' + Date.now(),
+          x: 25, y: 40, w: 50, h: 16,
+          text: 'Judul Album',
+          font_family: 'Georgia, serif',
+          font_size: 36,
+          color: layoutBg === '#141414' || layoutBg === '#27272a' ? '#ffffff' : '#141414',
+          bg_color: '',
+          style_preset: 'editorial',
+          align: 'center',
+          bold: false,
+          italic: true,
+          uppercase: false,
+          letter_space: 1.5,
+          line_height: 1.2,
+          z: getNextLayoutZ(pg),
+        });
+        layoutSelectedText = pg.texts.length - 1;
+        layoutSelectedSlot = -1;
+        layoutEditingText = layoutSelectedText;
+        renderLayoutAll();
+      });
+    }
+    if (lEls.btnLayerBack) lEls.btnLayerBack.addEventListener('click', () => moveSelectedLayoutLayer('back'));
+    if (lEls.btnLayerBwd) lEls.btnLayerBwd.addEventListener('click', () => moveSelectedLayoutLayer('bwd'));
+    if (lEls.btnLayerFwd) lEls.btnLayerFwd.addEventListener('click', () => moveSelectedLayoutLayer('fwd'));
+    if (lEls.btnLayerFront) lEls.btnLayerFront.addEventListener('click', () => moveSelectedLayoutLayer('front'));
+
     lEls.btnDelSlot.addEventListener('click', () => {
-      if (layoutSelectedSlot < 0) return;
-      layoutPages[layoutActivePage].slots.splice(layoutSelectedSlot, 1);
-      layoutSelectedSlot = -1;
-      renderLayoutAll();
+      const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+      if (layoutSelectedSlot >= 0) {
+        pg.slots.splice(layoutSelectedSlot, 1);
+        layoutSelectedSlot = -1;
+        renderLayoutAll();
+      } else if (layoutSelectedText >= 0) {
+        pg.texts.splice(layoutSelectedText, 1);
+        layoutSelectedText = -1;
+        renderLayoutAll();
+      }
     });
     lEls.btnAutoFill.addEventListener('click', () => {
       if (layoutPhotos.length === 0) { openLayoutPhotoFolder(); return; }
@@ -5411,8 +6744,8 @@
       setShow('new-page', activeMode === 'layout');
       setShow('pick-frame-p', activeMode === 'frame');
       setShow('pick-frame-l', activeMode === 'frame');
-      setShow('open-project', activeMode === 'frame');
-      setShow('save-project', activeMode === 'frame');
+      setShow('open-project', activeMode === 'frame' || activeMode === 'layout');
+      setShow('save-project', activeMode === 'frame' || activeMode === 'layout');
       setShow('pick-wm-logo', activeMode === 'watermark');
       setShow('pick-dest', activeMode === 'client' || activeMode === 'album' || activeMode === 'watermark');
       setShow('export-one', activeMode === 'layout');
@@ -5508,11 +6841,13 @@
         return;
       }
       if (cmd === 'open-project') {
-        openFrameProject();
+        if (activeMode === 'layout') openLayoutProject();
+        else openFrameProject();
         return;
       }
       if (cmd === 'save-project') {
-        saveFrameProject();
+        if (activeMode === 'layout') saveLayoutProject();
+        else saveFrameProject();
         return;
       }
 
@@ -5581,12 +6916,26 @@
 
     window.addEventListener('keydown', (e) => {
       const tag = e.target && e.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
       if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'n' && activeMode === 'layout') { e.preventDefault(); runFileCommand('new-page'); }
       else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); runFileCommand('open-primary'); }
+      else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'o' && (activeMode === 'layout' || activeMode === 'frame')) { e.preventDefault(); runFileCommand('open-project'); }
       else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); runFileCommand('save-primary'); }
-      else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's' && activeMode === 'frame') { e.preventDefault(); runFileCommand('save-project'); }
-      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); runFileCommand('export-primary'); }
+      else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's' && (activeMode === 'frame' || activeMode === 'layout')) { e.preventDefault(); runFileCommand('save-project'); }
+      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'd' && activeMode === 'layout') { e.preventDefault(); duplicateLayoutSelected(); }
+      else if (e.key === '[' && activeMode === 'layout') { e.preventDefault(); moveSelectedLayoutLayer(e.ctrlKey ? 'back' : 'bwd'); }
+      else if (e.key === ']' && activeMode === 'layout') { e.preventDefault(); moveSelectedLayoutLayer(e.ctrlKey ? 'front' : 'fwd'); }
+      else if (!e.ctrlKey && !e.altKey && !e.metaKey && activeMode === 'layout' && (!lEls.tplModal || lEls.tplModal.classList.contains('hidden')) && guideModal.classList.contains('hidden') && infoModal.classList.contains('hidden') && settingsModal.classList.contains('hidden')) {
+        const k = e.key.toLowerCase();
+        if (k === 't' && lEls.btnAddText) { e.preventDefault(); lEls.btnAddText.click(); return; }
+        if ((k === 'k' || k === 'r') && lEls.btnAddSlot) { e.preventDefault(); lEls.btnAddSlot.click(); return; }
+        if (k === 'a' && lEls.btnAutoFill) { e.preventDefault(); lEls.btnAutoFill.click(); return; }
+        if (k === 'p' && lEls.btnOpenTplPage) { e.preventDefault(); lEls.btnOpenTplPage.click(); return; }
+        if (k === 'g' && lEls.chkSnap) { e.preventDefault(); lEls.chkSnap.checked = !lEls.chkSnap.checked; renderLayoutCanvas(); statusLeft.textContent = lEls.chkSnap.checked ? 'Magnet ON' : 'Magnet OFF'; return; }
+        if (k === 'f' && lEls.chkFold) { e.preventDefault(); lEls.chkFold.checked = !lEls.chkFold.checked; renderLayoutCanvas(); return; }
+        if (k === 'm' && lEls.chkSafe) { e.preventDefault(); lEls.chkSafe.checked = !lEls.chkSafe.checked; renderLayoutCanvas(); return; }
+      }
+      if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); runFileCommand('export-primary'); }
       else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e' && activeMode === 'layout') { e.preventDefault(); runFileCommand('export-one'); }
       else if (e.ctrlKey && e.key === ',') { e.preventDefault(); runFileCommand('open-settings'); }
       else if (e.ctrlKey && e.key === 'Backspace' && activeMode === 'layout') { e.preventDefault(); runFileCommand('del-page'); }
@@ -5616,7 +6965,20 @@
           scrollActiveTrayIntoView(wEls.photoTray, '.active-wm');
         }
       }
-      else if (e.key === 'Delete' && activeMode === 'layout' && layoutSelectedSlot >= 0) { e.preventDefault(); lEls.btnDelSlot.click(); }
+      else if ((e.key === 'Delete' || (e.key === 'Backspace' && !e.ctrlKey)) && activeMode === 'layout' && (layoutSelectedSlot >= 0 || layoutSelectedText >= 0)) { e.preventDefault(); lEls.btnDelSlot.click(); }
+      else if (activeMode === 'layout' && (layoutSelectedSlot >= 0 || layoutSelectedText >= 0) && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && (!lEls.tplModal || lEls.tplModal.classList.contains('hidden'))) {
+        e.preventDefault();
+        const step = e.shiftKey ? 2 : 0.4;
+        const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+        const target = layoutSelectedSlot >= 0 ? pg.slots[layoutSelectedSlot] : pg.texts[layoutSelectedText];
+        if (target) {
+          if (e.key === 'ArrowLeft') target.x = Math.max(0, target.x - step);
+          if (e.key === 'ArrowRight') target.x = Math.min(100 - target.w, target.x + step);
+          if (e.key === 'ArrowUp') target.y = Math.max(0, target.y - step);
+          if (e.key === 'ArrowDown') target.y = Math.min(100 - target.h, target.y + step);
+          renderLayoutCanvas();
+        }
+      }
       else if (e.key === 'Escape') { closeFileMenu(); }
     });
 
@@ -5660,7 +7022,6 @@
       }, true);
     }
 
-    enableHorizontalTrayScroll(document.getElementById('layoutPhotoTray'), false);
     enableHorizontalTrayScroll(document.getElementById('wmPhotoTray'), true);
     enableHorizontalTrayScroll(document.getElementById('framePhotoTray'), true);
 

@@ -228,6 +228,14 @@ func pickOpenProjectWindows(title string) (string, error) {
 	return paths[0], nil
 }
 
+func pickOpenLayoutProjectWindows(title string) (string, error) {
+	paths, err := pickFilesWithFilterWindows(title, false, "Kleiora Layout (*.klayout;*.json)", "*.klayout;*.json")
+	if err != nil || len(paths) == 0 {
+		return "", err
+	}
+	return paths[0], nil
+}
+
 // pickSaveProjectWindows opens the native Windows Explorer Save File dialog for Photo Frame projects.
 func pickSaveProjectWindows(title, defaultFileName string) (string, error) {
 	type result struct {
