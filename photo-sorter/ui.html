@@ -6094,17 +6094,64 @@
 
     async function openLayoutProject() {
       showLayoutError('');
+      if (layoutExporting) return;
       try {
-        const res = await fetch('/api/layout/load-project', {
+        const pickRes = await fetch('/api/layout/pick-project', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             title: currentLang === 'id' ? 'Buka Project Layout (.klayout)' : 'Open Layout Project (.klayout)',
           }),
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to open project.');
-        if (data.cancelled) return;
+        const pickData = await pickRes.json();
+        if (!pickRes.ok) throw new Error(pickData.error || 'Failed to open project.');
+        if (pickData.cancelled) return;
+
+        layoutAbortCtrl = new AbortController();
+        if (lEls.exportOverlay) {
+          lEls.exportOverlay.classList.remove('hidden');
+          lEls.exportOverlayFill.style.width = '0%';
+          lEls.exportOverlayPct.textContent = '0%';
+          lEls.exportOverlayTitle.textContent = currentLang === 'id' ? 'Membuka Project .klayout...' : 'Opening Project .klayout...';
+          lEls.exportOverlaySub.textContent = `Membaca ${pickData.name || ''}...`;
+        }
+        statusLeft.textContent = currentLang === 'id' ? `Membuka ${pickData.name}...` : `Opening ${pickData.name}...`;
+
+        const res = await fetch('/api/layout/load-project-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: layoutAbortCtrl.signal,
+          body: JSON.stringify({ path: pickData.path }),
+        });
+        if (!res.ok) {
+          const e = await res.json().catch(() => ({}));
+          throw new Error(e.error || 'Failed to open project.');
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let data = null;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n'); buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === 'file' && lEls.exportOverlay) {
+              lEls.exportOverlayFill.style.width = ev.percent + '%';
+              lEls.exportOverlayPct.textContent = ev.percent + '%';
+              lEls.exportOverlaySub.textContent = `Memuat ${ev.file_name || ''} (${ev.index} dari ${ev.total})...`;
+            }
+            if (ev.type === 'done') {
+              data = ev;
+            }
+          }
+        }
+        if (!data) return;
+
         const proj = data.project || {};
         layoutPhotos = data.photos || [];
         if (proj.w_in > 0) layoutWIn = proj.w_in;
@@ -6123,6 +6170,7 @@
         layoutActivePage = Math.max(0, Math.min(layoutPages.length - 1, proj.active_page || 0));
         layoutSelectedSlot = -1;
         layoutSelectedText = -1;
+        layoutCropSlot = -1;
         switchMode('layout');
         syncLayoutDimInputs();
         renderLayoutAll();
@@ -6130,7 +6178,14 @@
           ? `Project dibuka: ${data.name} (${layoutPhotos.length} foto)`
           : `Project opened: ${data.name} (${layoutPhotos.length} photos)`;
       } catch (e) {
-        showLayoutError(e.message || 'Failed to open project.');
+        if (e && e.name === 'AbortError') {
+          statusLeft.textContent = currentLang === 'id' ? 'Buka project dibatalkan' : 'Open project cancelled';
+        } else {
+          showLayoutError(e.message || 'Failed to open project.');
+        }
+      } finally {
+        layoutAbortCtrl = null;
+        if (lEls.exportOverlay) lEls.exportOverlay.classList.add('hidden');
       }
     }
 

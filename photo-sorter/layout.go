@@ -299,11 +299,33 @@ func (s *LayoutStore) ExportProject(proj LayoutProject) LayoutProject {
 }
 
 func (s *LayoutStore) ImportProject(proj LayoutProject) []LayoutPhotoItem {
+	return s.ImportProjectWithProgress(context.Background(), proj, nil)
+}
+
+func (s *LayoutStore) ImportProjectWithProgress(ctx context.Context, proj LayoutProject, onEvent func(LayoutExportEvent)) []LayoutPhotoItem {
+	emit := func(ev LayoutExportEvent) {
+		if onEvent != nil {
+			onEvent(ev)
+		}
+	}
+
 	s.Reset()
 	maxSeq := 0
+	total := len(proj.Photos)
+	emit(LayoutExportEvent{Type: "start", Index: 0, Total: total, Percent: 0})
+
 	for i, p := range proj.Photos {
+		if ctx != nil && ctx.Err() != nil {
+			break
+		}
 		clean := filepath.Clean(strings.TrimSpace(p.FullPath))
+		name := filepath.Base(clean)
+		pct := 100
+		if total > 0 {
+			pct = ((i + 1) * 100) / total
+		}
 		if clean == "" {
+			emit(LayoutExportEvent{Type: "file", Index: i + 1, Total: total, Percent: pct, FileName: name})
 			continue
 		}
 		seq := i + 1
@@ -313,16 +335,16 @@ func (s *LayoutStore) ImportProject(proj LayoutProject) []LayoutPhotoItem {
 			}
 		}
 		rec, err := loadLayoutPhotoRecord(filepath.Dir(clean), clean, seq)
-		if err != nil {
-			continue
+		if err == nil {
+			if p.ID != "" {
+				rec.Item.ID = p.ID
+			}
+			s.mu.Lock()
+			s.records[rec.Item.ID] = rec
+			s.order = append(s.order, rec.Item.ID)
+			s.mu.Unlock()
 		}
-		if p.ID != "" {
-			rec.Item.ID = p.ID
-		}
-		s.mu.Lock()
-		s.records[rec.Item.ID] = rec
-		s.order = append(s.order, rec.Item.ID)
-		s.mu.Unlock()
+		emit(LayoutExportEvent{Type: "file", Index: i + 1, Total: total, Percent: pct, FileName: name})
 	}
 	s.mu.Lock()
 	if maxSeq > s.nextSeq {

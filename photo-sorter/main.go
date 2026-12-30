@@ -623,6 +623,81 @@ func main() {
 		writeJSON(w, http.StatusOK, map[string]interface{}{"path": savePath, "name": filepath.Base(savePath)})
 	})
 
+	mux.HandleFunc("/api/layout/pick-project", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Title string `json:"title"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		openPath, err := pickOpenLayoutProjectWindows(body.Title)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if openPath == "" {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"cancelled": true})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]interface{}{"path": openPath, "name": filepath.Base(openPath)})
+	})
+
+	mux.HandleFunc("/api/layout/load-project-stream", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		var body struct {
+			Path string `json:"path"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || strings.TrimSpace(body.Path) == "" {
+			writeError(w, http.StatusBadRequest, "invalid project path")
+			return
+		}
+		raw, err := os.ReadFile(body.Path)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "failed to read layout project file")
+			return
+		}
+		var proj LayoutProject
+		if err := json.Unmarshal(raw, &proj); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid layout project file format")
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		flusher, canFlush := w.(http.Flusher)
+
+		sendObj := func(obj interface{}) {
+			b, err := json.Marshal(obj)
+			if err != nil {
+				return
+			}
+			_, _ = w.Write(b)
+			_, _ = w.Write([]byte("\n"))
+			if canFlush {
+				flusher.Flush()
+			}
+		}
+
+		photos := layoutStore.ImportProjectWithProgress(r.Context(), proj, func(ev LayoutExportEvent) {
+			sendObj(ev)
+		})
+		if r.Context().Err() == nil {
+			sendObj(map[string]interface{}{
+				"type":    "done",
+				"path":    body.Path,
+				"name":    filepath.Base(body.Path),
+				"project": proj,
+				"photos":  photos,
+			})
+		}
+	})
+
 	mux.HandleFunc("/api/layout/load-project", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			writeError(w, http.StatusMethodNotAllowed, "method not allowed")
