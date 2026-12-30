@@ -141,6 +141,27 @@ func (s *LayoutStore) Reset() {
 	s.nextSeq = 0
 }
 
+// ClearUnused removes photos not in keepIDs while preserving any photos still placed on the canvas.
+func (s *LayoutStore) ClearUnused(keepIDs []string) {
+	keep := make(map[string]bool, len(keepIDs))
+	for _, id := range keepIDs {
+		if id != "" {
+			keep[id] = true
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	nextOrder := make([]string, 0, len(s.order))
+	for _, id := range s.order {
+		if keep[id] {
+			nextOrder = append(nextOrder, id)
+		} else {
+			delete(s.records, id)
+		}
+	}
+	s.order = nextOrder
+}
+
 func (s *LayoutStore) ListAll() []LayoutPhotoItem {
 	s.mu.RLock()
 	defer s.mu.RUnlock()

@@ -3029,6 +3029,8 @@
               <button id="btnLayoutMoveL" type="button" class="btn-sec" title="Move Page Left">◀</button>
               <button id="btnLayoutMoveR" type="button" class="btn-sec" title="Move Page Right">▶</button>
               <button id="btnLayoutDelPage" type="button" class="btn-sec btn-danger-sm" data-i18n="delPage">Delete Page</button>
+              <button id="btnLayoutUndo" type="button" class="btn-sec" disabled title="Undo (Ctrl+Z)">↩</button>
+              <button id="btnLayoutRedo" type="button" class="btn-sec" disabled title="Redo (Ctrl+Y / Ctrl+Shift+Z)">↪</button>
               <button id="btnLayoutOpenProj" type="button" class="btn-sec" title="Buka file project sementara (.klayout)">Buka .klayout</button>
               <button id="btnLayoutSaveProj" type="button" class="btn-sec" title="Simpan sementara seperti PSD (.klayout)">Simpan .klayout</button>
             </div>
@@ -4950,7 +4952,7 @@
         <p>Design print-ready album pages at 300 DPI with default or custom sizes, soft magnetic snapping, text/typography, Lightroom-style presets, and <code>.klayout</code> project files.</p>
         <ul>
           <li><strong>Quick Tools (Single Keys):</strong> <code>T</code> Add Text, <code>K</code> or <code>R</code> Add Photo Slot, <code>A</code> Auto-Fill Photos, <code>P</code> Open Template Page, <code>G</code> Toggle Magnet/Snap, <code>F</code> Toggle Center Fold, <code>M</code> Toggle Safe Margin.</li>
-          <li><strong>Edit &amp; Arrange:</strong> <code>Space + Drag</code> Pan Canvas (Hand Tool), <code>Ctrl + Drag</code> Pan Photo Inside Slot (or click <strong>Atur Foto</strong> / double-click), <code>Alt + Drag</code> Duplicate Slot/Text, <code>Ctrl+D</code> Duplicate, <code>Mouse Wheel</code> Zoom Photo Inside Slot, <code>Ctrl + Wheel</code> / <code>Ctrl + + / - / 0</code> Zoom Canvas, <code>Shift + Drag</code> Bypass Magnet, <code>← ↑ → ↓</code> Nudge (<code>Shift+Arrow</code> faster), <code>[</code> / <code>]</code> Send Backward / Bring Forward (<code>Ctrl+[</code> / <code>Ctrl+]</code> Back / Front), <code>Delete</code> or <code>Backspace</code> Remove Selected.</li>
+          <li><strong>Edit &amp; Arrange:</strong> <code>Ctrl+Z</code> Undo, <code>Ctrl+Y</code> / <code>Ctrl+Shift+Z</code> Redo, <code>Space + Drag</code> Pan Canvas (Hand Tool), <code>Ctrl + Drag</code> Pan Photo Inside Slot (or click <strong>Atur Foto</strong> / double-click), <code>Alt + Drag</code> Duplicate Slot/Text, <code>Ctrl+D</code> Duplicate, <code>Mouse Wheel</code> Zoom Photo Inside Slot, <code>Ctrl + Wheel</code> / <code>Ctrl + + / - / 0</code> Zoom Canvas, <code>Shift + Drag</code> Bypass Magnet, <code>← ↑ → ↓</code> Nudge (<code>Shift+Arrow</code> faster), <code>[</code> / <code>]</code> Send Backward / Bring Forward (<code>Ctrl+[</code> / <code>Ctrl+]</code> Back / Front), <code>Delete</code> or <code>Backspace</code> Remove Selected.</li>
           <li><strong>Pages, Projects &amp; Export:</strong> <code>Ctrl+N</code> New Page, <code>Ctrl+O</code> Add Photos, <code>Ctrl+S</code> Save Custom Template, <code>Ctrl+Shift+S</code> Save Project (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Open Project (<code>.klayout</code>), <code>Ctrl+E</code> Export All Pages, <code>Ctrl+Shift+E</code> Export Current Page.</li>
           <li><strong>Lightroom-Style Presets:</strong> Saved templates have no accidental <code>×</code> button. <strong>Right-click</strong> any custom template to Apply, Rename, or Delete (with confirmation).</li>
         </ul>
@@ -5084,7 +5086,7 @@
         <p>Susun halaman album siap cetak 300 DPI dengan magnet lembut, penyesuaian foto dalam slot, teks &amp; tipografi, preset ala Lightroom, serta simpan proyek sementara (<code>.klayout</code>).</p>
         <ul>
           <li><strong>Shortcut Tambah &amp; Alat Cepat (1 Tombol):</strong> <code>T</code> Tambah Teks, <code>K</code> atau <code>R</code> Tambah Kotak Foto, <code>A</code> Auto-Fill Foto ke Kotak Kosong, <code>P</code> Buka Template Page, <code>G</code> Nyala/Matikan Magnet, <code>F</code> Nyala/Matikan Lipatan Tengah (Fold), <code>M</code> Nyala/Matikan Batas Aman (Safe Margin).</li>
-          <li><strong>Shortcut Edit, Copy &amp; Layer:</strong> <code>Spasi + Drag</code> Geser Kanvas ala Photoshop (Hand Tool), <code>Ctrl + Drag</code> Geser Foto di Dalam Slot (atau klik <strong>Atur Foto</strong> / klik 2x), <code>Alt + Drag</code> Copy/Duplikat Kotak atau Teks, <code>Ctrl+D</code> Duplikat, <code>Scroll Mouse</code> Zoom Foto di Dalam Slot, <code>Ctrl + Scroll</code> / <code>Ctrl + + / - / 0</code> Zoom Kanvas, <code>Shift + Drag</code> Bebas Magnet, <code>← ↑ → ↓</code> Geser Posisi (<code>Shift + Panah</code> lebih cepat), <code>[</code> / <code>]</code> Mundur / Maju 1 Layer (<code>Ctrl+[</code> / <code>Ctrl+]</code> Paling Belakang / Depan), <code>Delete</code> atau <code>Backspace</code> Hapus Kotak/Teks Terpilih.</li>
+          <li><strong>Shortcut Edit, Copy &amp; Layer:</strong> <code>Ctrl+Z</code> Undo, <code>Ctrl+Y</code> / <code>Ctrl+Shift+Z</code> Redo, <code>Spasi + Drag</code> Geser Kanvas ala Photoshop (Hand Tool), <code>Ctrl + Drag</code> Geser Foto di Dalam Slot (atau klik <strong>Atur Foto</strong> / klik 2x), <code>Alt + Drag</code> Copy/Duplikat Kotak atau Teks, <code>Ctrl+D</code> Duplikat, <code>Scroll Mouse</code> Zoom Foto di Dalam Slot, <code>Ctrl + Scroll</code> / <code>Ctrl + + / - / 0</code> Zoom Kanvas, <code>Shift + Drag</code> Bebas Magnet, <code>← ↑ → ↓</code> Geser Posisi (<code>Shift + Panah</code> lebih cepat), <code>[</code> / <code>]</code> Mundur / Maju 1 Layer (<code>Ctrl+[</code> / <code>Ctrl+]</code> Paling Belakang / Depan), <code>Delete</code> atau <code>Backspace</code> Hapus Kotak/Teks Terpilih.</li>
           <li><strong>Shortcut Halaman, Project &amp; Ekspor:</strong> <code>Ctrl+N</code> Halaman Baru, <code>Ctrl+O</code> Tambah Foto, <code>Ctrl+S</code> Simpan Template Custom, <code>Ctrl+Shift+S</code> Simpan Project Sementara (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Buka Project (<code>.klayout</code>), <code>Ctrl+E</code> Ekspor Semua Halaman, <code>Ctrl+Shift+E</code> Ekspor Halaman Ini, <code>Ctrl+Backspace</code> Hapus Halaman.</li>
           <li><strong>Preset Ala Lightroom:</strong> Template custom tidak memakai tombol <code>×</code> agar tidak terhapus tidak sengaja. <strong>Klik Kanan</strong> pada template custom untuk Terapkan, Ganti Nama, atau Hapus (dengan konfirmasi).</li>
         </ul>
@@ -5265,6 +5267,8 @@
       btnMoveL: document.getElementById('btnLayoutMoveL'),
       btnMoveR: document.getElementById('btnLayoutMoveR'),
       btnDelPage: document.getElementById('btnLayoutDelPage'),
+      btnUndo: document.getElementById('btnLayoutUndo'),
+      btnRedo: document.getElementById('btnLayoutRedo'),
       btnAutoFill: document.getElementById('btnLayoutAutoFill'),
       btnAddSlot: document.getElementById('btnLayoutAddSlot'),
       btnDupSlot: document.getElementById('btnLayoutDupSlot'),
@@ -5366,8 +5370,61 @@
     let layoutCropSlot = -1;
     let layoutCanvasZoom = 1;
     let layoutActiveTplKey = 'builtin:3';
+    const layoutUndoStack = [];
+    const layoutRedoStack = [];
+
+    function snapshotLayoutState() {
+      return {
+        pages: JSON.parse(JSON.stringify(layoutPages)),
+        activePage: layoutActivePage,
+        bg: layoutBg,
+      };
+    }
+
+    function updateUndoRedoButtons() {
+      if (lEls.btnUndo) lEls.btnUndo.disabled = layoutUndoStack.length === 0;
+      if (lEls.btnRedo) lEls.btnRedo.disabled = layoutRedoStack.length === 0;
+    }
+
+    function pushLayoutHistory() {
+      layoutUndoStack.push(snapshotLayoutState());
+      if (layoutUndoStack.length > 50) layoutUndoStack.shift();
+      layoutRedoStack.length = 0;
+      updateUndoRedoButtons();
+    }
+
+    function applyLayoutSnapshot(snap) {
+      if (!snap) return;
+      layoutPages = snap.pages.map((p) => ensureLayoutPage(p));
+      layoutActivePage = Math.max(0, Math.min(layoutPages.length - 1, snap.activePage || 0));
+      if (snap.bg) {
+        layoutBg = snap.bg;
+        lEls.swatches.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('active', s.getAttribute('data-bg') === layoutBg));
+      }
+      layoutSelectedSlot = -1;
+      layoutSelectedText = -1;
+      layoutEditingText = -1;
+      layoutCropSlot = -1;
+      renderLayoutAll();
+      updateUndoRedoButtons();
+    }
+
+    function undoLayout() {
+      if (layoutUndoStack.length === 0) return;
+      layoutRedoStack.push(snapshotLayoutState());
+      applyLayoutSnapshot(layoutUndoStack.pop());
+      statusLeft.textContent = 'Undo';
+    }
+
+    function redoLayout() {
+      if (layoutRedoStack.length === 0) return;
+      layoutUndoStack.push(snapshotLayoutState());
+      applyLayoutSnapshot(layoutRedoStack.pop());
+      statusLeft.textContent = 'Redo';
+    }
     let layoutClipboard = null;
     let layoutPhotos = [];
+    const layoutPhotoMeta = {};
     let layoutSavedTpls = [];
     let layoutExporting = false;
     let layoutAbortCtrl = null;
@@ -5601,6 +5658,7 @@
       lEls.btnDelPage.disabled = layoutPages.length <= 1;
       lEls.btnMoveL.disabled = layoutActivePage === 0;
       lEls.btnMoveR.disabled = layoutActivePage === layoutPages.length - 1;
+      updateUndoRedoButtons();
 
       const stage = lEls.paper.parentElement;
       const maxW = Math.max(280, (stage ? stage.clientWidth - 48 : 540));
@@ -5663,7 +5721,7 @@
         div.style.zIndex = isCropping ? '30' : String(s.z || (i + 1));
 
         if (s.photo_id) {
-          const pItem = layoutPhotos.find((p) => p.id === s.photo_id);
+          const pItem = layoutPhotoMeta[s.photo_id] || layoutPhotos.find((p) => p.id === s.photo_id);
           const srcAspect = (pItem && pItem.width > 0 && pItem.height > 0) ? (pItem.width / pItem.height) : 1.5;
           const slotAspect = Math.max(0.05, (s.w * layoutWIn) / Math.max(0.05, s.h * layoutHIn));
           const zoom = Math.max(100, Math.min(300, s.photo_zoom || 100)) / 100;
@@ -5715,6 +5773,7 @@
           div.classList.remove('drag-over');
           const pid = e.dataTransfer.getData('text/plain');
           if (pid) {
+            pushLayoutHistory();
             curSlots[i].photo_id = pid;
             curSlots[i].photo_zoom = 100;
             curSlots[i].photo_pan_x = 0;
@@ -5735,6 +5794,7 @@
             return;
           }
           if (e.target.classList.contains('slot-clear-btn')) {
+            pushLayoutHistory();
             curSlots[i].photo_id = '';
             curSlots[i].photo_zoom = 100;
             curSlots[i].photo_pan_x = 0;
@@ -5743,6 +5803,8 @@
             renderLayoutAll();
             return;
           }
+          const preDragSnap = snapshotLayoutState();
+          let dragMutated = false;
           const isResize = e.target.classList.contains('resize-handle');
           let activeIdx = i;
           if (!isResize && layoutCropSlot !== i && e.altKey) {
@@ -5750,6 +5812,7 @@
             copy.z = getNextLayoutZ(curPage);
             curSlots.push(copy);
             activeIdx = curSlots.length - 1;
+            dragMutated = true;
           }
           const isCtrlPan = !isResize && e.ctrlKey && !e.altKey && !!curSlots[activeIdx].photo_id;
           const prevCropSlot = layoutCropSlot;
@@ -5769,6 +5832,7 @@
           const targets = getSnapTargets('slot', activeIdx);
 
           const onMove = (ev) => {
+            dragMutated = true;
             if (isPhotoPan) {
               const dx = ev.clientX - startX;
               const dy = ev.clientY - startY;
@@ -5817,6 +5881,12 @@
           const onUp = () => {
             window.removeEventListener('mousemove', onMove);
             window.removeEventListener('mouseup', onUp);
+            if (dragMutated) {
+              layoutUndoStack.push(preDragSnap);
+              if (layoutUndoStack.length > 50) layoutUndoStack.shift();
+              layoutRedoStack.length = 0;
+              updateUndoRedoButtons();
+            }
             if (isCtrlPan && prevCropSlot !== activeIdx) {
               layoutCropSlot = prevCropSlot;
               renderLayoutCanvas();
@@ -5896,6 +5966,8 @@
           e.stopPropagation();
           const isResize = e.target.classList.contains('resize-handle');
           if (isEditing && !isResize) return;
+          const preDragSnap = snapshotLayoutState();
+          let dragMutated = false;
           let activeTIdx = i;
           if (!isResize && e.altKey) {
             const copy = JSON.parse(JSON.stringify(curTexts[i]));
@@ -5903,6 +5975,7 @@
             copy.z = getNextLayoutZ(curPage);
             curTexts.push(copy);
             activeTIdx = curTexts.length - 1;
+            dragMutated = true;
           }
           layoutSelectedText = activeTIdx;
           layoutSelectedSlot = -1;
@@ -5915,6 +5988,7 @@
           const targets = getSnapTargets('text', activeTIdx);
 
           const onMove = (ev) => {
+            dragMutated = true;
             const dxPct = ((ev.clientX - startX) / rect.width) * 100;
             const dyPct = ((ev.clientY - startY) / rect.height) * 100;
             const activeVX = [], activeHY = [];
@@ -5951,9 +6025,11 @@
           const onUp = () => {
             window.removeEventListener('mousemove', onMove);
             window.removeEventListener('mouseup', onUp);
-            if (isCtrlPan && prevCropSlot !== activeIdx) {
-              layoutCropSlot = prevCropSlot;
-              renderLayoutCanvas();
+            if (dragMutated) {
+              layoutUndoStack.push(preDragSnap);
+              if (layoutUndoStack.length > 50) layoutUndoStack.shift();
+              layoutRedoStack.length = 0;
+              updateUndoRedoButtons();
             }
             drawSnapLines([], []);
           };
@@ -6234,6 +6310,7 @@
         const decoder = new TextDecoder();
         let buffer = '';
         let added = [];
+        let allPhotos = [];
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -6249,13 +6326,19 @@
             }
             if (ev.type === 'done') {
               added = ev.added || [];
-              layoutPhotos = ev.photos || layoutPhotos;
+              allPhotos = ev.photos || [];
             }
           }
         }
 
         if (assignSlotIdx >= 0 && added.length > 0 && layoutPages[layoutActivePage].slots[assignSlotIdx]) {
+          pushLayoutHistory();
           layoutPages[layoutActivePage].slots[assignSlotIdx].photo_id = added[0].id;
+        }
+        for (const p of allPhotos) layoutPhotoMeta[p.id] = p;
+        for (const p of added) {
+          layoutPhotoMeta[p.id] = p;
+          if (!layoutPhotos.some((x) => x.id === p.id)) layoutPhotos.push(p);
         }
         renderLayoutAll();
         statusLeft.textContent = added.length > 0
@@ -6467,6 +6550,8 @@
         window.addEventListener('mouseup', onUp);
       });
     }
+    if (lEls.btnUndo) lEls.btnUndo.addEventListener('click', undoLayout);
+    if (lEls.btnRedo) lEls.btnRedo.addEventListener('click', redoLayout);
     lEls.paper.addEventListener('mousedown', () => { layoutSelectedSlot = -1; layoutSelectedText = -1; layoutEditingText = -1; layoutCropSlot = -1; renderLayoutCanvas(); });
     lEls.btnCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
     if (lEls.btnBannerCancel) lEls.btnBannerCancel.addEventListener('click', () => { if (layoutAbortCtrl) layoutAbortCtrl.abort(); });
@@ -6784,12 +6869,15 @@
     lEls.photoTray.addEventListener('click', async (e) => {
       if (e.target.closest('#btnLayoutLoadPhotos')) { openLayoutPhotoFolder(); return; }
       if (e.target.closest('#btnLayoutClearTray')) {
+        const keepIDs = Array.from(getUsedLayoutPhotoIDs());
         layoutPhotos = [];
-        for (const pg of layoutPages) {
-          for (const sl of pg.slots) sl.photo_id = '';
-        }
-        await fetch('/api/layout/clear-photos', { method: 'POST' }).catch(() => {});
+        await fetch('/api/layout/clear-photos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keep_ids: keepIDs }),
+        }).catch(() => {});
         renderLayoutAll();
+        statusLeft.textContent = currentLang === 'id' ? 'Tray foto dibersihkan (foto di kanvas tetap aman)' : 'Photo tray cleared (canvas photos kept)';
         return;
       }
       const item = e.target.closest('[data-tray-id]');
@@ -6891,6 +6979,7 @@
 
     function duplicateLayoutSelected() {
       copyLayoutSelected();
+      pushLayoutHistory();
       pasteLayoutSelected();
     }
 
@@ -6902,6 +6991,7 @@
       else if (layoutSelectedText >= 0 && pg.texts[layoutSelectedText]) targetRef = pg.texts[layoutSelectedText];
       if (!targetRef || items.length < 2) return;
 
+      pushLayoutHistory();
       const idx = items.findIndex((it) => it.ref === targetRef);
       if (idx < 0) return;
       const [picked] = items.splice(idx, 1);
@@ -6915,6 +7005,7 @@
     }
 
     lEls.btnAddSlot.addEventListener('click', () => {
+      pushLayoutHistory();
       const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
       pg.slots.push({ x: 30, y: 24, w: 38, h: 50, photo_id: '', z: getNextLayoutZ(pg) });
       layoutSelectedSlot = pg.slots.length - 1;
@@ -6924,6 +7015,7 @@
     if (lEls.btnDupSlot) lEls.btnDupSlot.addEventListener('click', duplicateLayoutSelected);
     if (lEls.btnAddText) {
       lEls.btnAddText.addEventListener('click', () => {
+        pushLayoutHistory();
         const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
         pg.texts.push({
           id: 'txt_' + Date.now(),
@@ -6956,10 +7048,12 @@
     lEls.btnDelSlot.addEventListener('click', () => {
       const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
       if (layoutSelectedSlot >= 0) {
+        pushLayoutHistory();
         pg.slots.splice(layoutSelectedSlot, 1);
         layoutSelectedSlot = -1;
         renderLayoutAll();
       } else if (layoutSelectedText >= 0) {
+        pushLayoutHistory();
         pg.texts.splice(layoutSelectedText, 1);
         layoutSelectedText = -1;
         renderLayoutAll();
@@ -6967,6 +7061,7 @@
     });
     lEls.btnAutoFill.addEventListener('click', () => {
       if (layoutPhotos.length === 0) { openLayoutPhotoFolder(); return; }
+      pushLayoutHistory();
       const used = getUsedLayoutPhotoIDs();
       const unused = layoutPhotos.filter((p) => !used.has(p.id));
       let ptr = 0;
@@ -7200,7 +7295,9 @@
     window.addEventListener('keydown', (e) => {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
-      if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'n' && activeMode === 'layout') { e.preventDefault(); runFileCommand('new-page'); }
+      if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'z' && activeMode === 'layout') { e.preventDefault(); undoLayout(); }
+      else if (((e.ctrlKey && e.key.toLowerCase() === 'y') || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'z')) && activeMode === 'layout') { e.preventDefault(); redoLayout(); }
+      else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'n' && activeMode === 'layout') { e.preventDefault(); runFileCommand('new-page'); }
       else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); runFileCommand('open-primary'); }
       else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'o' && (activeMode === 'layout' || activeMode === 'frame')) { e.preventDefault(); runFileCommand('open-project'); }
       else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); runFileCommand('save-primary'); }

@@ -478,7 +478,15 @@ func main() {
 	})
 
 	mux.HandleFunc("/api/layout/clear-photos", func(w http.ResponseWriter, r *http.Request) {
-		layoutStore.Reset()
+		var body struct {
+			KeepIDs []string `json:"keep_ids"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		if len(body.KeepIDs) > 0 {
+			layoutStore.ClearUnused(body.KeepIDs)
+		} else {
+			layoutStore.Reset()
+		}
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})
 
