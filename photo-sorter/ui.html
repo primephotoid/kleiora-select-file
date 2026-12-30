@@ -371,8 +371,18 @@
     }
 
     .free-slot.cropping img {
-      opacity: 0.88;
+      opacity: 0.48;
+      filter: blur(0.6px);
       outline: 1px dashed rgba(255, 255, 255, 0.55);
+    }
+
+    .slot-crop-frame {
+      position: absolute;
+      inset: 0;
+      border: 2px solid #38bdf8;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 5;
     }
 
     .slot-crop-btn {
@@ -2560,7 +2570,7 @@
                 <option value="1.6">Kuat (Strong)</option>
               </select>
             </div>
-            <div style="font-size:10px; color:var(--muted); margin-top:2px;">Tahan Ctrl saat geser untuk bebas magnet · Alt+Drag untuk copy kotak/teks</div>
+            <div style="font-size:10px; color:var(--muted); margin-top:2px;">Tahan Ctrl+Drag untuk geser foto · Alt+Drag untuk copy · Shift saat geser untuk bebas magnet</div>
           </div>
 
           <div class="field-group">
@@ -4899,7 +4909,7 @@
         <p>Design print-ready album pages at 300 DPI with default or custom sizes, soft magnetic snapping, text/typography, Lightroom-style presets, and <code>.klayout</code> project files.</p>
         <ul>
           <li><strong>Quick Tools (Single Keys):</strong> <code>T</code> Add Text, <code>K</code> or <code>R</code> Add Photo Slot, <code>A</code> Auto-Fill Photos, <code>P</code> Open Template Page, <code>G</code> Toggle Magnet/Snap, <code>F</code> Toggle Center Fold, <code>M</code> Toggle Safe Margin.</li>
-          <li><strong>Edit &amp; Arrange:</strong> <code>Alt + Drag</code> Duplicate Slot/Text, <code>Ctrl+D</code> Duplicate, <code>Shift + Drag</code> Pan Photo Inside Slot, <code>Mouse Wheel</code> Zoom Photo Inside Slot, <code>← ↑ → ↓</code> Nudge (<code>Shift+Arrow</code> faster), <code>[</code> / <code>]</code> Send Backward / Bring Forward (<code>Ctrl+[</code> / <code>Ctrl+]</code> Back / Front), <code>Delete</code> or <code>Backspace</code> Remove Selected.</li>
+          <li><strong>Edit &amp; Arrange:</strong> <code>Ctrl + Drag</code> Pan Photo Inside Slot (or click <strong>Atur Foto</strong> / double-click), <code>Alt + Drag</code> Duplicate Slot/Text, <code>Ctrl+D</code> Duplicate, <code>Mouse Wheel</code> Zoom Photo Inside Slot, <code>Shift + Drag</code> Bypass Magnet, <code>← ↑ → ↓</code> Nudge (<code>Shift+Arrow</code> faster), <code>[</code> / <code>]</code> Send Backward / Bring Forward (<code>Ctrl+[</code> / <code>Ctrl+]</code> Back / Front), <code>Delete</code> or <code>Backspace</code> Remove Selected.</li>
           <li><strong>Pages, Projects &amp; Export:</strong> <code>Ctrl+N</code> New Page, <code>Ctrl+O</code> Add Photos, <code>Ctrl+S</code> Save Custom Template, <code>Ctrl+Shift+S</code> Save Project (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Open Project (<code>.klayout</code>), <code>Ctrl+E</code> Export All Pages, <code>Ctrl+Shift+E</code> Export Current Page.</li>
           <li><strong>Lightroom-Style Presets:</strong> Saved templates have no accidental <code>×</code> button. <strong>Right-click</strong> any custom template to Apply, Rename, or Delete (with confirmation).</li>
         </ul>
@@ -5033,7 +5043,7 @@
         <p>Susun halaman album siap cetak 300 DPI dengan magnet lembut, penyesuaian foto dalam slot, teks &amp; tipografi, preset ala Lightroom, serta simpan proyek sementara (<code>.klayout</code>).</p>
         <ul>
           <li><strong>Shortcut Tambah &amp; Alat Cepat (1 Tombol):</strong> <code>T</code> Tambah Teks, <code>K</code> atau <code>R</code> Tambah Kotak Foto, <code>A</code> Auto-Fill Foto ke Kotak Kosong, <code>P</code> Buka Template Page, <code>G</code> Nyala/Matikan Magnet, <code>F</code> Nyala/Matikan Lipatan Tengah (Fold), <code>M</code> Nyala/Matikan Batas Aman (Safe Margin).</li>
-          <li><strong>Shortcut Edit, Copy &amp; Layer:</strong> <code>Alt + Drag</code> Copy/Duplikat Kotak atau Teks, <code>Ctrl+D</code> Duplikat, <code>Shift + Drag</code> Geser Foto di Dalam Slot, <code>Scroll Mouse</code> Zoom Foto di Dalam Slot, <code>← ↑ → ↓</code> Geser Posisi (<code>Shift + Panah</code> lebih cepat), <code>[</code> / <code>]</code> Mundur / Maju 1 Layer (<code>Ctrl+[</code> / <code>Ctrl+]</code> Paling Belakang / Depan), <code>Delete</code> atau <code>Backspace</code> Hapus Kotak/Teks Terpilih.</li>
+          <li><strong>Shortcut Edit, Copy &amp; Layer:</strong> <code>Ctrl + Drag</code> Geser Foto di Dalam Slot (atau klik <strong>Atur Foto</strong> / klik 2x), <code>Alt + Drag</code> Copy/Duplikat Kotak atau Teks, <code>Ctrl+D</code> Duplikat, <code>Scroll Mouse</code> Zoom Foto di Dalam Slot, <code>Shift + Drag</code> Bebas Magnet, <code>← ↑ → ↓</code> Geser Posisi (<code>Shift + Panah</code> lebih cepat), <code>[</code> / <code>]</code> Mundur / Maju 1 Layer (<code>Ctrl+[</code> / <code>Ctrl+]</code> Paling Belakang / Depan), <code>Delete</code> atau <code>Backspace</code> Hapus Kotak/Teks Terpilih.</li>
           <li><strong>Shortcut Halaman, Project &amp; Ekspor:</strong> <code>Ctrl+N</code> Halaman Baru, <code>Ctrl+O</code> Tambah Foto, <code>Ctrl+S</code> Simpan Template Custom, <code>Ctrl+Shift+S</code> Simpan Project Sementara (<code>.klayout</code>), <code>Ctrl+Shift+O</code> Buka Project (<code>.klayout</code>), <code>Ctrl+E</code> Ekspor Semua Halaman, <code>Ctrl+Shift+E</code> Ekspor Halaman Ini, <code>Ctrl+Backspace</code> Hapus Halaman.</li>
           <li><strong>Preset Ala Lightroom:</strong> Template custom tidak memakai tombol <code>×</code> agar tidak terhapus tidak sengaja. <strong>Klik Kanan</strong> pada template custom untuk Terapkan, Ganti Nama, atau Hapus (dengan konfirmasi).</li>
         </ul>
@@ -5621,7 +5631,7 @@
           const leftPct = -(overX / 2) * (1 - panX / 100);
           const topPct = -(overY / 2) * (1 - panY / 100);
           const cropLabel = isCropping ? 'Selesai' : 'Atur Foto';
-          div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" /><button type="button" class="slot-crop-btn" title="Geser & Zoom Foto ala SCRL">${cropLabel}</button><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
+          div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" />${isCropping ? '<div class="slot-crop-frame"></div>' : ''}<button type="button" class="slot-crop-btn" title="Geser & Zoom Foto ala SCRL">${cropLabel}</button><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
         } else {
           div.innerHTML = `<span>${currentLang === 'id' ? 'Kotak' : 'Slot'} ${i + 1}</span><span style="font-size:9.5px; opacity:0.65;">${currentLang === 'id' ? 'Klik 2x / tarik foto' : 'Double-click or drop photo'}</span><div class="resize-handle"></div>`;
         }
@@ -5693,10 +5703,16 @@
             curSlots.push(copy);
             activeIdx = curSlots.length - 1;
           }
-          if (layoutCropSlot !== i) layoutCropSlot = -1;
+          const isCtrlPan = !isResize && e.ctrlKey && !e.altKey && !!curSlots[activeIdx].photo_id;
+          const prevCropSlot = layoutCropSlot;
+          if (isCtrlPan) {
+            layoutCropSlot = activeIdx;
+          } else if (layoutCropSlot !== i) {
+            layoutCropSlot = -1;
+          }
           layoutSelectedSlot = activeIdx;
           layoutSelectedText = -1;
-          const isPhotoPan = !isResize && (layoutCropSlot === activeIdx || (!e.altKey && e.shiftKey)) && !!curSlots[activeIdx].photo_id;
+          const isPhotoPan = !isResize && (layoutCropSlot === activeIdx || isCtrlPan) && !!curSlots[activeIdx].photo_id;
           renderLayoutCanvas();
 
           const rect = lEls.paper.getBoundingClientRect();
@@ -5716,7 +5732,7 @@
             const dxPct = ((ev.clientX - startX) / rect.width) * 100;
             const dyPct = ((ev.clientY - startY) / rect.height) * 100;
             const activeVX = [], activeHY = [];
-            const useSnap = snapEnabled && !ev.ctrlKey && SNAP_TOL > 0;
+            const useSnap = snapEnabled && !ev.shiftKey && SNAP_TOL > 0;
             if (isResize) {
               let nextW = Math.max(6, Math.min(100 - orig.x, orig.w + dxPct));
               let nextH = Math.max(6, Math.min(100 - orig.y, orig.h + dyPct));
@@ -5753,6 +5769,10 @@
           const onUp = () => {
             window.removeEventListener('mousemove', onMove);
             window.removeEventListener('mouseup', onUp);
+            if (isCtrlPan && prevCropSlot !== activeIdx) {
+              layoutCropSlot = prevCropSlot;
+              renderLayoutCanvas();
+            }
             drawSnapLines([], []);
           };
           window.addEventListener('mousemove', onMove);
@@ -5883,6 +5903,10 @@
           const onUp = () => {
             window.removeEventListener('mousemove', onMove);
             window.removeEventListener('mouseup', onUp);
+            if (isCtrlPan && prevCropSlot !== activeIdx) {
+              layoutCropSlot = prevCropSlot;
+              renderLayoutCanvas();
+            }
             drawSnapLines([], []);
           };
           window.addEventListener('mousemove', onMove);
