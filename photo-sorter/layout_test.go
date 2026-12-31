@@ -118,7 +118,7 @@ func TestLayoutProjectRoundtripAndTextExport(t *testing.T) {
 
 	targetDir, err := st2.ExportPagesWithProgress(nil, LayoutExportRequest{
 		OutputDir:  outDir,
-		FolderName: "ProjectExport",
+		FolderName: "",
 		WidthPx:    400,
 		HeightPx:   300,
 		DPI:        300,
@@ -132,6 +132,9 @@ func TestLayoutProjectRoundtripAndTextExport(t *testing.T) {
 	}, nil)
 	if err != nil {
 		t.Fatalf("ExportPagesWithProgress failed: %v", err)
+	}
+	if targetDir != outDir {
+		t.Fatalf("expected direct export to %s without subfolder, got %s", outDir, targetDir)
 	}
 	if _, err := os.Stat(filepath.Join(targetDir, "Page_01.jpg")); err != nil {
 		t.Fatalf("expected Page_01.jpg: %v", err)

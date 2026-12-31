@@ -723,10 +723,13 @@ func (s *LayoutStore) ExportPagesWithProgress(ctx context.Context, req LayoutExp
 		dpi = 300
 	}
 
-	safeFolder := SanitizeFolderName(req.FolderName)
-	targetDir := filepath.Join(outBase, safeFolder)
-	if err := os.MkdirAll(targetDir, 0o755); err != nil {
-		return "", fmt.Errorf("failed to create output folder: %w", err)
+	targetDir := outBase
+	if strings.TrimSpace(req.FolderName) != "" {
+		safeFolder := SanitizeFolderName(req.FolderName)
+		targetDir = filepath.Join(outBase, safeFolder)
+		if err := os.MkdirAll(targetDir, 0o755); err != nil {
+			return "", fmt.Errorf("failed to create output folder: %w", err)
+		}
 	}
 
 	bg := parseHexColor(req.BgColor)
