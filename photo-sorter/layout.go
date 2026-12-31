@@ -27,6 +27,9 @@ type LayoutSlot struct {
 	PhotoZoom float64 `json:"photo_zoom,omitempty"`
 	PhotoPanX float64 `json:"photo_pan_x,omitempty"`
 	PhotoPanY float64 `json:"photo_pan_y,omitempty"`
+	Exposure  int     `json:"exposure,omitempty"`
+	Contrast  int     `json:"contrast,omitempty"`
+	Shadows   int     `json:"shadows,omitempty"`
 	Z         int     `json:"z,omitempty"`
 }
 
@@ -497,11 +500,11 @@ func parseHexColor(hexStr string) color.RGBA {
 // drawCoverScaled draws src into dstRect on dst using aspect-fill center cropping
 // with bilinear interpolation for crisp print output.
 func drawCoverScaled(dst *image.RGBA, dstRect image.Rectangle, src image.Image) {
-	drawCoverScaledWithAdjust(dst, dstRect, src, 100, 0, 0)
+	drawCoverScaledWithAdjust(dst, dstRect, src, 100, 0, 0, 0, 0, 0)
 }
 
-// drawCoverScaledWithAdjust draws src into dstRect on dst with zoom (%) and panX/panY (-100..100%).
-func drawCoverScaledWithAdjust(dst *image.RGBA, dstRect image.Rectangle, src image.Image, zoomPct, panXPct, panYPct float64) {
+// drawCoverScaledWithAdjust draws src into dstRect on dst with zoom (%), panX/panY (-100..100%), and Exposure/Contrast/Shadows (-100..100).
+func drawCoverScaledWithAdjust(dst *image.RGBA, dstRect image.Rectangle, src image.Image, zoomPct, panXPct, panYPct float64, exposure, contrast, shadows int) {
 	dstRect = dstRect.Intersect(dst.Bounds())
 	dw := dstRect.Dx()
 	dh := dstRect.Dy()
@@ -568,6 +571,7 @@ func drawCoverScaledWithAdjust(dst *image.RGBA, dstRect image.Rectangle, src ima
 
 	maxSX := srcRGBA.Bounds().Dx() - 1
 	maxSY := srcRGBA.Bounds().Dy() - 1
+	toneLUT := buildFrameToneLUT(FrameCropAdjust{Exposure: exposure, Contrast: contrast, Shadows: shadows})
 
 	for y := 0; y < dh; y++ {
 		fy := cropY + (float64(y)+0.5)*cropH/float64(dh) - 0.5
@@ -616,11 +620,14 @@ func drawCoverScaledWithAdjust(dst *image.RGBA, dstRect image.Rectangle, src ima
 			r := float64(srcRGBA.Pix[p00])*w00 + float64(srcRGBA.Pix[p10])*w10 + float64(srcRGBA.Pix[p01])*w01 + float64(srcRGBA.Pix[p11])*w11
 			g := float64(srcRGBA.Pix[p00+1])*w00 + float64(srcRGBA.Pix[p10+1])*w10 + float64(srcRGBA.Pix[p01+1])*w01 + float64(srcRGBA.Pix[p11+1])*w11
 			b := float64(srcRGBA.Pix[p00+2])*w00 + float64(srcRGBA.Pix[p10+2])*w10 + float64(srcRGBA.Pix[p01+2])*w01 + float64(srcRGBA.Pix[p11+2])*w11
+			if toneLUT.active {
+				r, g, b = toneLUT.apply(r, g, b)
+			}
 
 			dp := dstOff + x*4
-			dst.Pix[dp] = uint8(math.Round(r))
-			dst.Pix[dp+1] = uint8(math.Round(g))
-			dst.Pix[dp+2] = uint8(math.Round(b))
+			dst.Pix[dp] = clampUint8(r)
+			dst.Pix[dp+1] = clampUint8(g)
+			dst.Pix[dp+2] = clampUint8(b)
 			dst.Pix[dp+3] = 255
 		}
 	}
@@ -768,7 +775,7 @@ func (s *LayoutStore) ExportPagesWithProgress(ctx context.Context, req LayoutExp
 				y0 := int(math.Round((slot.Y / 100.0) * float64(hPx)))
 				x1 := int(math.Round(((slot.X + slot.W) / 100.0) * float64(wPx)))
 				y1 := int(math.Round(((slot.Y + slot.H) / 100.0) * float64(hPx)))
-				drawCoverScaledWithAdjust(canvas, image.Rect(x0, y0, x1, y1), photoImg, slot.PhotoZoom, slot.PhotoPanX, slot.PhotoPanY)
+				drawCoverScaledWithAdjust(canvas, image.Rect(x0, y0, x1, y1), photoImg, slot.PhotoZoom, slot.PhotoPanX, slot.PhotoPanY, slot.Exposure, slot.Contrast, slot.Shadows)
 			} else {
 				txt := it.text
 				if txt.StampPNG == "" {

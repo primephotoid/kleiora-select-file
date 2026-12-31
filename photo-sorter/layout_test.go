@@ -125,7 +125,7 @@ func TestLayoutProjectRoundtripAndTextExport(t *testing.T) {
 		BgColor:    "#141414",
 		Pages: []LayoutPage{
 			{
-				Slots: []LayoutSlot{{X: 10, Y: 10, W: 50, H: 80, PhotoID: restored[0].ID, PhotoZoom: 150, PhotoPanX: 25, PhotoPanY: -20, Z: 1}},
+				Slots: []LayoutSlot{{X: 10, Y: 10, W: 50, H: 80, PhotoID: restored[0].ID, PhotoZoom: 150, PhotoPanX: 25, PhotoPanY: -20, Exposure: 30, Contrast: 15, Shadows: 25, Z: 1}},
 				Texts: []LayoutText{{ID: "t1", X: 62, Y: 30, W: 30, H: 20, Text: "Hello", Z: 2, StampPNG: stampURL}},
 			},
 		},

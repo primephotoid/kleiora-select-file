@@ -2654,6 +2654,23 @@
             </div>
           </div>
 
+          <div id="layoutLightGroup" class="field-group">
+            <div class="field-head">
+              <span>Cahaya Foto (Slot)</span>
+              <button id="btnLayoutLightReset" type="button" class="link-btn">Reset</button>
+            </div>
+            <div id="layoutLightHint" style="font-size:10.5px; color:var(--muted);">Pilih kotak foto di kanvas untuk mengatur cahaya.</div>
+            <div id="layoutLightControls" class="hidden" style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+              <div class="wm-slider-row"><span>Exposure</span><span class="val-pill" id="layoutValExp">0</span></div>
+              <input id="layoutSliderExp" type="range" min="-100" max="100" step="2" value="0" />
+              <div class="wm-slider-row"><span>Contrast</span><span class="val-pill" id="layoutValCon">0</span></div>
+              <input id="layoutSliderCon" type="range" min="-100" max="100" step="2" value="0" />
+              <div class="wm-slider-row"><span>Shadows</span><span class="val-pill" id="layoutValShd">0</span></div>
+              <input id="layoutSliderShd" type="range" min="-100" max="100" step="2" value="0" />
+              <button id="btnLayoutLightApplyAll" type="button" class="btn-sec" style="margin-top:2px; font-size:11px;">Terapkan ke Semua Foto</button>
+            </div>
+          </div>
+
           <div id="layoutErrorBox" class="error-banner hidden"></div>
 
           <div class="action-area">
@@ -5243,6 +5260,17 @@
       btnTxtAlignL: document.getElementById('btnTxtAlignL'),
       btnTxtAlignC: document.getElementById('btnTxtAlignC'),
       btnTxtAlignR: document.getElementById('btnTxtAlignR'),
+      lightGroup: document.getElementById('layoutLightGroup'),
+      lightHint: document.getElementById('layoutLightHint'),
+      lightControls: document.getElementById('layoutLightControls'),
+      btnLightReset: document.getElementById('btnLayoutLightReset'),
+      sliderExp: document.getElementById('layoutSliderExp'),
+      valExp: document.getElementById('layoutValExp'),
+      sliderCon: document.getElementById('layoutSliderCon'),
+      valCon: document.getElementById('layoutValCon'),
+      sliderShd: document.getElementById('layoutSliderShd'),
+      valShd: document.getElementById('layoutValShd'),
+      btnLightApplyAll: document.getElementById('btnLayoutLightApplyAll'),
       btnOpenTplPage: document.getElementById('btnOpenTplPage'),
       btnCreateTplMode: document.getElementById('btnCreateTplMode'),
       tplCreateBanner: document.getElementById('layoutTplCreateBanner'),
@@ -5425,6 +5453,8 @@
     let layoutClipboard = null;
     let layoutPhotos = [];
     const layoutPhotoMeta = {};
+    const layoutThumbBaseCache = {};
+    const layoutTonedThumbCache = {};
     let layoutSavedTpls = [];
     let layoutExporting = false;
     let layoutAbortCtrl = null;
@@ -5594,6 +5624,27 @@
       if (lEls.btnLayerFwd) lEls.btnLayerFwd.disabled = !hasAny;
       if (lEls.btnLayerFront) lEls.btnLayerFront.disabled = !hasAny;
 
+      if (lEls.lightControls && lEls.lightHint) {
+        if (hasSlot && hasSlot.photo_id) {
+          lEls.lightHint.classList.add('hidden');
+          lEls.lightControls.classList.remove('hidden');
+          const exp = Math.round(hasSlot.exposure || 0);
+          const con = Math.round(hasSlot.contrast || 0);
+          const shd = Math.round(hasSlot.shadows || 0);
+          if (lEls.sliderExp) lEls.sliderExp.value = exp;
+          if (lEls.valExp) lEls.valExp.textContent = exp > 0 ? `+${exp}` : String(exp);
+          if (lEls.sliderCon) lEls.sliderCon.value = con;
+          if (lEls.valCon) lEls.valCon.textContent = con > 0 ? `+${con}` : String(con);
+          if (lEls.sliderShd) lEls.sliderShd.value = shd;
+          if (lEls.valShd) lEls.valShd.textContent = shd > 0 ? `+${shd}` : String(shd);
+          if (lEls.btnLightReset) lEls.btnLightReset.disabled = (exp === 0 && con === 0 && shd === 0);
+        } else {
+          lEls.lightHint.classList.remove('hidden');
+          lEls.lightControls.classList.add('hidden');
+          if (lEls.btnLightReset) lEls.btnLightReset.disabled = true;
+        }
+      }
+
       if (lEls.textGroup) {
         if (hasText) {
           lEls.textGroup.classList.remove('hidden');
@@ -5737,9 +5788,35 @@
           const leftPct = -(overX / 2) * (1 - panX / 100);
           const topPct = -(overY / 2) * (1 - panY / 100);
           const cropLabel = isCropping ? 'Selesai' : 'Atur Foto';
-          div.innerHTML = `<img src="/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" />${isCropping ? '<div class="slot-crop-frame"></div>' : ''}<button type="button" class="slot-crop-btn" title="Geser & Zoom Foto ala SCRL">${cropLabel}</button><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
+          const exp = Math.round(s.exposure || 0);
+          const con = Math.round(s.contrast || 0);
+          const shd = Math.round(s.shadows || 0);
+          const toneKey = `${s.photo_id}|${exp}|${con}|${shd}`;
+          const imgSrc = (exp === 0 && con === 0 && shd === 0)
+            ? `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`
+            : (layoutTonedThumbCache[toneKey] || `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`);
+          div.innerHTML = `<img src="${imgSrc}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" />${isCropping ? '<div class="slot-crop-frame"></div>' : ''}<button type="button" class="slot-crop-btn" title="Geser & Zoom Foto ala SCRL">${cropLabel}</button><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
+          const imgEl = div.querySelector('img');
+          if (imgEl && (exp !== 0 || con !== 0 || shd !== 0) && !layoutTonedThumbCache[toneKey]) {
+            const applySlotTonePreview = (baseImg) => {
+              const toned = getTonedPhotoCanvas(`layout_${s.photo_id}`, baseImg, { exposure: exp, contrast: con, shadows: shd });
+              if (toned && toned instanceof HTMLCanvasElement) {
+                const url = toned.toDataURL('image/jpeg', 0.85);
+                layoutTonedThumbCache[toneKey] = url;
+                if (imgEl.isConnected) imgEl.src = url;
+              }
+            };
+            const cachedBase = layoutThumbBaseCache[s.photo_id];
+            if (cachedBase && cachedBase.complete && cachedBase.naturalWidth > 0) {
+              applySlotTonePreview(cachedBase);
+            } else {
+              const baseImg = cachedBase || new Image();
+              layoutThumbBaseCache[s.photo_id] = baseImg;
+              baseImg.onload = () => applySlotTonePreview(baseImg);
+              if (!baseImg.src) baseImg.src = `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`;
+            }
+          }
           if (!pItem || !pItem.width || !pItem.height) {
-            const imgEl = div.querySelector('img');
             if (imgEl) {
               imgEl.addEventListener('load', () => {
                 if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
@@ -6627,6 +6704,55 @@
         renderLayoutAll();
       }
     });
+
+    // Slot Photo Light Controls (Exposure, Contrast, Shadows)
+    let layoutLightDragSnapped = false;
+    const bindLayoutLightSlider = (sliderEl, field) => {
+      if (!sliderEl) return;
+      sliderEl.addEventListener('pointerdown', () => { layoutLightDragSnapped = false; });
+      sliderEl.addEventListener('input', () => {
+        const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+        const sl = pg.slots[layoutSelectedSlot];
+        if (!sl || !sl.photo_id) return;
+        if (!layoutLightDragSnapped) {
+          pushLayoutHistory();
+          layoutLightDragSnapped = true;
+        }
+        sl[field] = parseInt(sliderEl.value, 10) || 0;
+        renderLayoutCanvas();
+      });
+    };
+    bindLayoutLightSlider(lEls.sliderExp, 'exposure');
+    bindLayoutLightSlider(lEls.sliderCon, 'contrast');
+    bindLayoutLightSlider(lEls.sliderShd, 'shadows');
+    if (lEls.btnLightReset) {
+      lEls.btnLightReset.addEventListener('click', () => {
+        const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+        const sl = pg.slots[layoutSelectedSlot];
+        if (!sl || !sl.photo_id) return;
+        pushLayoutHistory();
+        sl.exposure = 0; sl.contrast = 0; sl.shadows = 0;
+        renderLayoutCanvas();
+      });
+    }
+    if (lEls.btnLightApplyAll) {
+      lEls.btnLightApplyAll.addEventListener('click', () => {
+        const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+        const src = pg.slots[layoutSelectedSlot];
+        if (!src || !src.photo_id) return;
+        pushLayoutHistory();
+        const exp = src.exposure || 0, con = src.contrast || 0, shd = src.shadows || 0;
+        for (const p of layoutPages) {
+          for (const sl of ensureLayoutPage(p).slots) {
+            if (sl.photo_id) {
+              sl.exposure = exp; sl.contrast = con; sl.shadows = shd;
+            }
+          }
+        }
+        renderLayoutCanvas();
+        statusLeft.textContent = currentLang === 'id' ? 'Cahaya diterapkan ke semua foto' : 'Lighting applied to all photos';
+      });
+    }
 
     lEls.preset.addEventListener('change', () => {
       const p = LAYOUT_PRESETS_CM[lEls.preset.value];
