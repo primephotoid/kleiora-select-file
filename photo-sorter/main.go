@@ -539,6 +539,18 @@ func main() {
 		_, _ = w.Write(rec.ThumbJPEG)
 	})
 
+	mux.HandleFunc("/api/layout/preview", func(w http.ResponseWriter, r *http.Request) {
+		id := r.URL.Query().Get("id")
+		data, ok := layoutStore.GetPreviewJPEG(id)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(data)
+	})
+
 	mux.HandleFunc("/api/layout/templates", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			writeJSON(w, http.StatusOK, map[string]interface{}{"templates": loadLayoutTemplates()})

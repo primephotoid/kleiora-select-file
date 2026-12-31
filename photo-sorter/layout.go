@@ -100,9 +100,11 @@ type LayoutPhotoItem struct {
 }
 
 type layoutPhotoRecord struct {
-	Item      LayoutPhotoItem
-	FullPath  string
-	ThumbJPEG []byte
+	mu          sync.Mutex
+	Item        LayoutPhotoItem
+	FullPath    string
+	ThumbJPEG   []byte
+	PreviewJPEG []byte
 }
 
 type LayoutExportRequest struct {
@@ -252,6 +254,28 @@ func (s *LayoutStore) Get(id string) (*layoutPhotoRecord, bool) {
 	return r, ok
 }
 
+// GetPreviewJPEG returns a crisp 1600px bilinear JPEG preview for canvas slot display, lazily cached per photo.
+func (s *LayoutStore) GetPreviewJPEG(id string) ([]byte, bool) {
+	rec, ok := s.Get(id)
+	if !ok {
+		return nil, false
+	}
+	rec.mu.Lock()
+	defer rec.mu.Unlock()
+	if len(rec.PreviewJPEG) > 0 {
+		return rec.PreviewJPEG, true
+	}
+	img, err := decodePhotoUpright(rec.FullPath, rec.Item.IsRaw)
+	if err != nil {
+		return rec.ThumbJPEG, len(rec.ThumbJPEG) > 0
+	}
+	prev := resizeImageBilinear(img, 1600)
+	var buf bytes.Buffer
+	_ = jpeg.Encode(&buf, prev, &jpeg.Options{Quality: 90})
+	rec.PreviewJPEG = buf.Bytes()
+	return rec.PreviewJPEG, true
+}
+
 func (s *LayoutStore) LoadFromFolder(sourceDir string, includeSubfolders bool) ([]LayoutPhotoItem, error) {
 	paths, err := listAlbumPhotos(sourceDir, includeSubfolders)
 	if err != nil {
@@ -391,9 +415,9 @@ func loadLayoutPhotoRecord(sourceDir, fullPath string, seq int) (*layoutPhotoRec
 		return nil, err
 	}
 	b := img.Bounds()
-	thumb := resizeImage(img, 420)
+	thumb := resizeImageBilinear(img, 420)
 	var buf bytes.Buffer
-	_ = jpeg.Encode(&buf, thumb, &jpeg.Options{Quality: 82})
+	_ = jpeg.Encode(&buf, thumb, &jpeg.Options{Quality: 86})
 
 	id := fmt.Sprintf("lp%d", seq)
 	return &layoutPhotoRecord{

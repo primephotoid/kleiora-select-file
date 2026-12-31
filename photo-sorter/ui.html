@@ -43,45 +43,51 @@
       --progress-fill: #18181b;
       --splitter-hover: #a67828;
       --card-bg: #ffffff;
+      --accent-soft: rgba(166, 120, 40, 0.12);
+      --accent-tint: rgba(166, 120, 40, 0.22);
+      --accent-border: rgba(166, 120, 40, 0.65);
       --radius: 6px;
     }
 
-    /* Dark Mode: Pro Photo Workstation */
+    /* Dark Mode: Studio Charcoal & Slate Blue (Lightroom / Capture One inspired) */
     html[data-theme="dark"] {
-      --bg: #181818;
-      --topbar-bg: #141414;
-      --panel-left: #1c1c1c;
-      --panel-right: #161616;
-      --input-bg: #121212;
-      --border: #2a2a2a;
-      --border-subtle: #222222;
-      --text: #ececec;
-      --muted: #8a8a8a;
-      --accent: #d4a24c;
-      --accent-hover: #e0b25f;
-      --accent-text: #141414;
-      --gold: #d4a24c;
-      --seg-bg: #121212;
-      --seg-active: #2e2e2e;
-      --seg-active-text: #f5f5f5;
-      --btn-sec: #262626;
-      --btn-sec-hover: #303030;
-      --row-hover: #1f1f1f;
-      --tag-raw-bg: rgba(212, 162, 76, 0.14);
-      --tag-raw-text: #e2b86b;
+      --bg: #16171a;
+      --topbar-bg: #121316;
+      --panel-left: #1c1d21;
+      --panel-right: #141518;
+      --input-bg: #131418;
+      --border: #2a2c33;
+      --border-subtle: #22242a;
+      --text: #e8eaed;
+      --muted: #8b919d;
+      --accent: #3b7ddd;
+      --accent-hover: #518fe8;
+      --accent-text: #ffffff;
+      --gold: #5c98f0;
+      --seg-bg: #131418;
+      --seg-active: #2a2d36;
+      --seg-active-text: #f3f4f6;
+      --btn-sec: #24262d;
+      --btn-sec-hover: #2e313a;
+      --row-hover: #202228;
+      --tag-raw-bg: rgba(92, 152, 240, 0.14);
+      --tag-raw-text: #8bb9f8;
       --tag-img-bg: rgba(255, 255, 255, 0.08);
-      --tag-img-text: #b3b3b3;
-      --status-bg: #131313;
-      --ok: #4ade80;
-      --ok-bg: rgba(74, 222, 128, 0.1);
-      --warn: #fbbf24;
-      --warn-bg: rgba(251, 191, 36, 0.1);
+      --tag-img-text: #b4b9c2;
+      --status-bg: #121316;
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.12);
       --err: #f87171;
       --err-bg: rgba(248, 113, 113, 0.12);
-      --progress-track: #262626;
-      --progress-fill: #d4a24c;
-      --splitter-hover: #d4a24c;
-      --card-bg: #1f1f1f;
+      --progress-track: #262830;
+      --progress-fill: #4b8ae6;
+      --splitter-hover: #5c98f0;
+      --card-bg: #1e2026;
+      --accent-soft: rgba(92, 152, 240, 0.14);
+      --accent-tint: rgba(92, 152, 240, 0.24);
+      --accent-border: rgba(92, 152, 240, 0.65);
     }
 
     * { box-sizing: border-box; }
@@ -447,7 +453,7 @@
     }
 
     .free-text:hover {
-      border-color: rgba(212, 168, 83, 0.45);
+      border-color: var(--accent-border);
     }
 
     .free-text.selected {
@@ -635,8 +641,8 @@
 
     .tpl-preview-slot {
       position: absolute;
-      background: rgba(212, 168, 83, 0.25);
-      border: 1px solid rgba(212, 168, 83, 0.75);
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-border);
       border-radius: 1px;
     }
 
@@ -653,7 +659,7 @@
     }
 
     .tpl-create-banner {
-      background: rgba(212, 168, 83, 0.14);
+      background: var(--accent-soft);
       border-bottom: 1px solid var(--gold);
       padding: 6px 14px;
       display: flex;
@@ -688,11 +694,11 @@
       cursor: pointer;
     }
 
-    .tpl-ctx-item:hover { background: rgba(212, 168, 83, 0.16); color: var(--gold); }
+    .tpl-ctx-item:hover { background: var(--accent-soft); color: var(--gold); }
     .tpl-ctx-item.danger:hover { background: var(--err-bg); color: var(--err); }
 
     .layout-export-banner {
-      background: rgba(212, 168, 83, 0.12);
+      background: var(--accent-soft);
       border-bottom: 1px solid var(--gold);
       padding: 8px 14px;
       display: flex;
@@ -2132,7 +2138,7 @@
     .frame-canvas-box canvas { display: block; width: 100%; height: 100%; }
     .frame-crop-box {
       position: absolute;
-      border: 1.5px dashed rgba(212, 162, 76, 0.72);
+      border: 1.5px dashed var(--accent-border);
       pointer-events: none;
       box-sizing: border-box;
       z-index: 5;
@@ -2208,12 +2214,12 @@
       position: fixed; z-index: 9999; pointer-events: none;
       padding: 3px 8px; border-radius: 5px;
       background: rgba(18, 18, 22, 0.9); color: #ffffff;
-      border: 1px solid rgba(212, 162, 76, 0.6);
+      border: 1px solid var(--accent-border);
       font-size: 11.5px; font-weight: 700; font-family: Consolas, monospace;
       box-shadow: 0 4px 12px rgba(0,0,0,0.35);
       white-space: nowrap;
     }
-    .frame-rotate-hud.level { color: #f6d38b; border-color: #d4a24c; }
+    .frame-rotate-hud.level { color: #93c5fd; border-color: var(--gold); }
     .frame-straighten-grid {
       position: absolute; pointer-events: none; z-index: 4;
       opacity: 0; transition: opacity 0.12s;
@@ -5492,6 +5498,12 @@
     const layoutTonedThumbOrder = [];
     let layoutSavedTpls = [];
 
+    function clearLayoutPreviewCaches() {
+      for (const k of Object.keys(layoutThumbBaseCache)) delete layoutThumbBaseCache[k];
+      for (const k of Object.keys(layoutTonedThumbCache)) delete layoutTonedThumbCache[k];
+      layoutTonedThumbOrder.length = 0;
+    }
+
     function loadLayoutThumbBase(photoId, onReady) {
       const cached = layoutThumbBaseCache[photoId];
       if (cached && cached.img && cached.img.complete && cached.img.naturalWidth > 0) {
@@ -5509,7 +5521,7 @@
         const list = entry.waiters.splice(0, entry.waiters.length);
         for (const fn of list) fn(img);
       };
-      img.src = `/api/layout/thumb?id=${encodeURIComponent(photoId)}`;
+      img.src = `/api/layout/preview?id=${encodeURIComponent(photoId)}`;
     }
 
     function applyToneToSlotImgElement(s, imgEl, cacheKeySlot) {
@@ -5518,7 +5530,7 @@
       const con = Math.round(s.contrast || 0);
       const shd = Math.round(s.shadows || 0);
       if (exp === 0 && con === 0 && shd === 0) {
-        imgEl.src = `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`;
+        imgEl.src = `/api/layout/preview?id=${encodeURIComponent(s.photo_id)}`;
         return;
       }
       const toneKey = `${s.photo_id}|${exp}|${con}|${shd}`;
@@ -5532,7 +5544,7 @@
         const curCon = Math.round(s.contrast || 0);
         const curShd = Math.round(s.shadows || 0);
         if (curExp === 0 && curCon === 0 && curShd === 0) {
-          imgEl.src = `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`;
+          imgEl.src = `/api/layout/preview?id=${encodeURIComponent(s.photo_id)}`;
           return;
         }
         const curKey = `${s.photo_id}|${curExp}|${curCon}|${curShd}`;
@@ -5887,8 +5899,8 @@
           const shd = Math.round(s.shadows || 0);
           const toneKey = `${s.photo_id}|${exp}|${con}|${shd}`;
           const imgSrc = (exp === 0 && con === 0 && shd === 0)
-            ? `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`
-            : (layoutTonedThumbCache[toneKey] || `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`);
+            ? `/api/layout/preview?id=${encodeURIComponent(s.photo_id)}`
+            : (layoutTonedThumbCache[toneKey] || `/api/layout/preview?id=${encodeURIComponent(s.photo_id)}`);
           div.innerHTML = `<img src="${imgSrc}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" />${isCropping ? '<div class="slot-crop-frame"></div>' : ''}<button type="button" class="slot-crop-btn" title="Geser & Zoom Foto ala SCRL">${cropLabel}</button><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
           const imgEl = div.querySelector('img');
           if (imgEl && (exp !== 0 || con !== 0 || shd !== 0) && !layoutTonedThumbCache[toneKey]) {
@@ -6409,6 +6421,7 @@
         }
         if (!data) return;
 
+        clearLayoutPreviewCaches();
         const proj = data.project || {};
         layoutPhotos = data.photos || [];
         for (const p of layoutPhotos) layoutPhotoMeta[p.id] = p;
@@ -7336,6 +7349,7 @@
           });
           const data = await res.json();
           if (res.ok && data.photos) {
+            clearLayoutPreviewCaches();
             layoutPhotos = data.photos;
             for (const p of layoutPhotos) layoutPhotoMeta[p.id] = p;
             switchMode('layout');

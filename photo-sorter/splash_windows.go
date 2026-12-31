@@ -92,10 +92,10 @@ func showNativeSplash() {
 		className, _ := syscall.UTF16PtrFromString("KleioraFlowSplashClass")
 		titlePtr, _ := syscall.UTF16PtrFromString("Kleiora Flow")
 
-		bgBrush, _, _ := procCreateSolidBrush.Call(0x00141414)
-		goldBrush, _, _ := procCreateSolidBrush.Call(0x0053A8D4) // BGR for #D4A853
-		trackBrush, _, _ := procCreateSolidBrush.Call(0x002B2B2B)
-		borderBrush, _, _ := procCreateSolidBrush.Call(0x00363636)
+		bgBrush, _, _ := procCreateSolidBrush.Call(0x001A1716)     // BGR for #16171A
+		goldBrush, _, _ := procCreateSolidBrush.Call(0x00F0985C)   // BGR for #5C98F0 (Studio Blue)
+		trackBrush, _, _ := procCreateSolidBrush.Call(0x00332C2A)  // BGR for #2A2C33
+		borderBrush, _, _ := procCreateSolidBrush.Call(0x003A3431) // BGR for #31343A
 
 		titleFont, _, _ := procCreateFontW.Call(30, 0, 0, 0, 700, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(syscall.StringToUTF16Ptr("Segoe UI"))))
 		subFont, _, _ := procCreateFontW.Call(15, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(syscall.StringToUTF16Ptr("Segoe UI"))))
@@ -147,7 +147,7 @@ func showNativeSplash() {
 
 				// Subtitle
 				procSelectObject.Call(hdc, subFont)
-				procSetTextColor.Call(hdc, 0x0053A8D4)
+				procSetTextColor.Call(hdc, 0x00F0985C)
 				rcSub := rectWin{28, 88, splashW - 28, 114}
 				t2, _ := syscall.UTF16PtrFromString("Album Studio  ·  Print Ready 300 DPI")
 				procDrawTextW.Call(hdc, uintptr(unsafe.Pointer(t2)), ^uintptr(0), uintptr(unsafe.Pointer(&rcSub)), 0x00000001)
