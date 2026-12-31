@@ -826,6 +826,40 @@
       margin: 2px 0;
     }
 
+    .lr-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      background: transparent;
+      cursor: pointer;
+      margin: 1px 0;
+    }
+
+    .lr-slider:focus { outline: none; }
+
+    .lr-slider::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: #6b7280;
+    }
+
+    .lr-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 1.5px solid #18181b;
+      margin-top: -4.5px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .lr-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
     .wm-slider-row {
       display: flex;
       justify-content: space-between;
@@ -2662,11 +2696,11 @@
             <div id="layoutLightHint" style="font-size:10.5px; color:var(--muted);">Pilih kotak foto di kanvas untuk mengatur cahaya.</div>
             <div id="layoutLightControls" class="hidden" style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
               <div class="wm-slider-row"><span>Exposure</span><span class="val-pill" id="layoutValExp">0</span></div>
-              <input id="layoutSliderExp" type="range" min="-100" max="100" step="2" value="0" />
+              <input id="layoutSliderExp" class="lr-slider" type="range" min="-100" max="100" step="1" value="0" title="Klik 2x untuk reset 0" />
               <div class="wm-slider-row"><span>Contrast</span><span class="val-pill" id="layoutValCon">0</span></div>
-              <input id="layoutSliderCon" type="range" min="-100" max="100" step="2" value="0" />
+              <input id="layoutSliderCon" class="lr-slider" type="range" min="-100" max="100" step="1" value="0" title="Klik 2x untuk reset 0" />
               <div class="wm-slider-row"><span>Shadows</span><span class="val-pill" id="layoutValShd">0</span></div>
-              <input id="layoutSliderShd" type="range" min="-100" max="100" step="2" value="0" />
+              <input id="layoutSliderShd" class="lr-slider" type="range" min="-100" max="100" step="1" value="0" title="Klik 2x untuk reset 0" />
               <button id="btnLayoutLightApplyAll" type="button" class="btn-sec" style="margin-top:2px; font-size:11px;">Terapkan ke Semua Foto</button>
             </div>
           </div>
@@ -5455,7 +5489,66 @@
     const layoutPhotoMeta = {};
     const layoutThumbBaseCache = {};
     const layoutTonedThumbCache = {};
+    const layoutTonedThumbOrder = [];
     let layoutSavedTpls = [];
+
+    function loadLayoutThumbBase(photoId, onReady) {
+      const cached = layoutThumbBaseCache[photoId];
+      if (cached && cached.img && cached.img.complete && cached.img.naturalWidth > 0) {
+        onReady(cached.img);
+        return;
+      }
+      if (cached && cached.waiters) {
+        cached.waiters.push(onReady);
+        return;
+      }
+      const img = new Image();
+      const entry = { img, waiters: [onReady] };
+      layoutThumbBaseCache[photoId] = entry;
+      img.onload = () => {
+        const list = entry.waiters.splice(0, entry.waiters.length);
+        for (const fn of list) fn(img);
+      };
+      img.src = `/api/layout/thumb?id=${encodeURIComponent(photoId)}`;
+    }
+
+    function applyToneToSlotImgElement(s, imgEl, cacheKeySlot) {
+      if (!s || !s.photo_id || !imgEl) return;
+      const exp = Math.round(s.exposure || 0);
+      const con = Math.round(s.contrast || 0);
+      const shd = Math.round(s.shadows || 0);
+      if (exp === 0 && con === 0 && shd === 0) {
+        imgEl.src = `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`;
+        return;
+      }
+      const toneKey = `${s.photo_id}|${exp}|${con}|${shd}`;
+      if (layoutTonedThumbCache[toneKey]) {
+        imgEl.src = layoutTonedThumbCache[toneKey];
+        return;
+      }
+      loadLayoutThumbBase(s.photo_id, (baseImg) => {
+        if (!imgEl.isConnected) return;
+        const curExp = Math.round(s.exposure || 0);
+        const curCon = Math.round(s.contrast || 0);
+        const curShd = Math.round(s.shadows || 0);
+        if (curExp === 0 && curCon === 0 && curShd === 0) {
+          imgEl.src = `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`;
+          return;
+        }
+        const curKey = `${s.photo_id}|${curExp}|${curCon}|${curShd}`;
+        const toned = getTonedFrSource(cacheKeySlot || `layout_${s.photo_id}`, baseImg, { exposure: curExp, contrast: curCon, shadows: curShd });
+        if (toned && toned instanceof HTMLCanvasElement) {
+          const url = toned.toDataURL('image/jpeg', 0.88);
+          layoutTonedThumbCache[curKey] = url;
+          layoutTonedThumbOrder.push(curKey);
+          if (layoutTonedThumbOrder.length > 80) {
+            const old = layoutTonedThumbOrder.shift();
+            if (old && old !== curKey) delete layoutTonedThumbCache[old];
+          }
+          if (imgEl.isConnected) imgEl.src = url;
+        }
+      });
+    }
     let layoutExporting = false;
     let layoutAbortCtrl = null;
     let layoutLastExportPath = '';
@@ -5765,6 +5858,7 @@
         const isCropping = (i === layoutCropSlot && !!s.photo_id);
         const div = document.createElement('div');
         div.className = 'free-slot' + (s.photo_id ? ' has-photo' : '') + (i === layoutSelectedSlot ? ' selected' : '') + (isCropping ? ' cropping' : '');
+        div.setAttribute('data-slot-idx', String(i));
         div.style.left = s.x + '%';
         div.style.top = s.y + '%';
         div.style.width = s.w + '%';
@@ -5798,23 +5892,7 @@
           div.innerHTML = `<img src="${imgSrc}" alt="" style="width:${imgW.toFixed(2)}%; height:${imgH.toFixed(2)}%; left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" />${isCropping ? '<div class="slot-crop-frame"></div>' : ''}<button type="button" class="slot-crop-btn" title="Geser & Zoom Foto ala SCRL">${cropLabel}</button><button type="button" class="slot-clear-btn" title="Remove photo">×</button><div class="resize-handle"></div>`;
           const imgEl = div.querySelector('img');
           if (imgEl && (exp !== 0 || con !== 0 || shd !== 0) && !layoutTonedThumbCache[toneKey]) {
-            const applySlotTonePreview = (baseImg) => {
-              const toned = getTonedPhotoCanvas(`layout_${s.photo_id}`, baseImg, { exposure: exp, contrast: con, shadows: shd });
-              if (toned && toned instanceof HTMLCanvasElement) {
-                const url = toned.toDataURL('image/jpeg', 0.85);
-                layoutTonedThumbCache[toneKey] = url;
-                if (imgEl.isConnected) imgEl.src = url;
-              }
-            };
-            const cachedBase = layoutThumbBaseCache[s.photo_id];
-            if (cachedBase && cachedBase.complete && cachedBase.naturalWidth > 0) {
-              applySlotTonePreview(cachedBase);
-            } else {
-              const baseImg = cachedBase || new Image();
-              layoutThumbBaseCache[s.photo_id] = baseImg;
-              baseImg.onload = () => applySlotTonePreview(baseImg);
-              if (!baseImg.src) baseImg.src = `/api/layout/thumb?id=${encodeURIComponent(s.photo_id)}`;
-            }
+            applyToneToSlotImgElement(s, imgEl, `layout_slot_${i}`);
           }
           if (!pItem || !pItem.width || !pItem.height) {
             if (imgEl) {
@@ -5875,6 +5953,9 @@
             curSlots[i].photo_zoom = 100;
             curSlots[i].photo_pan_x = 0;
             curSlots[i].photo_pan_y = 0;
+            curSlots[i].exposure = 0;
+            curSlots[i].contrast = 0;
+            curSlots[i].shadows = 0;
             layoutSelectedSlot = i;
             layoutSelectedText = -1;
             renderLayoutAll();
@@ -5896,6 +5977,9 @@
             curSlots[i].photo_zoom = 100;
             curSlots[i].photo_pan_x = 0;
             curSlots[i].photo_pan_y = 0;
+            curSlots[i].exposure = 0;
+            curSlots[i].contrast = 0;
+            curSlots[i].shadows = 0;
             if (layoutCropSlot === i) layoutCropSlot = -1;
             renderLayoutAll();
             return;
@@ -6707,6 +6791,16 @@
 
     // Slot Photo Light Controls (Exposure, Contrast, Shadows)
     let layoutLightDragSnapped = false;
+    const updateActiveSlotLightInPlace = (sl) => {
+      updateLayoutInspector();
+      const slotDiv = lEls.paper.querySelector(`.free-slot[data-slot-idx="${layoutSelectedSlot}"]`);
+      const imgEl = slotDiv ? slotDiv.querySelector('img') : null;
+      if (imgEl) {
+        applyToneToSlotImgElement(sl, imgEl, `layout_slot_${layoutSelectedSlot}`);
+      } else {
+        renderLayoutCanvas();
+      }
+    };
     const bindLayoutLightSlider = (sliderEl, field) => {
       if (!sliderEl) return;
       sliderEl.addEventListener('pointerdown', () => { layoutLightDragSnapped = false; });
@@ -6719,7 +6813,15 @@
           layoutLightDragSnapped = true;
         }
         sl[field] = parseInt(sliderEl.value, 10) || 0;
-        renderLayoutCanvas();
+        updateActiveSlotLightInPlace(sl);
+      });
+      sliderEl.addEventListener('dblclick', () => {
+        const pg = ensureLayoutPage(layoutPages[layoutActivePage]);
+        const sl = pg.slots[layoutSelectedSlot];
+        if (!sl || !sl.photo_id) return;
+        pushLayoutHistory();
+        sl[field] = 0;
+        updateActiveSlotLightInPlace(sl);
       });
     };
     bindLayoutLightSlider(lEls.sliderExp, 'exposure');
@@ -8496,15 +8598,19 @@
         let b = expLUT[d[i + 2]];
 
         if (shd !== 0) {
-          let li = Math.round((0.299 * r + 0.587 * g + 0.114 * b) * 255);
+          let luma = 0.299 * r + 0.587 * g + 0.114 * b;
+          let li = Math.round(luma * 255);
           if (li < 0) li = 0;
           else if (li > 255) li = 255;
           const sw = shadowWeight[li];
           if (shd > 0) {
-            const amt = shdPos * sw;
-            r += (1 - r) * amt;
-            g += (1 - g) * amt;
-            b += (1 - b) * amt;
+            if (luma > 0.001) {
+              const boost = (shd / 100) * 0.55 * sw * (1 - luma) * (0.25 + 0.75 * Math.sqrt(luma));
+              const gain = 1 + boost / luma;
+              r = Math.min(1, r * gain);
+              g = Math.min(1, g * gain);
+              b = Math.min(1, b * gain);
+            }
           } else {
             const mul = 1 - shdNeg * sw;
             r *= mul;

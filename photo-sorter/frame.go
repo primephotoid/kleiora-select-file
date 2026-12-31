@@ -758,10 +758,13 @@ func (lut *frameToneLUT) apply(r, g, b float64) (float64, float64, float64) {
 		}
 		w := lut.shadowWeight[li]
 		if lut.shadows > 0 {
-			amt := (lut.shadows / 100.0) * 0.42 * w
-			fr += (1.0 - fr) * amt
-			fg += (1.0 - fg) * amt
-			fb += (1.0 - fb) * amt
+			if luma > 0.001 {
+				boost := (lut.shadows / 100.0) * 0.55 * w * (1.0 - luma) * (0.25 + 0.75*math.Sqrt(luma))
+				gain := 1.0 + boost/luma
+				fr = math.Min(1.0, fr*gain)
+				fg = math.Min(1.0, fg*gain)
+				fb = math.Min(1.0, fb*gain)
+			}
 		} else {
 			mul := 1.0 - ((-lut.shadows/100.0)*0.55*w)
 			fr *= mul
